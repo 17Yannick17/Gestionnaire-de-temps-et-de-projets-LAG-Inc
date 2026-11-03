@@ -1,0 +1,384 @@
+<mxfile host="Electron" agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) draw.io/29.5.2 Chrome/142.0.7444.265 Electron/39.6.1 Safari/537.36" version="29.5.2" pages="2">
+  <diagram id="p1" name="1 - Vue d&#39;ensemble (couches MVC)">
+    <mxGraphModel dx="2775" dy="1402" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1320" pageHeight="2020" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="t1" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontFamily=Helvetica;fontSize=24;verticalAlign=middle;" value="&lt;b&gt;Diagramme fonctionnel (FBD) — 1. Vue d&#39;ensemble&lt;/b&gt;" vertex="1">
+          <mxGeometry height="36" width="1220" x="70" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="s1" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontFamily=Helvetica;fontSize=13;fontColor=#555555;verticalAlign=middle;" value="Application de gestion de projets et du temps — LAG Inc. &amp;nbsp;·&amp;nbsp; Python / Django (patron MVT)&amp;nbsp; ·&amp;nbsp; SGBD MySQL &amp;nbsp;·&amp;nbsp; Sprint 1" vertex="1">
+          <mxGeometry height="24" width="1220" x="70" y="58" as="geometry" />
+        </mxCell>
+        <mxCell id="r1" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontFamily=Helvetica;fontSize=14;verticalAlign=middle;" value="&amp;nbsp;La requête de l&#39;utilisateur descend (étapes 1 à 6), puis la page revient vers lui (étapes 7 et 8)." vertex="1">
+          <mxGeometry height="24" width="1220" x="70" y="84" as="geometry" />
+        </mxCell>
+        <mxCell id="B1" parent="1" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;container=1;collapsible=0;fillColor=#FBFBFB;strokeColor=#666666;strokeWidth=2;fontFamily=Helvetica;" value="" vertex="1">
+          <mxGeometry height="240" width="1050" x="70" y="120" as="geometry" />
+        </mxCell>
+        <mxCell id="B1_t" parent="B1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontFamily=Helvetica;" value="&lt;b style=&quot;font-size:16px;color:#666666;&quot;&gt;UTILISATEURS&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px;color:#444444;&quot;&gt;et poste client&lt;/span&gt;" vertex="1">
+          <mxGeometry height="70" width="180" x="12" y="10" as="geometry" />
+        </mxCell>
+        <mxCell id="grp" parent="B1" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=none;strokeColor=#AAAAAA;fontFamily=Helvetica;" value="" vertex="1">
+          <mxGeometry height="104" width="790" x="250" y="12" as="geometry" />
+        </mxCell>
+        <mxCell id="a1" parent="grp" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=1.5;fontSize=14;fontFamily=Helvetica;" value="Administrateur" vertex="1">
+          <mxGeometry height="52" width="32" x="106.5" y="12" as="geometry" />
+        </mxCell>
+        <mxCell id="a2" parent="grp" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=1.5;fontSize=14;fontFamily=Helvetica;" value="Gestionnaire de projet" vertex="1">
+          <mxGeometry height="52" width="32" x="381.5" y="12" as="geometry" />
+        </mxCell>
+        <mxCell id="a3" parent="grp" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#FFFFFF;strokeColor=#333333;strokeWidth=1.5;fontSize=14;fontFamily=Helvetica;" value="Employé" vertex="1">
+          <mxGeometry height="52" width="32" x="656.5" y="12" as="geometry" />
+        </mxCell>
+        <mxCell id="nav" parent="B1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fontSize=15;spacing=6;fillColor=#F5F5F5;strokeColor=#666666;strokeWidth=1.5;fontFamily=Helvetica;" value="&lt;b&gt;Navigateur web&lt;/b&gt; — Google Chrome sous Windows 11 &lt;span style=&quot;font-size:13px;color:#444444;&quot;&gt;· formulaires HTML, CSS, JavaScript&lt;/span&gt;" vertex="1">
+          <mxGeometry height="64" width="1015" x="20" y="158" as="geometry" />
+        </mxCell>
+        <mxCell id="p1e1" edge="1" parent="1" source="grp" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#333333;fontSize=13;fontColor=#000000;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.6182266009852216;entryY=0;entryDx=0;entryDy=0;" target="nav" value="utilisent">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="B2" parent="1" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;container=1;collapsible=0;fillColor=#F4F8FD;strokeColor=#6C8EBF;strokeWidth=2;fontFamily=Helvetica;" value="" vertex="1">
+          <mxGeometry height="170" width="1050" x="70" y="390" as="geometry" />
+        </mxCell>
+        <mxCell id="B2_t" parent="B2" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontFamily=Helvetica;" value="&lt;b style=&quot;font-size:16px;color:#6C8EBF;&quot;&gt;VUE (MVC)&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px;color:#444444;&quot;&gt;templates Django :&lt;br&gt;les écrans&lt;/span&gt;" vertex="1">
+          <mxGeometry height="70" width="180" x="12" y="10" as="geometry" />
+        </mxCell>
+        <mxCell id="tpl" parent="B2" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=#EAF1FB;strokeColor=#6C8EBF;fontFamily=Helvetica;" value="" vertex="1">
+          <mxGeometry height="146" width="795" x="250" y="12" as="geometry" />
+        </mxCell>
+        <mxCell id="t_a" parent="tpl" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fontSize=15;spacing=6;fillColor=#DAE8FC;strokeColor=#6C8EBF;strokeWidth=1.5;fontFamily=Helvetica;" value="&lt;b&gt;Écrans Accès&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px;&quot;&gt;connexion, profil, comptes et rôles&lt;/span&gt;" vertex="1">
+          <mxGeometry height="122" width="225" x="10" y="12" as="geometry" />
+        </mxCell>
+        <mxCell id="t_t" parent="tpl" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fontSize=15;spacing=6;fillColor=#DAE8FC;strokeColor=#6C8EBF;strokeWidth=1.5;fontFamily=Helvetica;" value="&lt;b&gt;Écrans Temps&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px;&quot;&gt;saisie d&#39;heures, feuille de la semaine, approbation, tableau de bord&lt;/span&gt;" vertex="1">
+          <mxGeometry height="122" width="225" x="285" y="12" as="geometry" />
+        </mxCell>
+        <mxCell id="t_p" parent="tpl" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fontSize=15;spacing=6;fillColor=#DAE8FC;strokeColor=#6C8EBF;strokeWidth=1.5;fontFamily=Helvetica;" value="&lt;b&gt;Écrans Projets&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px;&quot;&gt;projets, arbre des tâches, Kanban, modèles&lt;/span&gt;" vertex="1">
+          <mxGeometry height="122" width="225" x="560" y="12" as="geometry" />
+        </mxCell>
+        <mxCell id="B3" parent="1" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;container=1;collapsible=0;fillColor=#F9F5FB;strokeColor=#9673A6;strokeWidth=2;fontFamily=Helvetica;" value="" vertex="1">
+          <mxGeometry height="270" width="1050" x="70" y="590" as="geometry" />
+        </mxCell>
+        <mxCell id="B3_t" parent="B3" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontFamily=Helvetica;" value="&lt;b style=&quot;font-size:16px;color:#9673A6;&quot;&gt;CONTRÔLEUR (MVC)&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px;color:#444444;&quot;&gt;urls.py + vues Django&lt;/span&gt;" vertex="1">
+          <mxGeometry height="70" width="180" x="12" y="10" as="geometry" />
+        </mxCell>
+        <mxCell id="rt" parent="B3" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fontSize=15;spacing=6;fillColor=#E1D5E7;strokeColor=#9673A6;strokeWidth=1.5;fontFamily=Helvetica;" value="&lt;b&gt;Routeur d&#39;URL&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px;&quot;&gt;urls.py&lt;/span&gt;" vertex="1">
+          <mxGeometry height="66" width="200" x="20" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="mw" parent="B3" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fontSize=15;spacing=6;fillColor=#E1D5E7;strokeColor=#9673A6;strokeWidth=1.5;fontFamily=Helvetica;" value="&lt;b&gt;Middleware&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px;&quot;&gt;session, CSRF&lt;/span&gt;" vertex="1">
+          <mxGeometry height="72" width="200" x="20" y="184" as="geometry" />
+        </mxCell>
+        <mxCell id="vg" parent="B3" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=#F3EAF7;strokeColor=#9673A6;fontFamily=Helvetica;" value="" vertex="1">
+          <mxGeometry height="140" width="795" x="250" y="110" as="geometry" />
+        </mxCell>
+        <mxCell id="v_a" parent="vg" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fontSize=15;spacing=6;fillColor=#E1D5E7;strokeColor=#9673A6;strokeWidth=1.5;fontFamily=Helvetica;" value="&lt;b&gt;Vues Accès&lt;/b&gt;" vertex="1">
+          <mxGeometry height="116" width="225" x="10" y="12" as="geometry" />
+        </mxCell>
+        <mxCell id="v_t" parent="vg" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fontSize=15;spacing=6;fillColor=#E1D5E7;strokeColor=#9673A6;strokeWidth=1.5;fontFamily=Helvetica;" value="&lt;b&gt;Vues Temps&lt;/b&gt;" vertex="1">
+          <mxGeometry height="116" width="225" x="285" y="12" as="geometry" />
+        </mxCell>
+        <mxCell id="v_p" parent="vg" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fontSize=15;spacing=6;fillColor=#E1D5E7;strokeColor=#9673A6;strokeWidth=1.5;fontFamily=Helvetica;" value="&lt;b&gt;Vues Projets&lt;/b&gt;" vertex="1">
+          <mxGeometry height="116" width="225" x="560" y="12" as="geometry" />
+        </mxCell>
+        <mxCell id="B4" parent="1" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;container=1;collapsible=0;fillColor=#FCFCFA;strokeColor=#D79B00;strokeWidth=2;fontFamily=Helvetica;" value="" vertex="1">
+          <mxGeometry height="190" width="1050" x="70" y="890" as="geometry" />
+        </mxCell>
+        <mxCell id="B4_t" parent="B4" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontFamily=Helvetica;" value="&lt;b style=&quot;font-size:16px;color:#D79B00;&quot;&gt;LOGIQUE D&#39;AFFAIRES&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px;color:#444444;&quot;&gt;services Python :&lt;br&gt;un module par domaine&lt;/span&gt;" vertex="1">
+          <mxGeometry height="70" width="180" x="12" y="10" as="geometry" />
+        </mxCell>
+        <mxCell id="s_a" parent="B4" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fontSize=15;spacing=6;fillColor=#F8CECC;strokeColor=#B85450;strokeWidth=1.5;fontFamily=Helvetica;" value="&lt;b&gt;Module Sécurité &amp;amp; RBAC&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px;&quot;&gt;connexion, comptes, rôles, droits&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px;&quot;&gt;&lt;b&gt;US-50 à US-71&lt;/b&gt;&lt;/span&gt;" vertex="1">
+          <mxGeometry height="140" width="225" x="260" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="s_t" parent="B4" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fontSize=15;spacing=6;fillColor=#FFE6CC;strokeColor=#D79B00;strokeWidth=1.5;fontFamily=Helvetica;" value="&lt;b&gt;Module Gestion du temps&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px;&quot;&gt;saisies, feuilles, approbation, estimé / réel&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px;&quot;&gt;&lt;b&gt;US-30 à US-48&lt;/b&gt;&lt;/span&gt;" vertex="1">
+          <mxGeometry height="140" width="225" x="535" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="s_p" parent="B4" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fontSize=15;spacing=6;fillColor=#D5E8D4;strokeColor=#82B366;strokeWidth=1.5;fontFamily=Helvetica;" value="&lt;b&gt;Module Projets &amp;amp; Tâches&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px;&quot;&gt;projets, tâches, affectations, modèles, Kanban&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px;&quot;&gt;&lt;b&gt;US-01 à US-29&lt;/b&gt;&lt;/span&gt;" vertex="1">
+          <mxGeometry height="140" width="225" x="810" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="smtp" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fontSize=15;spacing=6;fillColor=#FFFFFF;strokeColor=#666666;strokeWidth=1.5;fontFamily=Helvetica;dashed=1;fontSize=14;" value="&lt;b&gt;Serveur de courriel&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px;&quot;&gt;externe (SMTP)&lt;/span&gt;" vertex="1">
+          <mxGeometry height="80" width="150" x="1150" y="950" as="geometry" />
+        </mxCell>
+        <mxCell id="B5" parent="1" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;container=1;collapsible=0;fillColor=#FFFDF3;strokeColor=#D6B656;strokeWidth=2;fontFamily=Helvetica;" value="" vertex="1">
+          <mxGeometry height="240" width="1050" x="70" y="1110" as="geometry" />
+        </mxCell>
+        <mxCell id="B5_t" parent="B5" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontFamily=Helvetica;" value="&lt;b style=&quot;font-size:16px;color:#D6B656;&quot;&gt;MODÈLE (MVC)&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px;color:#444444;&quot;&gt;models.py + ORM&lt;/span&gt;" vertex="1">
+          <mxGeometry height="70" width="180" x="12" y="10" as="geometry" />
+        </mxCell>
+        <mxCell id="m_a" parent="B5" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fontSize=15;spacing=6;fillColor=#FFF2CC;strokeColor=#D6B656;strokeWidth=1.5;fontFamily=Helvetica;" value="&lt;b&gt;Modèles Accès&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px;&quot;&gt;Role, Utilisateur&lt;/span&gt;" vertex="1">
+          <mxGeometry height="84" width="225" x="260" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="m_t" parent="B5" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fontSize=15;spacing=6;fillColor=#FFF2CC;strokeColor=#D6B656;strokeWidth=1.5;fontFamily=Helvetica;" value="&lt;b&gt;Modèles Temps&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px;&quot;&gt;FeuilleTemps, SaisieTemps&lt;/span&gt;" vertex="1">
+          <mxGeometry height="84" width="225" x="535" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="m_p" parent="B5" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fontSize=15;spacing=6;fillColor=#FFF2CC;strokeColor=#D6B656;strokeWidth=1.5;fontFamily=Helvetica;" value="&lt;b&gt;Modèles Projets&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px;&quot;&gt;Projet, Tache, Affectation&lt;/span&gt;" vertex="1">
+          <mxGeometry height="84" width="225" x="810" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="orm" parent="B5" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fontSize=15;spacing=6;fillColor=#FFF2CC;strokeColor=#D6B656;strokeWidth=1.5;fontFamily=Helvetica;" value="&lt;b&gt;ORM Django&lt;/b&gt; + connecteur mysqlclient &lt;span style=&quot;font-size:13px;color:#444444;&quot;&gt;(transactions)&lt;/span&gt;" vertex="1">
+          <mxGeometry height="56" width="775" x="260" y="162" as="geometry" />
+        </mxCell>
+        <mxCell id="mig" parent="B5" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fontSize=15;spacing=6;fillColor=#FFF2CC;strokeColor=#D6B656;strokeWidth=1.5;fontFamily=Helvetica;" value="&lt;b&gt;Migrations&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px;&quot;&gt;créent les tables&lt;/span&gt;" vertex="1">
+          <mxGeometry height="72" width="200" x="20" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="B6" parent="1" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;container=1;collapsible=0;fillColor=#F2F9FC;strokeColor=#10739E;strokeWidth=2;fontFamily=Helvetica;" value="" vertex="1">
+          <mxGeometry height="180" width="1050" x="70" y="1380" as="geometry" />
+        </mxCell>
+        <mxCell id="B6_t" parent="B6" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontFamily=Helvetica;" value="&lt;b style=&quot;font-size:16px;color:#10739E;&quot;&gt;DONNÉES&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px;color:#444444;&quot;&gt;SGBD MySQL&lt;/span&gt;" vertex="1">
+          <mxGeometry height="70" width="180" x="12" y="10" as="geometry" />
+        </mxCell>
+        <mxCell id="db" parent="B6" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=16;fillColor=#B1DDF0;strokeColor=#10739E;strokeWidth=1.5;fontSize=16;fontFamily=Helvetica;" value="&lt;b&gt;Base de données MySQL (InnoDB)&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px;&quot;&gt;ROLE · UTILISATEUR · PROJET · TACHE · AFFECTATION · FEUILLE_TEMPS · SAISIE_TEMPS&lt;/span&gt;" vertex="1">
+          <mxGeometry height="145" width="775" x="260" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="p1e2" edge="1" parent="1" source="nav" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#333333;fontSize=13;fontColor=#000000;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;labelBorderColor=#333333;fontStyle=1;spacingLeft=4;spacingRight=4;fontSize=13;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="rt" value="1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="35" y="310" />
+              <mxPoint x="35" y="620" />
+              <mxPoint x="90" y="620" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p1e3" edge="1" parent="1" source="rt" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#333333;fontSize=13;fontColor=#000000;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;labelBorderColor=#333333;fontStyle=1;spacingLeft=4;spacingRight=4;fontSize=13;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="mw" value="2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p1e4" edge="1" parent="1" source="mw" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#333333;fontSize=13;fontColor=#000000;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;labelBorderColor=#333333;fontStyle=1;spacingLeft=4;spacingRight=4;fontSize=13;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.7857142857142857;entryDx=0;entryDy=0;" target="vg" value="3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p1e5" edge="1" parent="1" source="v_a" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#333333;fontSize=13;fontColor=#000000;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;labelBorderColor=#333333;fontStyle=1;spacingLeft=4;spacingRight=4;fontSize=13;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="s_a" value="4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p1e6" edge="1" parent="1" source="v_t" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#333333;fontSize=13;fontColor=#000000;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;labelBorderColor=#333333;fontStyle=1;spacingLeft=4;spacingRight=4;fontSize=13;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="s_t" value="4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p1e7" edge="1" parent="1" source="v_p" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#333333;fontSize=13;fontColor=#000000;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;labelBorderColor=#333333;fontStyle=1;spacingLeft=4;spacingRight=4;fontSize=13;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="s_p" value="4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p1e8" edge="1" parent="1" source="mw" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#333333;fontSize=13;fontColor=#000000;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;labelBorderColor=#333333;fontStyle=1;spacingLeft=4;spacingRight=4;fontSize=13;exitX=0.925;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="s_a" value="RBAC">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p1e9" edge="1" parent="1" source="s_a" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#333333;fontSize=13;fontColor=#000000;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;labelBorderColor=#333333;fontStyle=1;spacingLeft=4;spacingRight=4;fontSize=13;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="m_a" value="5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p1e10" edge="1" parent="1" source="s_t" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#333333;fontSize=13;fontColor=#000000;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;labelBorderColor=#333333;fontStyle=1;spacingLeft=4;spacingRight=4;fontSize=13;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="m_t" value="5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p1e11" edge="1" parent="1" source="s_p" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#333333;fontSize=13;fontColor=#000000;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;labelBorderColor=#333333;fontStyle=1;spacingLeft=4;spacingRight=4;fontSize=13;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="m_p" value="5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p1e12" edge="1" parent="1" source="m_a" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#333333;fontSize=13;fontColor=#000000;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;strokeColor=#666666;strokeWidth=1.5;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.14516129032258066;entryY=0;entryDx=0;entryDy=0;" target="orm" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p1e13" edge="1" parent="1" source="m_t" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#333333;fontSize=13;fontColor=#000000;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;strokeColor=#666666;strokeWidth=1.5;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="orm" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p1e14" edge="1" parent="1" source="m_p" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#333333;fontSize=13;fontColor=#000000;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;strokeColor=#666666;strokeWidth=1.5;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.8548387096774194;entryY=0;entryDx=0;entryDy=0;" target="orm" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p1e15" edge="1" parent="1" source="orm" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#333333;fontSize=13;fontColor=#000000;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;labelBorderColor=#333333;fontStyle=1;spacingLeft=4;spacingRight=4;fontSize=13;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="db" value="6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p1e16" edge="1" parent="1" source="mig" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#333333;fontSize=13;fontColor=#000000;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;strokeColor=#666666;strokeWidth=1.5;exitX=0.925;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="db" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p1e17" edge="1" parent="1" source="v_a" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#333333;fontSize=13;fontColor=#000000;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;labelBorderColor=#333333;fontStyle=1;spacingLeft=4;spacingRight=4;fontSize=13;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" target="t_a" value="7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p1e18" edge="1" parent="1" source="v_t" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#333333;fontSize=13;fontColor=#000000;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;labelBorderColor=#333333;fontStyle=1;spacingLeft=4;spacingRight=4;fontSize=13;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" target="t_t" value="7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p1e19" edge="1" parent="1" source="v_p" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#333333;fontSize=13;fontColor=#000000;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;labelBorderColor=#333333;fontStyle=1;spacingLeft=4;spacingRight=4;fontSize=13;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" target="t_p" value="7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p1e20" edge="1" parent="1" source="tpl" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#333333;fontSize=13;fontColor=#000000;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;labelBorderColor=#333333;fontStyle=1;spacingLeft=4;spacingRight=4;fontSize=13;dashed=1;dashPattern=8 4;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.6182266009852216;entryY=1;entryDx=0;entryDy=0;" target="nav" value="8">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p1e21" edge="1" parent="1" source="s_p" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#333333;fontSize=13;fontColor=#000000;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;labelBorderColor=#333333;fontStyle=1;spacingLeft=4;spacingRight=4;fontSize=13;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="s_t" value="9">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p1e22" edge="1" parent="1" source="s_p" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#333333;fontSize=13;fontColor=#000000;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;labelBorderColor=#333333;fontStyle=1;spacingLeft=4;spacingRight=4;fontSize=13;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="smtp" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="steps" parent="1" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=14;fillColor=#FFFFFF;strokeColor=#999999;fontSize=13;arcSize=3;fontFamily=Helvetica;" value="&lt;b style=&quot;font-size:16px;&quot;&gt;Les étapes d&#39;une requête&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;table style=&quot;border-collapse:collapse;font-size:14px;&quot;&gt;&lt;tr&gt;&lt;td style=&quot;vertical-align:top;padding:3px 10px 3px 0;&quot;&gt;&lt;span style=&quot;border:1.5px solid #333;padding:0 5px;font-weight:bold;&quot;&gt;1&lt;/span&gt;&lt;/td&gt;&lt;td style=&quot;padding:3px 0;&quot;&gt;Le navigateur envoie la requête (adresse + formulaire).&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;vertical-align:top;padding:3px 10px 3px 0;&quot;&gt;&lt;span style=&quot;border:1.5px solid #333;padding:0 5px;font-weight:bold;&quot;&gt;2&lt;/span&gt;&lt;/td&gt;&lt;td style=&quot;padding:3px 0;&quot;&gt;Le routeur trouve la vue qui correspond à l&#39;adresse.&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;vertical-align:top;padding:3px 10px 3px 0;&quot;&gt;&lt;span style=&quot;border:1.5px solid #333;padding:0 5px;font-weight:bold;&quot;&gt;3&lt;/span&gt;&lt;/td&gt;&lt;td style=&quot;padding:3px 0;&quot;&gt;Le middleware vérifie la session, puis appelle la vue.&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;vertical-align:top;padding:3px 10px 3px 0;&quot;&gt;&lt;span style=&quot;border:1.5px solid #333;padding:0 5px;font-weight:bold;&quot;&gt;RBAC&lt;/span&gt;&lt;/td&gt;&lt;td style=&quot;padding:3px 0;&quot;&gt;Le module Sécurité vérifie que le rôle autorise l&#39;action.&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;vertical-align:top;padding:3px 10px 3px 0;&quot;&gt;&lt;span style=&quot;border:1.5px solid #333;padding:0 5px;font-weight:bold;&quot;&gt;4&lt;/span&gt;&lt;/td&gt;&lt;td style=&quot;padding:3px 0;&quot;&gt;La vue appelle le service du bon module.&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;vertical-align:top;padding:3px 10px 3px 0;&quot;&gt;&lt;span style=&quot;border:1.5px solid #333;padding:0 5px;font-weight:bold;&quot;&gt;5&lt;/span&gt;&lt;/td&gt;&lt;td style=&quot;padding:3px 0;&quot;&gt;Le service lit ou modifie les données (modèles).&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;vertical-align:top;padding:3px 10px 3px 0;&quot;&gt;&lt;span style=&quot;border:1.5px solid #333;padding:0 5px;font-weight:bold;&quot;&gt;6&lt;/span&gt;&lt;/td&gt;&lt;td style=&quot;padding:3px 0;&quot;&gt;L&#39;ORM transforme ces opérations en requêtes SQL.&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;vertical-align:top;padding:3px 10px 3px 0;&quot;&gt;&lt;span style=&quot;border:1.5px solid #333;padding:0 5px;font-weight:bold;&quot;&gt;7&lt;/span&gt;&lt;/td&gt;&lt;td style=&quot;padding:3px 0;&quot;&gt;La vue envoie les données au template.&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;vertical-align:top;padding:3px 10px 3px 0;&quot;&gt;&lt;span style=&quot;border:1.5px solid #333;padding:0 5px;font-weight:bold;&quot;&gt;8&lt;/span&gt;&lt;/td&gt;&lt;td style=&quot;padding:3px 0;&quot;&gt;La page HTML revient au navigateur (réponse).&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;vertical-align:top;padding:3px 10px 3px 0;&quot;&gt;&lt;span style=&quot;border:1.5px solid #333;padding:0 5px;font-weight:bold;&quot;&gt;9&lt;/span&gt;&lt;/td&gt;&lt;td style=&quot;padding:3px 0;&quot;&gt;Le module Temps utilise les tâches du module Projets.&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" vertex="1">
+          <mxGeometry height="300" width="600" x="70" y="1600" as="geometry" />
+        </mxCell>
+        <mxCell id="leg" parent="1" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=14;fillColor=#FFFFFF;strokeColor=#999999;fontSize=13;arcSize=3;fontFamily=Helvetica;" value="&lt;b style=&quot;font-size:16px;&quot;&gt;Légende&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;table style=&quot;border-collapse:collapse;&quot;&gt;&lt;tr&gt;&lt;td style=&quot;padding:3px 10px 3px 0;&quot;&gt;&lt;div style=&quot;width:28px;height:15px;background:#DAE8FC;border:1.5px solid #6C8EBF;border-radius:3px;&quot;&gt;&lt;/div&gt;&lt;/td&gt;&lt;td style=&quot;font-size:14px;&quot;&gt;Vue (MVC) : templates&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:3px 10px 3px 0;&quot;&gt;&lt;div style=&quot;width:28px;height:15px;background:#E1D5E7;border:1.5px solid #9673A6;border-radius:3px;&quot;&gt;&lt;/div&gt;&lt;/td&gt;&lt;td style=&quot;font-size:14px;&quot;&gt;Contrôleur (MVC) : routeur, vues&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:3px 10px 3px 0;&quot;&gt;&lt;div style=&quot;width:28px;height:15px;background:#F8CECC;border:1.5px solid #B85450;border-radius:3px;&quot;&gt;&lt;/div&gt;&lt;/td&gt;&lt;td style=&quot;font-size:14px;&quot;&gt;Module Sécurité &amp;amp; RBAC&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:3px 10px 3px 0;&quot;&gt;&lt;div style=&quot;width:28px;height:15px;background:#FFE6CC;border:1.5px solid #D79B00;border-radius:3px;&quot;&gt;&lt;/div&gt;&lt;/td&gt;&lt;td style=&quot;font-size:14px;&quot;&gt;Module Gestion du temps&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:3px 10px 3px 0;&quot;&gt;&lt;div style=&quot;width:28px;height:15px;background:#D5E8D4;border:1.5px solid #82B366;border-radius:3px;&quot;&gt;&lt;/div&gt;&lt;/td&gt;&lt;td style=&quot;font-size:14px;&quot;&gt;Module Projets &amp;amp; Tâches&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:3px 10px 3px 0;&quot;&gt;&lt;div style=&quot;width:28px;height:15px;background:#FFF2CC;border:1.5px solid #D6B656;border-radius:3px;&quot;&gt;&lt;/div&gt;&lt;/td&gt;&lt;td style=&quot;font-size:14px;&quot;&gt;Modèle (MVC) : modèles, ORM&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:3px 10px 3px 0;&quot;&gt;&lt;div style=&quot;width:28px;height:15px;background:#B1DDF0;border:1.5px solid #10739E;border-radius:3px;&quot;&gt;&lt;/div&gt;&lt;/td&gt;&lt;td style=&quot;font-size:14px;&quot;&gt;Base de données MySQL&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:3px 10px 3px 0;&quot;&gt;&lt;div style=&quot;width:28px;height:15px;background:#FFFFFF;border:1.5px dashed #666666;border-radius:3px;&quot;&gt;&lt;/div&gt;&lt;/td&gt;&lt;td style=&quot;font-size:14px;&quot;&gt;Système externe&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:6px 10px 3px 0;font-size:18px;&quot;&gt;⟶&lt;/td&gt;&lt;td style=&quot;font-size:14px;&quot;&gt;trait plein : requête ou appel&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:3px 10px 3px 0;font-size:18px;&quot;&gt;⇢&lt;/td&gt;&lt;td style=&quot;font-size:14px;&quot;&gt;tirets : réponse&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" vertex="1">
+          <mxGeometry height="300" width="600" x="700" y="1600" as="geometry" />
+        </mxCell>
+        <mxCell id="proto" parent="1" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=14;fillColor=#FFFFFF;strokeColor=#999999;fontSize=13;arcSize=3;fontFamily=Helvetica;" value="&lt;b style=&quot;font-size:16px;&quot;&gt;Protocoles d&#39;échange&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:14px;&quot;&gt;Navigateur ↔ Django : &lt;b&gt;HTTP(S)&lt;/b&gt; &amp;nbsp;·&amp;nbsp; Entre les couches : &lt;b&gt;appels de méthodes Python&lt;/b&gt; dans la même application (pas d&#39;API REST, pas de BFF séparé) &amp;nbsp;·&amp;nbsp; Django ↔ MySQL : &lt;b&gt;ORM + SQL&lt;/b&gt; &amp;nbsp;·&amp;nbsp; Courriels : &lt;b&gt;SMTP&lt;/b&gt;&lt;/span&gt;" vertex="1">
+          <mxGeometry height="80" width="1230" x="70" y="1920" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="p2" name="2 - Détail des modules et flux">
+    <mxGraphModel dx="2379" dy="1201" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1430" pageHeight="2080" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="t2" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontFamily=Helvetica;fontSize=24;verticalAlign=middle;" value="&lt;b&gt;Diagramme fonctionnel (FBD) - 2. Détail des modules&lt;/b&gt;" vertex="1">
+          <mxGeometry height="36" width="1330" x="70" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="s2" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontFamily=Helvetica;fontSize=13;fontColor=#555555;verticalAlign=middle;" value="Application de gestion de projets et du temps - LAG Inc. &amp;nbsp;·&amp;nbsp; Python / Django (patron MVT, équivalent du MVC) &amp;nbsp;·&amp;nbsp; SGBD MySQL &amp;nbsp;·&amp;nbsp; Sprint 1&amp;nbsp;" vertex="1">
+          <mxGeometry height="24" width="1330" x="70" y="58" as="geometry" />
+        </mxCell>
+        <mxCell id="ui" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fontSize=15;spacing=6;fillColor=#DAE8FC;strokeColor=#6C8EBF;strokeWidth=1.5;fontFamily=Helvetica;fontSize=16;" value="&lt;b&gt;Interface utilisateur&lt;/b&gt;&amp;nbsp;- écrans et vues Django &lt;span style=&quot;font-size:13px;color:#555555;&quot;&gt;(voir page 1)&lt;/span&gt;" vertex="1">
+          <mxGeometry height="56" width="1155" x="70" y="125" as="geometry" />
+        </mxCell>
+        <mxCell id="BA" parent="1" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;container=1;collapsible=0;fillColor=#FEF6F6;strokeColor=#B85450;strokeWidth=2;fontFamily=Helvetica;" value="" vertex="1">
+          <mxGeometry height="330" width="1155" x="70" y="220" as="geometry" />
+        </mxCell>
+        <mxCell id="BA_t" parent="BA" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontFamily=Helvetica;" value="&lt;b style=&quot;font-size:16px;color:#B85450;&quot;&gt;MODULE&lt;br&gt;SÉCURITÉ &amp;amp; RBAC&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px;color:#444444;&quot;&gt;Accès et administration&lt;/span&gt;" vertex="1">
+          <mxGeometry height="70" width="190" x="12" y="10" as="geometry" />
+        </mxCell>
+        <mxCell id="a_cpt" parent="BA" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fontSize=15;spacing=6;fillColor=#F8CECC;strokeColor=#B85450;strokeWidth=1.5;fontFamily=Helvetica;" value="&lt;b&gt;Service comptes&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px;&quot;&gt;créer, modifier, désactiver, supprimer, mot de passe&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px;&quot;&gt;&lt;b&gt;US-50 à US-58&lt;/b&gt;&lt;/span&gt;" vertex="1">
+          <mxGeometry height="110" width="255" x="220" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="a_aut" parent="BA" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fontSize=15;spacing=6;fillColor=#F8CECC;strokeColor=#B85450;strokeWidth=1.5;fontFamily=Helvetica;" value="&lt;b&gt;Service authentification&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px;&quot;&gt;connexion, session, déconnexion&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px;&quot;&gt;&lt;b&gt;US-59 à US-62&lt;/b&gt;&lt;/span&gt;" vertex="1">
+          <mxGeometry height="110" width="255" x="550" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="a_rol" parent="BA" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fontSize=15;spacing=6;fillColor=#F8CECC;strokeColor=#B85450;strokeWidth=1.5;fontFamily=Helvetica;" value="&lt;b&gt;Service rôles&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px;&quot;&gt;attribuer ou changer un rôle&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px;&quot;&gt;&lt;b&gt;US-63, US-64&lt;/b&gt;&lt;/span&gt;" vertex="1">
+          <mxGeometry height="110" width="255" x="220" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="a_rbac" parent="BA" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fontSize=15;spacing=6;fillColor=#F8CECC;strokeColor=#B85450;strokeWidth=1.5;fontFamily=Helvetica;" value="&lt;b&gt;Service autorisations&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px;&quot;&gt;droits selon le rôle et le projet&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px;&quot;&gt;&lt;b&gt;US-65 à US-71&lt;/b&gt;&lt;/span&gt;" vertex="1">
+          <mxGeometry height="110" width="255" x="550" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="a_note" parent="BA" style="shape=note;size=16;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#999999;fontSize=13;align=left;spacing=10;fontFamily=Helvetica;" value="Vérifie les droits &lt;b&gt;côté serveur&lt;/b&gt; avant chaque action des modules Projets et Temps, même si l&#39;adresse est tapée directement (US-62)." vertex="1">
+          <mxGeometry height="135" width="255" x="880" y="175" as="geometry" />
+        </mxCell>
+        <mxCell id="BP" parent="1" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;container=1;collapsible=0;fillColor=#F5FAF4;strokeColor=#82B366;strokeWidth=2;fontFamily=Helvetica;" value="" vertex="1">
+          <mxGeometry height="370" width="1155" x="70" y="610" as="geometry" />
+        </mxCell>
+        <mxCell id="BP_t" parent="BP" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontFamily=Helvetica;" value="&lt;b style=&quot;font-size:16px;color:#82B366;&quot;&gt;MODULE&lt;br&gt;PROJETS &amp;amp; TÂCHES&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px;color:#444444;&quot;&gt;US-01 à US-29&lt;/span&gt;" vertex="1">
+          <mxGeometry height="70" width="190" x="12" y="10" as="geometry" />
+        </mxCell>
+        <mxCell id="p_mod" parent="BP" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fontSize=15;spacing=6;fillColor=#D5E8D4;strokeColor=#82B366;strokeWidth=1.5;fontFamily=Helvetica;" value="&lt;b&gt;Service modèles&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px;&quot;&gt;enregistrer, copier, supprimer un modèle&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px;&quot;&gt;&lt;b&gt;US-19 à US-24&lt;/b&gt;&lt;/span&gt;" vertex="1">
+          <mxGeometry height="110" width="255" x="220" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="p_prj" parent="BP" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fontSize=15;spacing=6;fillColor=#D5E8D4;strokeColor=#82B366;strokeWidth=1.5;fontFamily=Helvetica;" value="&lt;b&gt;Gestion des projets&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px;&quot;&gt;créer, chercher, modifier, supprimer&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px;&quot;&gt;&lt;b&gt;US-01 à US-07&lt;/b&gt;&lt;/span&gt;" vertex="1">
+          <mxGeometry height="110" width="255" x="550" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="p_not" parent="BP" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fontSize=15;spacing=6;fillColor=#D5E8D4;strokeColor=#82B366;strokeWidth=1.5;fontFamily=Helvetica;dashed=1;" value="&lt;b&gt;Service notifications&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px;&quot;&gt;courriel lors d&#39;une affectation&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px;&quot;&gt;&lt;b&gt;US-29 (Could)&lt;/b&gt;&lt;/span&gt;" vertex="1">
+          <mxGeometry height="110" width="255" x="880" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="p_sui" parent="BP" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fontSize=15;spacing=6;fillColor=#D5E8D4;strokeColor=#82B366;strokeWidth=1.5;fontFamily=Helvetica;" value="&lt;b&gt;Service suivi (Kanban)&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px;&quot;&gt;avancement et filtres par statut&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px;&quot;&gt;&lt;b&gt;US-25 à US-28&lt;/b&gt;&lt;/span&gt;" vertex="1">
+          <mxGeometry height="110" width="255" x="220" y="230" as="geometry" />
+        </mxCell>
+        <mxCell id="p_tch" parent="BP" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fontSize=15;spacing=6;fillColor=#D5E8D4;strokeColor=#82B366;strokeWidth=1.5;fontFamily=Helvetica;" value="&lt;b&gt;Service tâches&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px;&quot;&gt;arbre des tâches, statut, fermeture&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px;&quot;&gt;&lt;b&gt;US-08 à US-16&lt;/b&gt;&lt;/span&gt;" vertex="1">
+          <mxGeometry height="110" width="255" x="550" y="230" as="geometry" />
+        </mxCell>
+        <mxCell id="p_aff" parent="BP" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fontSize=15;spacing=6;fillColor=#D5E8D4;strokeColor=#82B366;strokeWidth=1.5;fontFamily=Helvetica;" value="&lt;b&gt;Service affectations&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px;&quot;&gt;affecter ou retirer un employé&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px;&quot;&gt;&lt;b&gt;US-17, US-18&lt;/b&gt;&lt;/span&gt;" vertex="1">
+          <mxGeometry height="110" width="255" x="880" y="230" as="geometry" />
+        </mxCell>
+        <mxCell id="smtp2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fontSize=15;spacing=6;fillColor=#FFFFFF;strokeColor=#666666;strokeWidth=1.5;fontFamily=Helvetica;dashed=1;fontSize=14;" value="&lt;b&gt;Serveur de courriel&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px;&quot;&gt;externe (SMTP)&lt;/span&gt;" vertex="1">
+          <mxGeometry height="80" width="150" x="1260" y="655" as="geometry" />
+        </mxCell>
+        <mxCell id="BT" parent="1" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;container=1;collapsible=0;fillColor=#FFFAF3;strokeColor=#D79B00;strokeWidth=2;fontFamily=Helvetica;" value="" vertex="1">
+          <mxGeometry height="190" width="1155" x="70" y="1060" as="geometry" />
+        </mxCell>
+        <mxCell id="BT_t" parent="BT" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontFamily=Helvetica;" value="&lt;b style=&quot;font-size:16px;color:#D79B00;&quot;&gt;MODULE&lt;br&gt;GESTION DU TEMPS&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px;color:#444444;&quot;&gt;Time-Tracking&lt;/span&gt;" vertex="1">
+          <mxGeometry height="70" width="190" x="12" y="10" as="geometry" />
+        </mxCell>
+        <mxCell id="t_rap" parent="BT" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fontSize=15;spacing=6;fillColor=#FFE6CC;strokeColor=#D79B00;strokeWidth=1.5;fontFamily=Helvetica;" value="&lt;b&gt;Service rapports&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px;&quot;&gt;estimé vs réel (export : Won&#39;t)&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px;&quot;&gt;&lt;b&gt;US-46 à US-48&lt;/b&gt;&lt;/span&gt;" vertex="1">
+          <mxGeometry height="120" width="255" x="220" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="t_sai" parent="BT" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fontSize=15;spacing=6;fillColor=#FFE6CC;strokeColor=#D79B00;strokeWidth=1.5;fontFamily=Helvetica;" value="&lt;b&gt;Service saisies&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px;&quot;&gt;saisir des heures sur une tâche ouverte&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px;&quot;&gt;&lt;b&gt;US-30 à US-34&lt;/b&gt;&lt;/span&gt;" vertex="1">
+          <mxGeometry height="120" width="255" x="550" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="t_feu" parent="BT" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fontSize=15;spacing=6;fillColor=#FFE6CC;strokeColor=#D79B00;strokeWidth=1.5;fontFamily=Helvetica;" value="&lt;b&gt;Feuilles et approbation&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px;&quot;&gt;soumettre, approuver ou refuser, verrouiller&lt;/span&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px;&quot;&gt;&lt;b&gt;US-35 à US-45&lt;/b&gt;&lt;/span&gt;" vertex="1">
+          <mxGeometry height="120" width="255" x="880" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="BD" parent="1" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;container=1;collapsible=0;fillColor=#F2F9FC;strokeColor=#10739E;strokeWidth=2;fontFamily=Helvetica;" value="" vertex="1">
+          <mxGeometry height="170" width="1155" x="70" y="1300" as="geometry" />
+        </mxCell>
+        <mxCell id="BD_t" parent="BD" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=left;verticalAlign=top;fontFamily=Helvetica;" value="&lt;b style=&quot;font-size:16px;color:#10739E;&quot;&gt;MODULE&lt;br&gt;PERSISTANCE &amp;amp; BD&lt;/b&gt;" vertex="1">
+          <mxGeometry height="70" width="190" x="12" y="10" as="geometry" />
+        </mxCell>
+        <mxCell id="d_orm" parent="BD" style="rounded=1;whiteSpace=wrap;html=1;arcSize=8;fontSize=15;spacing=6;fillColor=#FFF2CC;strokeColor=#D6B656;strokeWidth=1.5;fontFamily=Helvetica;" value="&lt;b&gt;ORM Django&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px;&quot;&gt;chaque service y lit et écrit ses données (flèches non dessinées)&lt;/span&gt;" vertex="1">
+          <mxGeometry height="120" width="270" x="220" y="25" as="geometry" />
+        </mxCell>
+        <mxCell id="d_db" parent="BD" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=14;fillColor=#B1DDF0;strokeColor=#10739E;strokeWidth=1.5;fontSize=15;fontFamily=Helvetica;" value="&lt;b&gt;Base de données MySQL&lt;/b&gt;&lt;br&gt;&lt;span style=&quot;font-size:13px;&quot;&gt;ROLE · UTILISATEUR · PROJET · TACHE · AFFECTATION · FEUILLE_TEMPS · SAISIE_TEMPS&lt;/span&gt;" vertex="1">
+          <mxGeometry height="140" width="585" x="550" y="15" as="geometry" />
+        </mxCell>
+        <mxCell id="p2e1" edge="1" parent="1" source="ui" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#333333;fontSize=13;fontColor=#000000;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=0.5865800865800865;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="a_aut" value="connexion">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2e2" edge="1" parent="1" source="a_cpt" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#333333;fontSize=13;fontColor=#000000;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="a_aut" value="compte">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2e3" edge="1" parent="1" source="a_aut" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#333333;fontSize=13;fontColor=#000000;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="a_rbac" value="identité">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2e4" edge="1" parent="1" source="a_rol" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#333333;fontSize=13;fontColor=#000000;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="a_rbac" value="rôle">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2e5" edge="1" parent="1" source="a_rbac" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#333333;fontSize=13;fontColor=#000000;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=0.7;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="BP_t" value="requête autorisée">
+          <mxGeometry relative="1" x="0.1" as="geometry">
+            <Array as="points">
+              <mxPoint x="798.5" y="585" />
+              <mxPoint x="177" y="585" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p2e6" edge="1" parent="1" source="a_rbac" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#333333;fontSize=13;fontColor=#000000;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=0.3;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.2;entryDx=0;entryDy=0;" target="BT_t" value="requête autorisée">
+          <mxGeometry relative="1" x="-0.1" as="geometry">
+            <Array as="points">
+              <mxPoint x="696.5" y="565" />
+              <mxPoint x="35" y="565" />
+              <mxPoint x="35" y="1084" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p2e7" edge="1" parent="1" source="p_mod" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#333333;fontSize=13;fontColor=#000000;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;startArrow=block;startFill=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="p_prj" value="structure">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2e8" edge="1" parent="1" source="p_prj" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#333333;fontSize=13;fontColor=#000000;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="p_tch" value="projet">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2e9" edge="1" parent="1" source="p_tch" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#333333;fontSize=13;fontColor=#000000;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="p_sui" value="statuts">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2e10" edge="1" parent="1" source="p_tch" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#333333;fontSize=13;fontColor=#000000;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="p_aff" value="tâche">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2e11" edge="1" parent="1" source="p_aff" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#333333;fontSize=13;fontColor=#000000;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" target="p_not" value="affectation">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2e12" edge="1" parent="1" source="p_not" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#333333;fontSize=13;fontColor=#000000;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;dashed=1;dashPattern=8 4;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="smtp2" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2e13" edge="1" parent="1" source="p_tch" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#333333;fontSize=13;fontColor=#000000;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="t_sai" value="statut">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2e14" edge="1" parent="1" source="p_tch" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#333333;fontSize=13;fontColor=#000000;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=0.25;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="t_rap" value="estimations">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="683.75" y="1005" />
+              <mxPoint x="417.5" y="1005" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p2e15" edge="1" parent="1" source="p_aff" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#333333;fontSize=13;fontColor=#000000;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.8;entryY=0;entryDx=0;entryDy=0;" target="t_sai" value="tâches affectées">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1077.5" y="1030" />
+              <mxPoint x="824" y="1030" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p2e16" edge="1" parent="1" source="t_sai" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#333333;fontSize=13;fontColor=#000000;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;startArrow=block;startFill=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="t_feu" value="feuille">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2e17" edge="1" parent="1" source="t_sai" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#333333;fontSize=13;fontColor=#000000;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" target="t_rap" value="heures">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2e18" edge="1" parent="1" source="d_orm" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#333333;fontSize=13;fontColor=#000000;labelBackgroundColor=#FFFFFF;fontFamily=Helvetica;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="d_db" value="SQL">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="tbl" parent="1" style="rounded=1;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacing=14;fillColor=#FFFFFF;strokeColor=#999999;fontSize=13;arcSize=3;fontFamily=Helvetica;" value="&lt;b style=&quot;font-size:16px;&quot;&gt;Ce qui circule sur chaque flèche&lt;/b&gt; &lt;span style=&quot;font-size:13px;color:#555555;&quot;&gt;(⇄ : dans les deux sens · bloc en pointillé : externe ou priorité Could)&lt;/span&gt;&lt;br&gt;&lt;br&gt;&lt;table style=&quot;border-collapse:collapse;font-size:15px;&quot;&gt;&lt;tr style=&quot;background:#EEEEEE;&quot;&gt;&lt;th style=&quot;text-align:left;padding:5px 8px;&quot;&gt;De → Vers&lt;/th&gt;&lt;th style=&quot;text-align:left;padding:5px 8px;&quot;&gt;Ce qui circule&lt;/th&gt;&lt;th style=&quot;text-align:left;padding:5px 8px;&quot;&gt;User stories&lt;/th&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px 8px;border-top:1px solid #DDDDDD;white-space:nowrap;&quot;&gt;&lt;b&gt;Interface → Authentification&lt;/b&gt;&lt;/td&gt;&lt;td style=&quot;padding:4px 8px;border-top:1px solid #DDDDDD;&quot;&gt;identifiants de connexion ; session vérifiée à chaque requête&lt;/td&gt;&lt;td style=&quot;padding:4px 8px;border-top:1px solid #DDDDDD;white-space:nowrap;&quot;&gt;US-59 à US-61&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px 8px;border-top:1px solid #DDDDDD;white-space:nowrap;&quot;&gt;&lt;b&gt;Comptes → Authentification&lt;/b&gt;&lt;/td&gt;&lt;td style=&quot;padding:4px 8px;border-top:1px solid #DDDDDD;&quot;&gt;compte actif et mot de passe haché&lt;/td&gt;&lt;td style=&quot;padding:4px 8px;border-top:1px solid #DDDDDD;white-space:nowrap;&quot;&gt;US-50, US-55, US-57&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px 8px;border-top:1px solid #DDDDDD;white-space:nowrap;&quot;&gt;&lt;b&gt;Authentification → Autorisations&lt;/b&gt;&lt;/td&gt;&lt;td style=&quot;padding:4px 8px;border-top:1px solid #DDDDDD;&quot;&gt;identité de l&#39;utilisateur connecté&lt;/td&gt;&lt;td style=&quot;padding:4px 8px;border-top:1px solid #DDDDDD;white-space:nowrap;&quot;&gt;US-60, US-62&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px 8px;border-top:1px solid #DDDDDD;white-space:nowrap;&quot;&gt;&lt;b&gt;Rôles → Autorisations&lt;/b&gt;&lt;/td&gt;&lt;td style=&quot;padding:4px 8px;border-top:1px solid #DDDDDD;&quot;&gt;rôle : Administrateur, Gestionnaire ou Employé&lt;/td&gt;&lt;td style=&quot;padding:4px 8px;border-top:1px solid #DDDDDD;white-space:nowrap;&quot;&gt;US-63, US-64&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px 8px;border-top:1px solid #DDDDDD;white-space:nowrap;&quot;&gt;&lt;b&gt;Autorisations → Module Projets&lt;/b&gt;&lt;/td&gt;&lt;td style=&quot;padding:4px 8px;border-top:1px solid #DDDDDD;&quot;&gt;requête autorisée selon le rôle et le propriétaire du projet&lt;/td&gt;&lt;td style=&quot;padding:4px 8px;border-top:1px solid #DDDDDD;white-space:nowrap;&quot;&gt;US-65 à US-68&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px 8px;border-top:1px solid #DDDDDD;white-space:nowrap;&quot;&gt;&lt;b&gt;Autorisations → Module Temps&lt;/b&gt;&lt;/td&gt;&lt;td style=&quot;padding:4px 8px;border-top:1px solid #DDDDDD;&quot;&gt;requête autorisée : ses feuilles ; approbation par le gestionnaire responsable&lt;/td&gt;&lt;td style=&quot;padding:4px 8px;border-top:1px solid #DDDDDD;white-space:nowrap;&quot;&gt;US-69 à US-71&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px 8px;border-top:1px solid #DDDDDD;white-space:nowrap;&quot;&gt;&lt;b&gt;Modèles ⇄ Gestion des projets&lt;/b&gt;&lt;/td&gt;&lt;td style=&quot;padding:4px 8px;border-top:1px solid #DDDDDD;&quot;&gt;projet enregistré comme modèle ; projet créé à partir d&#39;un modèle&lt;/td&gt;&lt;td style=&quot;padding:4px 8px;border-top:1px solid #DDDDDD;white-space:nowrap;&quot;&gt;US-19 à US-24&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px 8px;border-top:1px solid #DDDDDD;white-space:nowrap;&quot;&gt;&lt;b&gt;Gestion des projets → Tâches&lt;/b&gt;&lt;/td&gt;&lt;td style=&quot;padding:4px 8px;border-top:1px solid #DDDDDD;&quot;&gt;projet auquel les tâches appartiennent&lt;/td&gt;&lt;td style=&quot;padding:4px 8px;border-top:1px solid #DDDDDD;white-space:nowrap;&quot;&gt;US-08, US-10&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px 8px;border-top:1px solid #DDDDDD;white-space:nowrap;&quot;&gt;&lt;b&gt;Tâches → Suivi&lt;/b&gt;&lt;/td&gt;&lt;td style=&quot;padding:4px 8px;border-top:1px solid #DDDDDD;&quot;&gt;statuts et estimations pour le Kanban&lt;/td&gt;&lt;td style=&quot;padding:4px 8px;border-top:1px solid #DDDDDD;white-space:nowrap;&quot;&gt;US-25 à US-28&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px 8px;border-top:1px solid #DDDDDD;white-space:nowrap;&quot;&gt;&lt;b&gt;Tâches → Affectations&lt;/b&gt;&lt;/td&gt;&lt;td style=&quot;padding:4px 8px;border-top:1px solid #DDDDDD;&quot;&gt;tâche à laquelle on affecte un employé&lt;/td&gt;&lt;td style=&quot;padding:4px 8px;border-top:1px solid #DDDDDD;white-space:nowrap;&quot;&gt;US-17, US-18&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px 8px;border-top:1px solid #DDDDDD;white-space:nowrap;&quot;&gt;&lt;b&gt;Affectations → Notifications → SMTP&lt;/b&gt;&lt;/td&gt;&lt;td style=&quot;padding:4px 8px;border-top:1px solid #DDDDDD;&quot;&gt;nouvelle affectation, envoyée par courriel&lt;/td&gt;&lt;td style=&quot;padding:4px 8px;border-top:1px solid #DDDDDD;white-space:nowrap;&quot;&gt;US-29 (Could)&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px 8px;border-top:1px solid #DDDDDD;white-space:nowrap;&quot;&gt;&lt;b&gt;Tâches → Saisies&lt;/b&gt;&lt;/td&gt;&lt;td style=&quot;padding:4px 8px;border-top:1px solid #DDDDDD;&quot;&gt;statut : saisie refusée si la tâche est Terminée&lt;/td&gt;&lt;td style=&quot;padding:4px 8px;border-top:1px solid #DDDDDD;white-space:nowrap;&quot;&gt;US-16, US-34&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px 8px;border-top:1px solid #DDDDDD;white-space:nowrap;&quot;&gt;&lt;b&gt;Tâches → Rapports&lt;/b&gt;&lt;/td&gt;&lt;td style=&quot;padding:4px 8px;border-top:1px solid #DDDDDD;&quot;&gt;heures estimées de chaque tâche&lt;/td&gt;&lt;td style=&quot;padding:4px 8px;border-top:1px solid #DDDDDD;white-space:nowrap;&quot;&gt;US-46 à US-48&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px 8px;border-top:1px solid #DDDDDD;white-space:nowrap;&quot;&gt;&lt;b&gt;Affectations → Saisies&lt;/b&gt;&lt;/td&gt;&lt;td style=&quot;padding:4px 8px;border-top:1px solid #DDDDDD;&quot;&gt;tâches affectées à l&#39;employé (les seules où il peut saisir)&lt;/td&gt;&lt;td style=&quot;padding:4px 8px;border-top:1px solid #DDDDDD;white-space:nowrap;&quot;&gt;US-30, US-68&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px 8px;border-top:1px solid #DDDDDD;white-space:nowrap;&quot;&gt;&lt;b&gt;Saisies ⇄ Feuilles et approbation&lt;/b&gt;&lt;/td&gt;&lt;td style=&quot;padding:4px 8px;border-top:1px solid #DDDDDD;&quot;&gt;saisies de la semaine soumises ; verrouillage après approbation&lt;/td&gt;&lt;td style=&quot;padding:4px 8px;border-top:1px solid #DDDDDD;white-space:nowrap;&quot;&gt;US-35 à US-44&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td style=&quot;padding:4px 8px;border-top:1px solid #DDDDDD;white-space:nowrap;&quot;&gt;&lt;b&gt;Saisies → Rapports&lt;/b&gt;&lt;/td&gt;&lt;td style=&quot;padding:4px 8px;border-top:1px solid #DDDDDD;&quot;&gt;heures réellement travaillées&lt;/td&gt;&lt;td style=&quot;padding:4px 8px;border-top:1px solid #DDDDDD;white-space:nowrap;&quot;&gt;US-47, US-48&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;" vertex="1">
+          <mxGeometry height="545" width="1155" x="70" y="1510" as="geometry" />
+        </mxCell>
+        <mxCell id="vwnQ8VZgJfmPT6RhJ4aP-1" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="&lt;span style=&quot;font-size: 14px; text-align: left;&quot;&gt;Chaque requête passe d&#39;abord par le module Sécurité, puis par le module concerné. Le texte sur chaque flèche dit ce qui circule.&lt;/span&gt;" vertex="1">
+          <mxGeometry height="30" width="940" x="60" y="80" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

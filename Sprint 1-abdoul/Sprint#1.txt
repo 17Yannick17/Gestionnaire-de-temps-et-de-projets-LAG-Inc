@@ -1,0 +1,5 @@
+Répartition des tâches (par personne)
+Choix des technologies/langage de programmation des différentes sections (BFF)
+Mockup de l'application
+Diagramme Fonctionnel (FBD)
+Diagramme de base de données
