@@ -165,6 +165,11 @@ Lorsque les migrations du projet ont été revues et sont présentes dans le dé
 python manage.py migrate
 ```
 
+Créer le compte administrateur initial avec : 
+```cmd
+python manage.py createsuperuser
+```
+
 > Les équipiers n'ont normalement **pas besoin d'exécuter `makemigrations`** après avoir cloné le projet : ils appliquent les migrations déjà versionnées. `makemigrations` sert lorsqu'un membre modifie volontairement les modèles et prépare une nouvelle migration à faire réviser.
 
 ## 7. Tester la connexion Django–MySQL
