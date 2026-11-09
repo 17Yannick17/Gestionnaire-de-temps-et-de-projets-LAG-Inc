@@ -1,0 +1,429 @@
+/*
+  Feuille de style commune de LAG Inc.
+  Les couleurs reprennent exactement la maquette v5 (Claude Design).
+  Chargée après Bootstrap 5.3.3 pour pouvoir le surcharger.
+*/
+
+:root {
+  /* Structure */
+  --lag-sapin: #0E4F4B;         
+  --lag-sapin-nuit: #06201F;     
+  --lag-horizon-1: #0A3D3A;      
+  --lag-horizon-2: #0C4542;
+  --lag-fond: #F2FAF8;           
+  --lag-carte: #FFFFFF;          
+  --lag-bandeau: #F4FAF8;        
+  --lag-bandeau-bord: #E3EFEC;
+  --lag-separateur: #EEF5F3;     
+  --lag-lisere: #D3E6E2;         
+  --lag-bordure: #C9DED9;        
+  --lag-doux: #E8F3F0;          
+  --lag-survol-ligne: #FBFDFC;
+
+  /* Texte */
+  --lag-texte: #0B3B38;
+  --lag-texte-2: #4A6764;
+  --lag-etiquette: #557571;      
+  --lag-texte-info: #2F5450;
+  --lag-texte-note: #3E5E5A;
+
+  /* Accents */
+  --lag-primaire: #0F766E;
+  --lag-orange: #F97316;
+  --lag-orange-survol: #FB923C;
+  --lag-focus: #2DD4BF;
+
+  /* Sur le fond vert de l'en-tête */
+  --lag-surtitre: #7FD4C6;
+  --lag-sous-titre: #BFE3DC;
+  --lag-role: #A9D8CF;
+  --lag-onglet-inactif: #CDE9E4;
+  --lag-deconnexion: #FDBA74;
+
+  /* Erreur et actions dangereuses */
+  --lag-danger: #C0392B;
+  --lag-danger-texte: #A93226;
+  --lag-alerte-fond: #FFF1EF;
+  --lag-alerte-bord: #F6C9C2;
+  --lag-alerte-texte: #7F1D1D;
+  --lag-danger-survol: #FDECEA;
+  --lag-desactiver: #9A3412;
+
+  /* Statuts (fond / texte) */
+  --lag-actif-fond: #E6F4EA;
+  --lag-actif-texte: #1F5A24;
+  --lag-inactif-fond: #EEF2F1;
+  --lag-inactif-texte: #4A5F5C;
+  --lag-tache-active-fond: #E1F3EF;
+  --lag-tache-active-texte: #0F5F58;
+  --lag-attente-fond: #FEF3C7;
+  --lag-attente-texte: #92400E;
+  --lag-revision-fond: #EDE9FE;
+  --lag-revision-texte: #5B21B6;
+  --lag-terminee-fond: #E6F4EA;
+  --lag-terminee-texte: #1F5A24;
+
+  /* Ombres */
+  --lag-ombre-carte: 0 1px 0 var(--lag-lisere), 0 24px 48px -28px rgba(14, 79, 75, .45);
+  --lag-ombre-connexion: 0 1px 0 var(--lag-lisere), 0 30px 60px -36px rgba(14, 79, 75, .5);
+
+  /* Polices */
+  --lag-police-titre: "Bricolage Grotesque", system-ui, sans-serif;
+  --lag-police-texte: "Geist", system-ui, sans-serif;
+  --lag-police-mono: "Geist Mono", ui-monospace, monospace;
+
+  /* Variables de Bootstrap alignées sur la maquette */
+  --bs-body-font-family: var(--lag-police-texte);
+  --bs-body-color: var(--lag-texte);
+  --bs-body-bg: var(--lag-fond);
+  --bs-link-color: var(--lag-primaire);
+  --bs-link-hover-color: var(--lag-sapin);
+}
+
+body {
+  margin: 0;
+  background: var(--lag-fond);
+  color: var(--lag-texte);
+  font-family: var(--lag-police-texte);
+  -webkit-font-smoothing: antialiased;
+}
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--lag-focus);
+  outline-offset: 1px;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 2.5px solid var(--lag-orange);
+  outline-offset: 2px;
+}
+
+/* Logo commun : carré orange et nom */
+.lag-logo {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.lag-logo__carre {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  background: var(--lag-orange);
+}
+
+.lag-logo__nom {
+  font: 700 22px var(--lag-police-titre);
+  letter-spacing: -.02em;
+}
+
+/* ===================== Page de connexion (maquettes 01 et 02) ===================== */
+
+.connexion {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 100vh;
+  background: var(--lag-fond);
+}
+
+/* Panneau gauche : soleil sur l'horizon */
+.connexion__panneau {
+  --soleil: 340px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 40px 48px;
+  background: var(--lag-sapin);
+  color: #fff;
+}
+
+.connexion__soleil,
+.connexion__anneau {
+  position: absolute;
+  left: 50%;
+  border-radius: 50%;
+  transform: translateX(-50%);
+}
+
+.connexion__soleil {
+  bottom: calc(40% - var(--soleil) / 2);
+  width: var(--soleil);
+  height: var(--soleil);
+  background: var(--lag-orange);
+}
+
+.connexion__anneau--1 {
+  bottom: calc(40% - var(--soleil) * .675);
+  width: calc(var(--soleil) * 1.35);
+  height: calc(var(--soleil) * 1.35);
+  border: 1px solid rgba(255, 255, 255, .12);
+}
+
+.connexion__anneau--2 {
+  bottom: calc(40% - var(--soleil) * .88);
+  width: calc(var(--soleil) * 1.76);
+  height: calc(var(--soleil) * 1.76);
+  border: 1px solid rgba(255, 255, 255, .07);
+}
+
+.connexion__horizon {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 40%;
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--lag-horizon-1) 0 14px,
+    var(--lag-horizon-2) 14px 18px
+  );
+}
+
+.connexion__logo,
+.connexion__accroche {
+  position: relative;
+}
+
+.connexion__surtitre {
+  font: 500 11.5px var(--lag-police-mono);
+  letter-spacing: .1em;
+  color: var(--lag-surtitre);
+}
+
+.connexion__slogan {
+  max-width: 460px;
+  margin: 12px 0 0;
+  font: 700 50px/1 var(--lag-police-titre);
+  letter-spacing: -.03em;
+  text-wrap: balance;
+}
+
+/* Côté droit : carte du formulaire */
+.connexion__zone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 28px;
+}
+
+.connexion__carte {
+  width: 100%;
+  max-width: 460px;
+  padding: 32px 30px 30px;
+  border-radius: 24px;
+  background: var(--lag-carte);
+  box-shadow: var(--lag-ombre-connexion);
+}
+
+.connexion__etiquette {
+  font: 500 11px var(--lag-police-mono);
+  letter-spacing: .1em;
+  color: var(--lag-etiquette);
+}
+
+.connexion__titre {
+  margin: 10px 0 0;
+  font: 700 32px/1.05 var(--lag-police-titre);
+  letter-spacing: -.025em;
+  color: var(--lag-texte);
+}
+
+.connexion__intro {
+  margin: 8px 0 22px;
+  font-size: 14px;
+  color: var(--lag-texte-2);
+}
+
+/* Alerte de connexion refusée (maquette 02) */
+.connexion__alerte {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin-bottom: 18px;
+  padding: 13px 14px;
+  border: 1px solid var(--lag-alerte-bord);
+  border-radius: 14px;
+  background: var(--lag-alerte-fond);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--lag-alerte-texte);
+}
+
+.connexion__alerte-icone {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--lag-danger);
+  color: #fff;
+  font: 700 12px var(--lag-police-texte);
+}
+
+.connexion__alerte strong {
+  font-weight: 600;
+}
+
+.connexion__champs {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.connexion__groupe {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.connexion__libelle {
+  font: 500 13px var(--lag-police-texte);
+  color: var(--lag-texte);
+}
+
+.connexion__champ,
+.connexion__mdp {
+  height: 46px;
+  border: 1px solid var(--lag-bordure);
+  border-radius: 12px;
+  background: var(--lag-carte);
+}
+
+.connexion__champ {
+  width: 100%;
+  padding: 0 14px;
+  font-size: 14.5px;
+  color: var(--lag-texte);
+}
+
+.connexion__champ::placeholder {
+  color: var(--lag-etiquette);
+}
+
+/* Champ du mot de passe : le cadre porte la bordure, le champ interne n'en a pas */
+.connexion__mdp {
+  display: flex;
+  align-items: center;
+  padding-right: 6px;
+}
+
+.connexion__mdp:focus-within {
+  outline: 2px solid var(--lag-focus);
+  outline-offset: 1px;
+}
+
+.connexion__mdp .connexion__champ {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: transparent;
+}
+
+.connexion__mdp .connexion__champ:focus-visible {
+  outline: none;
+}
+
+.connexion__champ--erreur,
+.connexion__mdp--erreur {
+  border: 1.5px solid var(--lag-danger);
+}
+
+.connexion__erreur-champ {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--lag-danger-texte);
+}
+
+.connexion__afficher {
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  font: 600 12px var(--lag-police-texte);
+  color: var(--lag-primaire);
+  cursor: pointer;
+}
+
+.connexion__afficher:hover {
+  background: var(--lag-doux);
+}
+
+.connexion__bouton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 48px;
+  margin-top: 6px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--lag-primaire);
+  color: #fff;
+  font: 600 15px var(--lag-police-texte);
+  cursor: pointer;
+}
+
+.connexion__bouton:hover {
+  background: var(--lag-sapin);
+}
+
+.connexion__fleche {
+  font-size: 17px;
+}
+
+/* Note sous le formulaire */
+.connexion__note {
+  display: flex;
+  gap: 10px;
+  margin-top: 22px;
+  padding: 13px 14px;
+  border-radius: 12px;
+  background: var(--lag-doux);
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--lag-texte-note);
+}
+
+.connexion__note-point {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: var(--lag-orange);
+}
+
+/* Tablette et téléphone : le panneau passe au-dessus de la carte */
+@media (max-width: 991.98px) {
+  .connexion {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+
+  .connexion__panneau {
+    --soleil: 200px;
+    min-height: 300px;
+    padding: 24px 16px;
+    gap: 32px;
+  }
+
+  .connexion__slogan {
+    font-size: 34px;
+  }
+
+  .connexion__zone {
+    padding: 24px 16px 40px;
+  }
+
+  .connexion__carte {
+    padding: 26px 20px 22px;
+  }
+}
