@@ -120,6 +120,412 @@ a:focus-visible {
   letter-spacing: -.02em;
 }
 
+/* ===================== Gabarit commun (base.html) ===================== */
+
+/* Lien d'évitement : visible seulement au clavier */
+.lag-evitement {
+  position: absolute;
+  left: 16px;
+  top: -60px;
+  z-index: 10;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--lag-sapin);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.lag-evitement:focus {
+  top: 12px;
+}
+
+/* En-tête vert avec le soleil */
+.lag-entete {
+  position: relative;
+  overflow: hidden;
+  padding: 0 32px 96px;
+  background: var(--lag-sapin);
+  color: #fff;
+}
+
+.lag-entete__soleil,
+.lag-entete__anneau {
+  position: absolute;
+  left: max(calc(50% - 60px), 560px);
+  border-radius: 50%;
+}
+
+.lag-entete__soleil {
+  bottom: -196px;
+  width: 300px;
+  height: 300px;
+  margin-left: -150px;
+  background: var(--lag-orange);
+}
+
+.lag-entete__anneau--1 {
+  bottom: -256px;
+  width: 420px;
+  height: 420px;
+  margin-left: -210px;
+  border: 1px solid rgba(255, 255, 255, .12);
+}
+
+.lag-entete__anneau--2 {
+  bottom: -326px;
+  width: 560px;
+  height: 560px;
+  margin-left: -280px;
+  border: 1px solid rgba(255, 255, 255, .07);
+}
+
+.lag-entete__interieur {
+  position: relative;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+/* Barre du haut : logo, onglets, compte */
+.lag-barre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+  min-height: 68px;
+  border-bottom: 1px solid rgba(255, 255, 255, .1);
+}
+
+.lag-barre__logo {
+  gap: 8px;
+  color: #fff;
+  text-decoration: none;
+}
+
+.lag-barre__logo:hover {
+  color: #fff;
+}
+
+.lag-barre__logo .lag-logo__carre {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+.lag-barre__logo .lag-logo__nom {
+  font-size: 19px;
+}
+
+.lag-onglets {
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .2);
+}
+
+.lag-onglet {
+  display: inline-flex;
+  align-items: center;
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font: 500 13.5px var(--lag-police-texte);
+  color: var(--lag-onglet-inactif);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+a.lag-onglet:hover {
+  color: #fff;
+}
+
+.lag-onglet--actif,
+a.lag-onglet--actif:hover {
+  background: #fff;
+  color: var(--lag-sapin);
+}
+
+/* Onglet dont l'écran n'existe pas encore */
+.lag-onglet--a-venir {
+  opacity: .55;
+  cursor: default;
+}
+
+.lag-compte {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.lag-compte form {
+  display: flex;
+  margin: 0;
+}
+
+.lag-compte__texte {
+  line-height: 1.2;
+}
+
+.lag-compte__nom {
+  font: 600 13px var(--lag-police-texte);
+}
+
+.lag-compte__role {
+  font-size: 11.5px;
+  color: var(--lag-role);
+}
+
+.lag-deconnexion {
+  height: 38px;
+  margin-left: 6px;
+  padding: 0 15px;
+  border: 1px solid rgba(255, 255, 255, .22);
+  border-radius: 999px;
+  background: transparent;
+  font: 500 13px var(--lag-police-texte);
+  color: var(--lag-deconnexion);
+  cursor: pointer;
+}
+
+.lag-deconnexion:hover {
+  background: rgba(255, 255, 255, .08);
+}
+
+.lag-deconnexion:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+/* Avatars : une couleur fixe par compte (dernier chiffre de l'identifiant) */
+.lag-avatar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--lag-primaire);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, .25);
+  font: 600 11px var(--lag-police-texte);
+  color: #fff;
+}
+
+.lag-avatar--0 { background: #F97316; }
+.lag-avatar--1 { background: #7C3AED; }
+.lag-avatar--2 { background: #0891B2; }
+.lag-avatar--3 { background: #0F766E; }
+.lag-avatar--4 { background: #BE185D; }
+.lag-avatar--5 { background: #155E75; }
+.lag-avatar--6 { background: #B45309; }
+.lag-avatar--7 { background: #64748B; }
+.lag-avatar--8 { background: #BE123C; }
+.lag-avatar--9 { background: #5B21B6; }
+
+/* Bandeau de titre de la page */
+.lag-bandeau-titre {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 20px;
+  padding-top: 34px;
+}
+
+.lag-surtitre {
+  font: 500 11.5px var(--lag-police-mono);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--lag-surtitre);
+}
+
+.lag-titre {
+  margin: 8px 0 0;
+  font: 700 46px/1 var(--lag-police-titre);
+  letter-spacing: -.03em;
+  color: #fff;
+}
+
+.lag-sous-titre {
+  margin: 10px 0 0;
+  font-size: 14px;
+  color: var(--lag-sous-titre);
+}
+
+.lag-bandeau-titre__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Boutons communs */
+.lag-bouton,
+.lag-bouton-orange {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 999px;
+  font: 600 14px var(--lag-police-texte);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.lag-bouton {
+  background: var(--lag-primaire);
+  color: #fff;
+}
+
+.lag-bouton:hover {
+  background: var(--lag-sapin);
+  color: #fff;
+}
+
+.lag-bouton-orange {
+  background: var(--lag-orange);
+  color: var(--lag-sapin-nuit);
+}
+
+.lag-bouton-orange:hover {
+  background: var(--lag-orange-survol);
+  color: var(--lag-sapin-nuit);
+}
+
+/* Zone de contenu : elle chevauche le bas de l'en-tête */
+.lag-contenu {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  max-width: 1344px;
+  margin: -60px auto 0;
+  padding: 0 32px 56px;
+}
+
+.lag-contenu:focus {
+  outline: none;
+}
+
+.lag-carte {
+  overflow: hidden;
+  border-radius: 22px;
+  background: var(--lag-carte);
+  box-shadow: var(--lag-ombre-carte);
+}
+
+/* Messages de Django */
+.lag-messages {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lag-message {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 12px 12px 18px;
+  border-radius: 16px;
+  background: var(--lag-texte);
+  box-shadow: 0 10px 30px -18px rgba(0, 0, 0, .5);
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: #fff;
+}
+
+.lag-message__point {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--lag-orange);
+}
+
+.lag-message__texte {
+  flex: 1;
+}
+
+.lag-message__fermer {
+  flex: none;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  font: 600 13px var(--lag-police-texte);
+  color: var(--lag-deconnexion);
+  cursor: pointer;
+}
+
+.lag-message__fermer:hover {
+  background: rgba(255, 255, 255, .08);
+}
+
+.lag-message--erreur {
+  gap: 14px;
+  padding: 14px 12px 14px 18px;
+  border: 1px solid var(--lag-alerte-bord);
+  border-radius: 18px;
+  background: var(--lag-alerte-fond);
+  color: var(--lag-alerte-texte);
+}
+
+.lag-message__icone {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--lag-danger);
+  font: 700 15px var(--lag-police-texte);
+  color: #fff;
+}
+
+.lag-message--erreur .lag-message__fermer {
+  color: var(--lag-danger-texte);
+}
+
+.lag-message--erreur .lag-message__fermer:hover {
+  background: var(--lag-danger-survol);
+}
+
+/* Téléphone : marges de 16 px, onglets sur leur propre ligne */
+@media (max-width: 767.98px) {
+  .lag-entete {
+    padding: 0 16px 88px;
+  }
+
+  .lag-barre {
+    gap: 10px;
+    padding: 12px 0;
+  }
+
+  .lag-onglets {
+    order: 3;
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  .lag-deconnexion {
+    margin-left: 0;
+    padding: 0 12px;
+  }
+
+  .lag-titre {
+    font-size: 34px;
+  }
+
+  .lag-contenu {
+    padding: 0 16px 40px;
+  }
+}
+
 /* ===================== Page de connexion (maquettes 01 et 02) ===================== */
 
 .connexion {
