@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% comment %}
+  Écran « Mes tâches » (carte J4a), d'après la maquette v5, écran 15.
+  Variable attendue : « taches », liste de Tache (voir projets/donnees_fictives.py pour le contrat).
+  Exigences : US-68 (seulement les tâches affectées), US-46 et US-69 (heures estimées et consommées),
+  US-16 et US-34 (une tâche terminée n'accepte plus de saisie).
+{% endcomment %}
+
+{% block titre_onglet %}Mes tâches{% endblock %}
+{# En français, 0 et 1 restent au singulier. #}
+{% block surtitre %}Temps · {{ taches|length }} {% if taches|length > 1 %}tâches affectées{% else %}tâche affectée{% endif %}{% endblock %}
+{% block titre %}Mes tâches{% endblock %}
+{% block sous_titre %}Tâches qui vous sont affectées{% endblock %}
+
+{% block contenu %}
+<section class="lag-carte" aria-labelledby="titre-taches">
+  <h2 class="visually-hidden" id="titre-taches">Liste de mes tâches</h2>
+
+  <div class="lag-info">
+    <svg class="lag-info__icone" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+      <circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"></circle>
+      <path d="M8 7v4M8 4.6v.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path>
+    </svg>
+    <span>Seules les tâches qui vous sont affectées sont affichées. Estimé et consommé couvrent toutes les saisies de la tâche, pas seulement les vôtres.</span>
+  </div>
+
+  {% if taches %}
+    <div class="lag-tableau-defilement">
+      <table class="lag-tableau lag-taches">
+        <thead>
+          <tr>
+            <th scope="col">Tâche</th>
+            <th scope="col">Projet</th>
+            <th scope="col">Statut</th>
+            <th scope="col" class="lag-tableau__nombre">Estimé</th>
+            <th scope="col" class="lag-tableau__nombre">Consommé</th>
+            <th scope="col">Avancement</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for tache in taches %}
+            {# Dépassement (en rouge) : plus d'heures consommées que d'heures estimées. #}
+            <tr>
+              <th scope="row" class="lag-taches__nom">
+                {% if tache.code %}<span class="lag-taches__code">{{ tache.code }}</span>{% endif %}{{ tache.nom_tache }}
+              </th>
+              <td>
+                <span class="lag-taches__projet">
+                  <span class="lag-point lag-point--{{ tache.projet.pk|stringformat:'d'|slice:'-1:' }}" aria-hidden="true"></span>
+                  {{ tache.projet.code_projet }} · {{ tache.projet.titre }}
+                </span>
+              </td>
+              <td>
+                <span class="lag-statut lag-statut--{{ tache.statut_tache|lower }}">{{ tache.get_statut_tache_display }}</span>
+              </td>
+              <td class="lag-tableau__nombre">{{ tache.heures_estimees|floatformat:"-1" }}&nbsp;h</td>
+              <td class="lag-tableau__nombre{% if tache.heures_consommees > tache.heures_estimees %} lag-taches__depasse{% endif %}">
+                {{ tache.heures_consommees|floatformat:"-1" }}&nbsp;h
+                {% if tache.heures_consommees > tache.heures_estimees %}<span class="visually-hidden"> (dépassement)</span>{% endif %}
+              </td>
+              <td>
+                {% if tache.statut_tache == "TERMINEE" %}
+                  <span class="lag-saisie-fermee">
+                    <svg width="12" height="13" viewBox="0 0 12 13" aria-hidden="true">
+                      <rect x="1.5" y="5.5" width="9" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"></rect>
+                      <path d="M3.5 5.5V4a2.5 2.5 0 0 1 5 0v1.5" fill="none" stroke="currentColor" stroke-width="1.4"></path>
+                    </svg>
+                    Saisie fermée
+                  </span>
+                {% else %}
+                  <div class="lag-avancement{% if tache.heures_consommees > tache.heures_estimees %} lag-avancement--depasse{% endif %}">
+                    <div class="lag-avancement__piste" aria-hidden="true">
+                      <div class="lag-avancement__rempli" style="width: {% widthratio tache.heures_consommees tache.heures_estimees 100 %}%"></div>
+                    </div>
+                    <span class="lag-avancement__valeur">{% widthratio tache.heures_consommees tache.heures_estimees 100 %}&nbsp;%</span>
+                  </div>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="lag-vide">Aucune tâche ne vous est affectée pour l'instant.</p>
+  {% endif %}
+</section>
+{% endblock %}

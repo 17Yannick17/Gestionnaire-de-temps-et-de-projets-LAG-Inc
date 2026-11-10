@@ -495,6 +495,212 @@ a.lag-onglet--actif:hover {
   background: var(--lag-danger-survol);
 }
 
+/* ===================== Tableaux et vue « Mes tâches » (maquette 15) ===================== */
+
+.lag-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--lag-bandeau-bord);
+  background: var(--lag-bandeau);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--lag-texte-info);
+}
+
+.lag-info__icone {
+  flex: none;
+  color: var(--lag-primaire);
+}
+
+.lag-tableau-defilement {
+  overflow-x: auto;
+}
+
+.lag-tableau {
+  width: 100%;
+  min-width: 860px;
+  border-collapse: collapse;
+}
+
+.lag-tableau th,
+.lag-tableau td {
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--lag-separateur);
+  vertical-align: middle;
+}
+
+.lag-tableau th:first-child,
+.lag-tableau td:first-child {
+  padding-left: 24px;
+}
+
+.lag-tableau th:last-child,
+.lag-tableau td:last-child {
+  padding-right: 24px;
+}
+
+.lag-tableau thead th {
+  padding-top: 12px;
+  padding-bottom: 12px;
+  font: 500 10.5px var(--lag-police-mono);
+  letter-spacing: .1em;
+  text-align: left;
+  text-transform: uppercase;
+  color: var(--lag-etiquette);
+}
+
+.lag-tableau tbody tr {
+  height: 62px;
+}
+
+.lag-tableau tbody tr:hover {
+  background: var(--lag-survol-ligne);
+}
+
+.lag-tableau tbody tr:last-child th,
+.lag-tableau tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.lag-tableau .lag-tableau__nombre {
+  font: 500 13px var(--lag-police-mono);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.lag-taches__nom {
+  font: 600 14px var(--lag-police-texte);
+  color: var(--lag-texte);
+}
+
+.lag-taches__code {
+  margin-right: 8px;
+  font: 600 12px var(--lag-police-mono);
+  color: var(--lag-primaire);
+}
+
+.lag-taches__projet {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--lag-texte-info);
+}
+
+.lag-tableau .lag-taches__depasse {
+  font-weight: 600;
+  color: var(--lag-danger-texte);
+}
+
+/* Point de couleur d'un projet : couleur fixe selon le dernier chiffre de son identifiant */
+.lag-point {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--lag-primaire);
+}
+
+.lag-point--0 { background: #64748B; }
+.lag-point--1 { background: #0891B2; }
+.lag-point--2 { background: #7C3AED; }
+.lag-point--3 { background: #BE185D; }
+.lag-point--4 { background: #F97316; }
+.lag-point--5 { background: #0F766E; }
+.lag-point--6 { background: #B45309; }
+.lag-point--7 { background: #155E75; }
+.lag-point--8 { background: #BE123C; }
+.lag-point--9 { background: #2E7D32; }
+
+/* Pastilles de statut des tâches */
+.lag-statut {
+  display: inline-flex;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font: 600 12px var(--lag-police-texte);
+  white-space: nowrap;
+}
+
+.lag-statut--active {
+  background: var(--lag-tache-active-fond);
+  color: var(--lag-tache-active-texte);
+}
+
+.lag-statut--en_attente {
+  background: var(--lag-attente-fond);
+  color: var(--lag-attente-texte);
+}
+
+.lag-statut--en_revision {
+  background: var(--lag-revision-fond);
+  color: var(--lag-revision-texte);
+}
+
+.lag-statut--terminee {
+  background: var(--lag-terminee-fond);
+  color: var(--lag-terminee-texte);
+}
+
+/* Barre d'avancement : consommé / estimé */
+.lag-avancement {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 150px;
+}
+
+.lag-avancement__piste {
+  flex: 1;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--lag-doux);
+}
+
+.lag-avancement__rempli {
+  max-width: 100%;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--lag-primaire);
+}
+
+.lag-avancement__valeur {
+  min-width: 44px;
+  font: 600 12.5px var(--lag-police-mono);
+  text-align: right;
+  color: var(--lag-texte);
+}
+
+.lag-avancement--depasse .lag-avancement__rempli {
+  background: var(--lag-danger);
+}
+
+.lag-avancement--depasse .lag-avancement__valeur {
+  color: var(--lag-danger-texte);
+}
+
+/* Tâche terminée : plus de saisie possible (US-16, US-34) */
+.lag-saisie-fermee {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--lag-inactif-fond);
+  font: 600 12.5px var(--lag-police-texte);
+  color: var(--lag-inactif-texte);
+  white-space: nowrap;
+}
+
+.lag-vide {
+  margin: 0;
+  padding: 32px 24px;
+  text-align: center;
+  color: var(--lag-texte-2);
+}
+
 /* Téléphone : marges de 16 px, onglets sur leur propre ligne */
 @media (max-width: 767.98px) {
   .lag-entete {
