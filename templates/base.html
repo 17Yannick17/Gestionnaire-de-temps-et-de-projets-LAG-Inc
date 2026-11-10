@@ -13,12 +13,15 @@
 </head>
 <body>
   {% comment %}
-    Gabarit commun (carte J1), d'après l'en-tête des maquettes v5 (écrans 04 et 15).
+    Gabarit commun (cartes J1 et J1b), d'après l'en-tête des maquettes v5 (écrans 04 et 15).
     Blocs offerts aux écrans : titre_onglet, head, surtitre, titre, sous_titre, actions, contenu, scripts.
-    Le bloc entete peut être vidé par une page sans en-tête (ex. la connexion), le bloc bandeau par une page sans titre.
+    Le bloc entete peut être vidé par une page sans en-tête, le bloc bandeau par une page sans titre.
+    Le bloc page remplace toute la mise en page (en-tête et zone de contenu) : la connexion l'utilise.
+    Une page qui remplace le bloc page garde un élément id="contenu" pour le lien d'évitement.
   {% endcomment %}
   <a class="lag-evitement" href="#contenu">Aller au contenu</a>
 
+  {% block page %}
   {% block entete %}
   <header class="lag-entete">
     <div class="lag-entete__soleil" aria-hidden="true"></div>
@@ -27,7 +30,9 @@
 
     <div class="lag-entete__interieur">
       <div class="lag-barre">
-        <a class="lag-logo lag-barre__logo" href="/">
+        {# Route accueil du contrat C0 (carte A1b) ; « / » seulement tant qu'elle n'existe pas. #}
+        {% url "accueil" as u_accueil %}
+        <a class="lag-logo lag-barre__logo" href="{{ u_accueil|default:'/' }}">
           <span class="lag-logo__carre" aria-hidden="true"></span>
           <span class="lag-logo__nom">LAG Inc.</span>
         </a>
@@ -118,6 +123,7 @@
 
     {% block contenu %}{% endblock %}
   </main>
+  {% endblock page %}
 
   <script src="{% static 'js/lag.js' %}" defer></script>
   {% block scripts %}{% endblock %}

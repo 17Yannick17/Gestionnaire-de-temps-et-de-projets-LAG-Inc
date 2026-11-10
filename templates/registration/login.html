@@ -1,106 +1,100 @@
-{% load static %}<!doctype html>
-<html lang="fr-CA">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Connexion · LAG Inc.</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Geist:wght@400;500;600&family=Geist+Mono:wght@500&display=swap" rel="stylesheet">
-  <link href="{% static 'css/lag.css' %}" rel="stylesheet">
-</head>
-<body>
-  {# Écran de connexion, maquettes v5 : 01 Connexion et 02 Connexion refusée. #}
-  {# Contrat C0 : champs username (le courriel), password et next. La vue LoginView est branchée par A2. #}
-  <main class="connexion">
+{% extends "base.html" %}
+{% load static %}
+{# Écran de connexion, maquettes v5 : 01 Connexion et 02 Connexion refusée. #}
+{# Contrat C0 : champs username (le courriel), password et next, imposés par LoginView. #}
+{# La page hérite de base.html (carte J1b) mais remplace toute la mise en page par le bloc page. #}
 
-    <section class="connexion__panneau" aria-label="LAG Inc.">
-      <div class="connexion__anneau connexion__anneau--2" aria-hidden="true"></div>
-      <div class="connexion__anneau connexion__anneau--1" aria-hidden="true"></div>
-      <div class="connexion__soleil" aria-hidden="true"></div>
-      <div class="connexion__horizon" aria-hidden="true"></div>
+{% block titre_onglet %}Connexion{% endblock %}
 
-      <div class="lag-logo connexion__logo">
-        <span class="lag-logo__carre" aria-hidden="true"></span>
-        <span class="lag-logo__nom">LAG Inc.</span>
-      </div>
+{% block page %}
+<main class="connexion" id="contenu" tabindex="-1">
 
-      <div class="connexion__accroche">
-        <div class="connexion__surtitre">PROJETS · TEMPS · APPROBATIONS</div>
-        <p class="connexion__slogan">Gestion de projets et du temps</p>
-      </div>
-    </section>
+  <section class="connexion__panneau" aria-label="LAG Inc.">
+    <div class="connexion__anneau connexion__anneau--2" aria-hidden="true"></div>
+    <div class="connexion__anneau connexion__anneau--1" aria-hidden="true"></div>
+    <div class="connexion__soleil" aria-hidden="true"></div>
+    <div class="connexion__horizon" aria-hidden="true"></div>
 
-    <div class="connexion__zone">
-      {# action vide : le formulaire est renvoyé à la même adresse, quelle que soit la route choisie en A1b. #}
-      <form class="connexion__carte" method="post" action="" novalidate>
-        {% csrf_token %}
-        <input type="hidden" name="next" value="{{ next }}">
-
-        <div class="connexion__etiquette">CONNEXION</div>
-        <h1 class="connexion__titre">Bon retour</h1>
-        <p class="connexion__intro">Connectez-vous avec votre courriel LAG.</p>
-
-        {% if form.non_field_errors %}
-          {# Message volontairement général : il ne dit pas quel champ est faux et couvre aussi le compte inactif (US-55, US-59). #}
-          <div class="connexion__alerte" role="alert" id="connexion-erreur">
-            <span class="connexion__alerte-icone" aria-hidden="true">!</span>
-            <span><strong>Courriel ou mot de passe invalide.</strong> Vérifiez vos informations. Si le problème persiste, écrivez à l'administrateur, Oussama Jebbar.</span>
-          </div>
-        {% endif %}
-
-        <div class="connexion__champs">
-          <div class="connexion__groupe">
-            <label class="connexion__libelle" for="id_username">Courriel</label>
-            <input
-              class="connexion__champ{% if form.errors %} connexion__champ--erreur{% endif %}"
-              id="id_username"
-              name="username"
-              type="email"
-              autocomplete="username"
-              placeholder="prenom.nom@lag.example"
-              value="{{ form.username.value|default_if_none:'' }}"
-              required
-              autofocus
-              {% if form.username.errors %}aria-invalid="true" aria-describedby="erreur-username"{% elif form.non_field_errors %}aria-invalid="true" aria-describedby="connexion-erreur"{% endif %}>
-            {% if form.username.errors %}
-              <p class="connexion__erreur-champ" id="erreur-username">Indiquez votre courriel.</p>
-            {% endif %}
-          </div>
-
-          <div class="connexion__groupe">
-            <label class="connexion__libelle" for="id_password">Mot de passe</label>
-            <div class="connexion__mdp{% if form.errors %} connexion__mdp--erreur{% endif %}">
-              <input
-                class="connexion__champ"
-                id="id_password"
-                name="password"
-                type="password"
-                autocomplete="current-password"
-                required
-                {% if form.password.errors %}aria-invalid="true" aria-describedby="erreur-password"{% elif form.non_field_errors %}aria-invalid="true" aria-describedby="connexion-erreur"{% endif %}>
-              {# Bouton masqué tant que connexion.js ne l'a pas activé. #}
-              <button class="connexion__afficher" type="button" aria-controls="id_password" aria-pressed="false" data-afficher-mdp hidden>Afficher</button>
-            </div>
-            {% if form.password.errors %}
-              <p class="connexion__erreur-champ" id="erreur-password">Indiquez votre mot de passe.</p>
-            {% endif %}
-          </div>
-
-          <button class="connexion__bouton" type="submit">
-            Se connecter<span class="connexion__fleche" aria-hidden="true">→</span>
-          </button>
-        </div>
-
-        <div class="connexion__note">
-          <span class="connexion__note-point" aria-hidden="true"></span>
-          <span>Les comptes sont créés par l'administrateur. Mot de passe oublié ? Écrivez à Oussama Jebbar, qui le réinitialisera.</span>
-        </div>
-      </form>
+    <div class="lag-logo connexion__logo">
+      <span class="lag-logo__carre" aria-hidden="true"></span>
+      <span class="lag-logo__nom">LAG Inc.</span>
     </div>
 
-  </main>
-  <script src="{% static 'js/connexion.js' %}" defer></script>
-</body>
-</html>
+    <div class="connexion__accroche">
+      <div class="connexion__surtitre">PROJETS · TEMPS · APPROBATIONS</div>
+      <p class="connexion__slogan">Gestion de projets et du temps</p>
+    </div>
+  </section>
+
+  <div class="connexion__zone">
+    {# action vide : le formulaire est renvoyé à la même adresse, celle de la route connexion. #}
+    <form class="connexion__carte" method="post" action="" novalidate>
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}">
+
+      <div class="connexion__etiquette">CONNEXION</div>
+      <h1 class="connexion__titre">Bon retour</h1>
+      <p class="connexion__intro">Connectez-vous avec votre courriel LAG.</p>
+
+      {% if form.non_field_errors %}
+        {# Message volontairement général : il ne dit pas quel champ est faux et couvre aussi le compte inactif (US-55, US-59). #}
+        <div class="connexion__alerte" role="alert" id="connexion-erreur">
+          <span class="connexion__alerte-icone" aria-hidden="true">!</span>
+          <span><strong>Courriel ou mot de passe invalide.</strong> Vérifiez vos informations. Si le problème persiste, écrivez à l'administrateur, Oussama Jebbar.</span>
+        </div>
+      {% endif %}
+
+      <div class="connexion__champs">
+        <div class="connexion__groupe">
+          <label class="connexion__libelle" for="id_username">Courriel</label>
+          <input
+            class="connexion__champ{% if form.errors %} connexion__champ--erreur{% endif %}"
+            id="id_username"
+            name="username"
+            type="email"
+            autocomplete="username"
+            placeholder="prenom.nom@lag.example"
+            value="{{ form.username.value|default_if_none:'' }}"
+            required
+            autofocus
+            {% if form.username.errors %}aria-invalid="true" aria-describedby="erreur-username"{% elif form.non_field_errors %}aria-invalid="true" aria-describedby="connexion-erreur"{% endif %}>
+          {% if form.username.errors %}
+            <p class="connexion__erreur-champ" id="erreur-username">Indiquez votre courriel.</p>
+          {% endif %}
+        </div>
+
+        <div class="connexion__groupe">
+          <label class="connexion__libelle" for="id_password">Mot de passe</label>
+          <div class="connexion__mdp{% if form.errors %} connexion__mdp--erreur{% endif %}">
+            <input
+              class="connexion__champ"
+              id="id_password"
+              name="password"
+              type="password"
+              autocomplete="current-password"
+              required
+              {% if form.password.errors %}aria-invalid="true" aria-describedby="erreur-password"{% elif form.non_field_errors %}aria-invalid="true" aria-describedby="connexion-erreur"{% endif %}>
+            {# Bouton masqué tant que connexion.js ne l'a pas activé. #}
+            <button class="connexion__afficher" type="button" aria-controls="id_password" aria-pressed="false" data-afficher-mdp hidden>Afficher</button>
+          </div>
+          {% if form.password.errors %}
+            <p class="connexion__erreur-champ" id="erreur-password">Indiquez votre mot de passe.</p>
+          {% endif %}
+        </div>
+
+        <button class="connexion__bouton" type="submit">
+          Se connecter<span class="connexion__fleche" aria-hidden="true">→</span>
+        </button>
+      </div>
+
+      <div class="connexion__note">
+        <span class="connexion__note-point" aria-hidden="true"></span>
+        <span>Les comptes sont créés par l'administrateur. Mot de passe oublié ? Écrivez à Oussama Jebbar, qui le réinitialisera.</span>
+      </div>
+    </form>
+  </div>
+
+</main>
+{% endblock %}
+
+{% block scripts %}<script src="{% static 'js/connexion.js' %}" defer></script>{% endblock %}
