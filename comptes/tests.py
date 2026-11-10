@@ -98,9 +98,9 @@ class CompteCreerVueTests(BaseComptes):
         reponse = self.client.get(self.url)
         self.assertEqual(reponse.status_code, 403)
         self.assertContains(reponse, "Accès refusé", status_code=403)
-        self.assertContains(reponse, "Cette page est réservée à l&#x27;administrateur.", status_code=403)
+        self.assertContains(reponse, "Seul l&#x27;administrateur peut gérer les utilisateurs.", status_code=403)
         self.assertContains(reponse, "Julien Zongo (Employé)", status_code=403)
-        self.assertContains(reponse, "Adresse demandée : /comptes/creer/", status_code=403)
+        self.assertContains(reponse, f"Adresse demandée : {self.url}", status_code=403)
         self.assertContains(reponse, "Aucune donnée n'a été modifiée.", status_code=403)
 
     def test_admin_voit_la_liste_et_le_formulaire(self):
