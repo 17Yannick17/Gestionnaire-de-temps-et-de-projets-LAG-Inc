@@ -21,7 +21,7 @@ def compte_creer(request):
     # Réservé à l'administrateur. Vérification minimale en attendant la carte A3,
     # qui généralisera le contrôle des rôles côté serveur (US-62, ENF-SEC-02).
     if request.user.role.code_role != Role.Code.ADMIN:
-        raise PermissionDenied
+        raise PermissionDenied("Cette page est réservée à l'administrateur.")
 
     if request.method == "POST":
         form = CreationCompteForm(request.POST)

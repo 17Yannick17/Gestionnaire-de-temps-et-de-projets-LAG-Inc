@@ -92,6 +92,17 @@ class CompteCreerVueTests(BaseComptes):
         self.assertEqual(reponse.status_code, 403)
         self.assertEqual(Utilisateur.objects.count(), avant)
 
+    def test_employe_voit_la_page_acces_refuse(self):
+        # Page « Accès refusé » de la maquette 03 (templates/403.html), US-62.
+        self.client.force_login(self.employe)
+        reponse = self.client.get(self.url)
+        self.assertEqual(reponse.status_code, 403)
+        self.assertContains(reponse, "Accès refusé", status_code=403)
+        self.assertContains(reponse, "Cette page est réservée à l&#x27;administrateur.", status_code=403)
+        self.assertContains(reponse, "Julien Zongo (Employé)", status_code=403)
+        self.assertContains(reponse, "Adresse demandée : /comptes/creer/", status_code=403)
+        self.assertContains(reponse, "Aucune donnée n'a été modifiée.", status_code=403)
+
     def test_admin_voit_la_liste_et_le_formulaire(self):
         self.client.force_login(self.admin)
         reponse = self.client.get(self.url)

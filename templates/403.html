@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% comment %}
+  Page « Accès refusé » (maquette v5, écran 03), affichée par Django pour toute erreur 403,
+  par exemple quand une vue lève PermissionDenied (US-62, ENF-SEC-02, ENF-SEC-05).
+  Une vue peut préciser la raison : raise PermissionDenied("Cette page est réservée à l'administrateur.")
+  Le message reçu arrive dans la variable « exception » ; sinon, un titre général s'affiche.
+{% endcomment %}
+
+{% block titre_onglet %}Accès refusé{% endblock %}
+{% block surtitre %}Erreur 403{% endblock %}
+{% block titre %}Accès refusé{% endblock %}
+{% block sous_titre %}Cette fonction n'est pas autorisée pour votre rôle.{% endblock %}
+
+{% block contenu %}
+<div class="lag-refus">
+  <section class="lag-refus__carte" aria-labelledby="titre-refus">
+    <span class="lag-refus__icone" aria-hidden="true">
+      <svg width="22" height="24" viewBox="0 0 12 13">
+        <rect x="1.5" y="5.5" width="9" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"></rect>
+        <path d="M3.5 5.5V4a2.5 2.5 0 0 1 5 0v1.5" fill="none" stroke="currentColor" stroke-width="1.4"></path>
+      </svg>
+    </span>
+
+    <h2 class="lag-refus__titre" id="titre-refus">{% if exception %}{{ exception }}{% else %}Cette page n'est pas accessible avec votre rôle.{% endif %}</h2>
+
+    {% if user.is_authenticated %}
+      <p class="lag-refus__texte">
+        Vous êtes connecté comme
+        <strong>{{ user.first_name }} {{ user.last_name }} ({% if user.role.code_role == "ADMIN" %}Administrateur système{% elif user.role.code_role == "GESTIONNAIRE" %}Gestionnaire de projet{% else %}Employé{% endif %})</strong>.
+        Cette action n'est pas permise avec ce rôle.
+      </p>
+    {% else %}
+      <p class="lag-refus__texte">Cette action n'est pas permise sans un compte autorisé.</p>
+    {% endif %}
+
+    <div class="lag-refus__adresse">Adresse demandée : {{ request.path }}</div>
+
+    <p class="lag-refus__rassurance">
+      <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true">
+        <circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"></circle>
+        <path d="M5.2 8.2l1.9 1.9 3.7-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
+      </svg>
+      Aucune donnée n'a été modifiée.
+    </p>
+
+    {# Route accueil du contrat C0 ; « / » seulement tant qu'elle n'existe pas. #}
+    {% url "accueil" as u_accueil %}
+    <div class="lag-refus__actions">
+      <a class="lag-bouton" href="{{ u_accueil|default:'/' }}">{% if user.is_authenticated and user.role.code_role == "EMPLOYE" %}Retour à mes tâches{% else %}Retour à l'accueil{% endif %}</a>
+    </div>
+  </section>
+</div>
+{% endblock %}
