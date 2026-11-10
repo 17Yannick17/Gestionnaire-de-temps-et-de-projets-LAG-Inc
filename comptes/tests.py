@@ -126,3 +126,57 @@ class CompteCreerVueTests(BaseComptes):
         self.assertContains(reponse, "Ce courriel est déjà utilisé par un autre compte.")
         self.assertContains(reponse, "Le compte n'a pas été créé.")
         self.assertEqual(Utilisateur.objects.count(), avant)
+
+
+class ConnexionTests(TestCase):
+    """Carte A2 : US-59 (connexion) et US-61 (déconnexion)."""
+
+    @classmethod
+    def setUpTestData(cls):
+        role_employe = Role.objects.create(code_role=Role.Code.EMPLOYE)
+        cls.employe = Utilisateur.objects.create_user(
+            "marie@lag.example", MOT_DE_PASSE_TEST,
+            first_name="Marie", last_name="Tremblay", role=role_employe,
+        )
+        cls.inactif = Utilisateur.objects.create_user(
+            "ancien@lag.example", MOT_DE_PASSE_TEST,
+            first_name="Ancien", last_name="Employé", role=role_employe,
+            is_active=False,
+        )
+
+    def connecter(self, courriel, mot_de_passe):
+        return self.client.post(
+            reverse("connexion"),
+            {"username": courriel, "password": mot_de_passe},
+        )
+
+    def test_bons_identifiants_ouvrent_la_session(self):
+        reponse = self.connecter("marie@lag.example", MOT_DE_PASSE_TEST)
+        self.assertRedirects(reponse, reverse("accueil"), fetch_redirect_response=False)
+        self.assertEqual(int(self.client.session["_auth_user_id"]), self.employe.pk)
+
+    def test_mauvais_mot_de_passe_refuse_sans_session(self):
+        reponse = self.connecter("marie@lag.example", "mauvais-mot-de-passe")
+        self.assertEqual(reponse.status_code, 200)
+        self.assertTrue(reponse.context["form"].non_field_errors())
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_compte_inactif_refuse_sans_session(self):
+        # Bon mot de passe : le refus vient donc du statut du compte (US-55, US-59).
+        reponse = self.connecter("ancien@lag.example", MOT_DE_PASSE_TEST)
+        self.assertEqual(reponse.status_code, 200)
+        self.assertTrue(reponse.context["form"].non_field_errors())
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_deconnexion_ferme_la_session(self):
+        self.client.force_login(self.employe)
+        reponse = self.client.post(reverse("deconnexion"))
+        self.assertRedirects(reponse, reverse("connexion"), fetch_redirect_response=False)
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_deconnexion_par_simple_lien_refusee(self):
+        # Django 5 n'accepte la déconnexion qu'en POST (contrat C0, section 3).
+        self.client.force_login(self.employe)
+        reponse = self.client.get(reverse("deconnexion"))
+        self.assertEqual(reponse.status_code, 405)
+        self.assertIn("_auth_user_id", self.client.session)

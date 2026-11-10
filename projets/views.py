@@ -13,6 +13,10 @@ def taches_liste(request):
 
     taches = (
         Tache.objects
+        .filter(
+            affectations__utilisateur=request.user,
+            affectations__est_active=True,
+        )
         .select_related("projet", "tache_parente")
         .prefetch_related(
             Prefetch(
