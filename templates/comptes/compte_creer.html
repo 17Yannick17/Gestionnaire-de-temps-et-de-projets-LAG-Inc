@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% comment %}
+  Écran Utilisateurs (carte J3), d'après la maquette v5, écran 04.
+  Liste des comptes (US-52) et formulaire « Nouvel utilisateur » (US-50, US-51, US-63).
+  Les actions Modifier, Mot de passe, Désactiver et Supprimer (US-54 à US-58) viendront dans un prochain sprint.
+{% endcomment %}
+
+{% block titre_onglet %}Utilisateurs{% endblock %}
+{% block surtitre %}Administration · {{ total_comptes }}{% endblock %}
+{% block titre %}Utilisateurs{% endblock %}
+{% block sous_titre %}Comptes, rôles et accès{% endblock %}
+{% block actions %}<a class="lag-bouton-orange" href="#nouvel-utilisateur">+ Nouvel utilisateur</a>{% endblock %}
+
+{% block contenu %}
+<section class="lag-carte" aria-labelledby="titre-comptes">
+  <div class="lag-carte__entete">
+    <div class="lag-carte__titres">
+      <h2 class="lag-carte__titre" id="titre-comptes">Comptes</h2>
+      <span class="lag-carte__compte">{{ repartition }}</span>
+    </div>
+    <span class="lag-carte__note">Un compte inactif ne peut plus se connecter.</span>
+  </div>
+
+  <div class="lag-tableau-defilement">
+    <table class="lag-tableau lag-tableau--entete-teinte lag-comptes">
+      <thead>
+        <tr>
+          <th scope="col">Nom</th>
+          <th scope="col">Courriel</th>
+          <th scope="col">Rôle</th>
+          <th scope="col">Statut</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for compte in comptes %}
+          <tr class="{% if not compte.is_active %}lag-comptes__inactif{% endif %}">
+            <th scope="row">
+              <span class="lag-comptes__nom">
+                <span class="lag-avatar lag-avatar--{{ compte.pk|stringformat:'d'|slice:'-1:' }}" aria-hidden="true">{{ compte.first_name|slice:":1"|upper }}{{ compte.last_name|slice:":1"|upper }}</span>
+                {{ compte.first_name }} {{ compte.last_name }}
+              </span>
+            </th>
+            <td class="lag-comptes__courriel">{{ compte.email }}</td>
+            <td>{{ compte.role.get_code_role_display }}</td>
+            <td>
+              {% if compte.is_active %}
+                <span class="lag-etat lag-etat--actif">Actif</span>
+              {% else %}
+                <span class="lag-etat lag-etat--inactif">Inactif</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<form class="lag-formulaire" id="nouvel-utilisateur" method="post" action="{% url 'compte_creer' %}" novalidate aria-labelledby="titre-nouvel-utilisateur">
+  {% csrf_token %}
+  <h2 class="lag-formulaire__titre" id="titre-nouvel-utilisateur">Nouvel utilisateur</h2>
+
+  {% if form.errors %}
+    <div class="lag-formulaire__alerte" role="alert">
+      <span class="lag-message__icone" aria-hidden="true">!</span>
+      <span><strong>Le compte n'a pas été créé.</strong> Corrigez les champs indiqués en rouge.</span>
+    </div>
+  {% endif %}
+
+  <div class="lag-formulaire__grille">
+    {% include "partials/champ.html" with champ=form.first_name type="text" autocomplete="given-name" %}
+    {% include "partials/champ.html" with champ=form.last_name type="text" autocomplete="family-name" %}
+    {% include "partials/champ.html" with champ=form.email type="email" autocomplete="off" indication="prenom.nom@lag.example" %}
+
+    <div class="lag-groupe">
+      <label class="lag-libelle" for="{{ form.role.id_for_label }}">{{ form.role.label }} <span aria-hidden="true">*</span></label>
+      <select class="lag-champ{% if form.role.errors %} lag-champ--erreur{% endif %}" id="{{ form.role.id_for_label }}" name="{{ form.role.html_name }}" required
+        {% if form.role.errors %}aria-invalid="true" aria-describedby="erreur-{{ form.role.html_name }}"{% endif %}>
+        {% for valeur, libelle in form.role.field.choices %}
+          <option value="{{ valeur }}"{% if form.role.value == valeur %} selected{% endif %}>{{ libelle }}</option>
+        {% endfor %}
+      </select>
+      {% for erreur in form.role.errors %}
+        <p class="lag-erreur-champ" id="erreur-{{ form.role.html_name }}">{{ erreur }}</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="lag-formulaire__pied">
+    <p class="lag-formulaire__note">Un mot de passe temporaire est généré ; seul son hachage est enregistré en base.</p>
+    <div class="lag-formulaire__boutons">
+      <a class="lag-bouton-secondaire" href="{% url 'compte_creer' %}">Annuler</a>
+      <button class="lag-bouton" type="submit">Créer le compte</button>
+    </div>
+  </div>
+</form>
+{% endblock %}

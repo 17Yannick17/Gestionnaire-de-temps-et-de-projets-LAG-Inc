@@ -1,0 +1,18 @@
+{# Un champ texte de formulaire. Reçoit champ (BoundField), type, autocomplete et, au besoin, indication (texte indicatif). #}
+<div class="lag-groupe">
+  <label class="lag-libelle" for="{{ champ.id_for_label }}">{{ champ.label }}{% if champ.field.required %} <span aria-hidden="true">*</span>{% endif %}</label>
+  <input
+    class="lag-champ{% if champ.errors %} lag-champ--erreur{% endif %}"
+    id="{{ champ.id_for_label }}"
+    name="{{ champ.html_name }}"
+    type="{{ type|default:'text' }}"
+    value="{{ champ.value|default_if_none:'' }}"
+    {% if autocomplete %}autocomplete="{{ autocomplete }}"{% endif %}
+    {% if indication %}placeholder="{{ indication }}"{% endif %}
+    {% if champ.field.max_length %}maxlength="{{ champ.field.max_length }}"{% endif %}
+    {% if champ.field.required %}required{% endif %}
+    {% if champ.errors %}aria-invalid="true" aria-describedby="erreur-{{ champ.html_name }}" autofocus{% endif %}>
+  {% for erreur in champ.errors %}
+    <p class="lag-erreur-champ" id="erreur-{{ champ.html_name }}">{{ erreur }}</p>
+  {% endfor %}
+</div>

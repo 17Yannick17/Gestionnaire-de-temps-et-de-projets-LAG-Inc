@@ -653,6 +653,237 @@ a.lag-onglet--actif:hover {
   color: var(--lag-texte-2);
 }
 
+/* ===================== Écran Utilisateurs (maquette 04) ===================== */
+
+.lag-carte__entete {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 24px 14px;
+}
+
+.lag-carte__titres {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.lag-carte__titre {
+  margin: 0;
+  font: 700 18px var(--lag-police-titre);
+  color: var(--lag-texte);
+}
+
+.lag-carte__compte {
+  font: 500 11px var(--lag-police-mono);
+  letter-spacing: .06em;
+  color: var(--lag-etiquette);
+}
+
+.lag-carte__note {
+  font-size: 12.5px;
+  color: var(--lag-texte-2);
+}
+
+/* En-tête de tableau sur fond teinté */
+.lag-tableau--entete-teinte thead th {
+  border-top: 1px solid var(--lag-bandeau-bord);
+  border-bottom: 1px solid var(--lag-bandeau-bord);
+  background: var(--lag-bandeau);
+}
+
+.lag-comptes {
+  min-width: 720px;
+}
+
+.lag-comptes tbody tr {
+  height: 60px;
+}
+
+.lag-comptes__nom {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font: 600 14px var(--lag-police-texte);
+  color: var(--lag-texte);
+}
+
+.lag-comptes .lag-avatar {
+  box-shadow: none;
+}
+
+.lag-comptes__courriel {
+  font-size: 13px;
+}
+
+.lag-comptes__inactif .lag-comptes__nom,
+.lag-comptes__inactif .lag-comptes__courriel {
+  color: var(--lag-etiquette);
+}
+
+.lag-comptes__inactif .lag-avatar {
+  opacity: .5;
+}
+
+/* Pastilles Actif / Inactif */
+.lag-etat {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font: 600 12px var(--lag-police-texte);
+}
+
+.lag-etat::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.lag-etat--actif {
+  background: var(--lag-actif-fond);
+  color: var(--lag-actif-texte);
+}
+
+.lag-etat--inactif {
+  background: var(--lag-inactif-fond);
+  color: var(--lag-inactif-texte);
+}
+
+/* Formulaires de l'application */
+.lag-formulaire {
+  padding: 22px 24px;
+  border: 1px solid var(--lag-lisere);
+  border-radius: 22px;
+  background: var(--lag-carte);
+  scroll-margin-top: 16px;
+}
+
+.lag-formulaire__titre {
+  margin: 0;
+  font: 700 18px var(--lag-police-titre);
+  color: var(--lag-texte);
+}
+
+.lag-formulaire__alerte {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--lag-alerte-bord);
+  border-radius: 14px;
+  background: var(--lag-alerte-fond);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--lag-alerte-texte);
+}
+
+.lag-formulaire__alerte .lag-message__icone {
+  width: 22px;
+  height: 22px;
+  font-size: 12px;
+}
+
+.lag-formulaire__alerte strong {
+  font-weight: 600;
+}
+
+.lag-formulaire__grille {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  align-items: start;
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.lag-groupe {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.lag-libelle {
+  font: 500 13px var(--lag-police-texte);
+  color: var(--lag-texte);
+}
+
+.lag-champ {
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--lag-bordure);
+  border-radius: 12px;
+  background: var(--lag-carte);
+  font-size: 14.5px;
+  color: var(--lag-texte);
+}
+
+select.lag-champ {
+  padding: 0 12px;
+}
+
+.lag-champ::placeholder {
+  color: var(--lag-etiquette);
+}
+
+.lag-champ--erreur {
+  border: 1.5px solid var(--lag-danger);
+}
+
+.lag-erreur-champ {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--lag-danger-texte);
+}
+
+.lag-formulaire__pied {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--lag-separateur);
+}
+
+.lag-formulaire__note {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--lag-texte-2);
+}
+
+.lag-formulaire__boutons {
+  display: flex;
+  gap: 8px;
+}
+
+.lag-bouton-secondaire {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  padding: 0 20px;
+  border: 1.5px solid var(--lag-bordure);
+  border-radius: 999px;
+  background: var(--lag-carte);
+  font: 600 14px var(--lag-police-texte);
+  color: var(--lag-texte);
+  text-decoration: none;
+}
+
+.lag-bouton-secondaire:hover {
+  background: var(--lag-bandeau);
+  color: var(--lag-texte);
+}
+
 /* Téléphone : marges de 16 px, onglets sur leur propre ligne */
 @media (max-width: 767.98px) {
   .lag-entete {
