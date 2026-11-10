@@ -1,0 +1,6 @@
+{# Un onglet de la navigation principale. Reçoit libelle, lien et nom_route ; « page » vient de base.html. #}
+{% if lien %}
+  <a class="lag-onglet{% if page and page == nom_route %} lag-onglet--actif{% endif %}" href="{{ lien }}"{% if page and page == nom_route %} aria-current="page"{% endif %}>{{ libelle }}</a>
+{% else %}
+  <span class="lag-onglet lag-onglet--a-venir" aria-disabled="true" title="Écran à venir">{{ libelle }}</span>
+{% endif %}

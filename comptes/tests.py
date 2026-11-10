@@ -1,3 +1,117 @@
-from django.test import TestCase
+"""Tests de la création de compte (carte J3) : US-50, US-51, US-63, ENF-SEC-01."""
 
-# Create your tests here.
+from django.test import TestCase, override_settings
+from django.urls import include, path, reverse
+
+from .forms import CreationCompteForm
+from .models import Role, Utilisateur
+
+# Routes minimales pour les tests, en attendant config/urls.py complet (carte A1b).
+urlpatterns = [
+    path("comptes/", include("comptes.urls")),
+]
+
+MOT_DE_PASSE_TEST = "motdepasse-test-J3"
+
+
+def donnees(**changements):
+    valeurs = {
+        "first_name": "Kadiata",
+        "last_name": "Ba",
+        "email": "kadiata.ba@lag.example",
+        "role": Role.Code.EMPLOYE,
+    }
+    valeurs.update(changements)
+    return valeurs
+
+
+class BaseComptes(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.role_admin = Role.objects.create(code_role=Role.Code.ADMIN, description="Administrateur système")
+        cls.role_employe = Role.objects.create(code_role=Role.Code.EMPLOYE, description="Employé")
+        cls.admin = Utilisateur.objects.create_user(
+            "oussama.jebbar@lag.example", MOT_DE_PASSE_TEST,
+            first_name="Oussama", last_name="Jebbar", role=cls.role_admin,
+        )
+        cls.employe = Utilisateur.objects.create_user(
+            "julien.zongo@lag.example", MOT_DE_PASSE_TEST,
+            first_name="Julien", last_name="Zongo", role=cls.role_employe,
+        )
+
+
+class CreationCompteFormTests(BaseComptes):
+    def test_cree_un_compte_employe_avec_mot_de_passe_hache(self):
+        form = CreationCompteForm(data=donnees(email="  Kadiata.Ba@LAG.example "))
+        self.assertTrue(form.is_valid(), form.errors)
+        compte = form.save()
+        compte.refresh_from_db()
+        self.assertEqual(compte.email, "kadiata.ba@lag.example")
+        self.assertEqual(compte.role.code_role, Role.Code.EMPLOYE)
+        self.assertTrue(compte.is_active)
+        # ENF-SEC-01 : seul un hachage est enregistré, et il est utilisable pour une réinitialisation.
+        self.assertTrue(compte.has_usable_password())
+        self.assertTrue(compte.password.startswith(("pbkdf2_", "argon2", "bcrypt", "md5")))
+
+    def test_cree_le_role_gestionnaire_s_il_manque(self):
+        form = CreationCompteForm(data=donnees(role=Role.Code.GESTIONNAIRE))
+        self.assertTrue(form.is_valid(), form.errors)
+        compte = form.save()
+        self.assertEqual(compte.role.code_role, Role.Code.GESTIONNAIRE)
+        self.assertEqual(Role.objects.filter(code_role=Role.Code.GESTIONNAIRE).count(), 1)
+
+    def test_refuse_un_courriel_deja_utilise_meme_avec_majuscules(self):
+        form = CreationCompteForm(data=donnees(email="Julien.Zongo@lag.example"))
+        self.assertFalse(form.is_valid())
+        self.assertIn("déjà utilisé", form.errors["email"][0])
+
+    def test_refuse_le_role_administrateur_a_la_creation(self):
+        form = CreationCompteForm(data=donnees(role=Role.Code.ADMIN))
+        self.assertFalse(form.is_valid())
+        self.assertIn("role", form.errors)
+
+    def test_champs_obligatoires(self):
+        form = CreationCompteForm(data={"first_name": " ", "last_name": "", "email": "", "role": ""})
+        self.assertFalse(form.is_valid())
+        self.assertEqual(set(form.errors), {"first_name", "last_name", "email", "role"})
+
+
+@override_settings(ROOT_URLCONF=__name__)
+class CompteCreerVueTests(BaseComptes):
+    def setUp(self):
+        self.url = reverse("compte_creer")
+
+    def test_visiteur_non_connecte_redirige_vers_la_connexion(self):
+        reponse = self.client.get(self.url)
+        self.assertEqual(reponse.status_code, 302)
+
+    def test_employe_refuse_et_aucun_compte_cree(self):
+        self.client.force_login(self.employe)
+        avant = Utilisateur.objects.count()
+        reponse = self.client.post(self.url, donnees())
+        self.assertEqual(reponse.status_code, 403)
+        self.assertEqual(Utilisateur.objects.count(), avant)
+
+    def test_admin_voit_la_liste_et_le_formulaire(self):
+        self.client.force_login(self.admin)
+        reponse = self.client.get(self.url)
+        self.assertEqual(reponse.status_code, 200)
+        self.assertContains(reponse, "julien.zongo@lag.example")
+        self.assertContains(reponse, "Nouvel utilisateur")
+        self.assertContains(reponse, "1 administrateur · 0 gestionnaire · 1 employé")
+
+    def test_admin_cree_un_compte_qui_apparait_dans_la_liste(self):
+        self.client.force_login(self.admin)
+        reponse = self.client.post(self.url, donnees(), follow=True)
+        self.assertRedirects(reponse, self.url)
+        self.assertContains(reponse, "Compte de Kadiata Ba créé.")
+        self.assertContains(reponse, "kadiata.ba@lag.example")
+
+    def test_admin_courriel_en_double_affiche_l_erreur_sans_creer(self):
+        self.client.force_login(self.admin)
+        avant = Utilisateur.objects.count()
+        reponse = self.client.post(self.url, donnees(email="julien.zongo@lag.example"))
+        self.assertEqual(reponse.status_code, 200)
+        self.assertContains(reponse, "Ce courriel est déjà utilisé par un autre compte.")
+        self.assertContains(reponse, "Le compte n'a pas été créé.")
+        self.assertEqual(Utilisateur.objects.count(), avant)
