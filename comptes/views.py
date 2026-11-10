@@ -1,3 +1,54 @@
-from django.shortcuts import render
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
+from django.shortcuts import redirect, render
 
-# Create your views here.
+from .forms import CreationCompteForm
+from .models import Role, Utilisateur
+
+
+def _compter(nombre, singulier, pluriel):
+    """Accord en français : 0 et 1 restent au singulier."""
+    return f"{nombre} {pluriel if nombre > 1 else singulier}"
+
+
+@login_required
+def compte_creer(request):
+    """
+    Écran Utilisateurs (maquette v5, écran 04) : liste des comptes et création d'un compte (carte J3).
+    US-50, US-51, US-52, US-63.
+    """
+    # Réservé à l'administrateur. Vérification minimale en attendant la carte A3,
+    # qui généralisera le contrôle des rôles côté serveur (US-62, ENF-SEC-02).
+    if request.user.role.code_role != Role.Code.ADMIN:
+        raise PermissionDenied
+
+    if request.method == "POST":
+        form = CreationCompteForm(request.POST)
+        if form.is_valid():
+            utilisateur = form.save()
+            messages.success(
+                request,
+                f"Compte de {utilisateur.first_name} {utilisateur.last_name} créé.",
+            )
+            # Redirection après l'envoi : un rechargement ne recrée pas le compte.
+            return redirect("compte_creer")
+    else:
+        form = CreationCompteForm()
+
+    comptes = Utilisateur.objects.select_related("role").order_by("last_name", "first_name")
+    nombres = {code: 0 for code in Role.Code.values}
+    for compte in comptes:
+        nombres[compte.role.code_role] += 1
+
+    contexte = {
+        "form": form,
+        "comptes": comptes,
+        "total_comptes": _compter(len(comptes), "compte", "comptes"),
+        "repartition": " · ".join([
+            _compter(nombres[Role.Code.ADMIN], "administrateur", "administrateurs"),
+            _compter(nombres[Role.Code.GESTIONNAIRE], "gestionnaire", "gestionnaires"),
+            _compter(nombres[Role.Code.EMPLOYE], "employé", "employés"),
+        ]),
+    }
+    return render(request, "comptes/compte_creer.html", contexte)
