@@ -1,14 +1,25 @@
-"""
-Routes de l'application comptes (contrat C0, section 3).
-Incluses par config/urls.py (carte A1b) avec :
-    path("comptes/", include("comptes.urls")),
-ce qui donne l'adresse /comptes/creer/ pour la route compte_creer.
-"""
-
 from django.urls import path
-
+from django.contrib.auth import views as auth_views
 from . import views
 
 urlpatterns = [
-    path("creer/", views.compte_creer, name="compte_creer"),
+    path(
+        "connexion/",
+        auth_views.LoginView.as_view(
+            template_name="registration/login.html"
+        ),
+        name="connexion"
+    ),
+    path(
+        "deconnexion/",
+        auth_views.LogoutView.as_view(
+            next_page="connexion"
+        ),
+        name="deconnexion"
+    ),
+    path(
+        "utilisateurs/",
+        views.compte_creer,
+        name="compte_creer"
+    ),
 ]
