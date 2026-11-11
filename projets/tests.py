@@ -14,7 +14,7 @@ class TachesListeTests(TestCase):
     @classmethod
     def setUpTestData(cls):
         role_gestionnaire = Role.objects.create(code_role=Role.Code.GESTIONNAIRE)
-        role_employe = Role.objects.create(code_role=Role.Code.EMPLOYE)
+        role_employe = Role.objects.create(code_role=Role.Code.DEVELOPPEUR)
         gestionnaire = Utilisateur.objects.create_user(
             "gestionnaire@lag.example", MOT_DE_PASSE_TEST,
             first_name="Gina", last_name="Gestion", role=role_gestionnaire,

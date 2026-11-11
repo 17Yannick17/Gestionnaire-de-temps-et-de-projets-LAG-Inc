@@ -4,6 +4,11 @@ from . import views
 
 urlpatterns = [
     path(
+        "inscription/",
+        views.inscription,
+        name="inscription"
+    ),
+    path(
         "connexion/",
         auth_views.LoginView.as_view(
             template_name="registration/login.html"
@@ -21,5 +26,5 @@ urlpatterns = [
         "utilisateurs/",
         views.compte_creer,
         name="compte_creer"
-    ),
+    )
 ]

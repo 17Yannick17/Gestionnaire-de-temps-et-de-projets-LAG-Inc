@@ -3,9 +3,36 @@
 from django import forms
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
+from django.contrib.auth.forms import UserCreationForm
 
 from .models import Role, Utilisateur
 
+class InscriptionForm(UserCreationForm):
+
+    class Meta:
+        model = Utilisateur
+
+        fields = [
+            "first_name",
+            "last_name",
+            "email",
+        ]
+
+        labels = {
+            "first_name": "Prénom",
+            "last_name": "Nom",
+            "email": "Courriel",
+        }
+
+    def clean_email(self):
+        courriel = self.cleaned_data["email"].strip().lower()
+
+        if Utilisateur.objects.filter(email__iexact=courriel).exists():
+            raise forms.ValidationError(
+                "Ce courriel est déjà utilisé par un autre compte."
+            )
+
+        return courriel
 
 class CreationCompteForm(forms.ModelForm):
     """
@@ -19,19 +46,19 @@ class CreationCompteForm(forms.ModelForm):
     """
 
     ROLES_PERMIS = [
-        (Role.Code.EMPLOYE, "Employé"),
+        (Role.Code.DEVELOPPEUR, "Employé"),
         (Role.Code.GESTIONNAIRE, "Gestionnaire"),
     ]
 
     DESCRIPTIONS_ROLES = {
-        Role.Code.EMPLOYE: "Employé",
+        Role.Code.DEVELOPPEUR: "Employé",
         Role.Code.GESTIONNAIRE: "Gestionnaire de projet",
     }
 
     role = forms.ChoiceField(
         label="Rôle",
         choices=ROLES_PERMIS,
-        initial=Role.Code.EMPLOYE,
+        initial=Role.Code.DEVELOPPEUR,
         error_messages={
             "required": "Choisissez un rôle.",
             "invalid_choice": "Choisissez Gestionnaire ou Employé.",
