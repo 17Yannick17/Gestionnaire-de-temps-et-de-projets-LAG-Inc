@@ -84,10 +84,33 @@
         <p class="lag-erreur-champ" id="erreur-{{ form.role.html_name }}">{{ erreur }}</p>
       {% endfor %}
     </div>
+
+    {# Sécurité : contrairement à partials/champ.html, pas d'attribut value ici. #}
+    <div class="lag-groupe">
+      <label class="lag-libelle" for="{{ form.password1.id_for_label }}">{{ form.password1.label }} <span aria-hidden="true">*</span></label>
+      <input class="lag-champ{% if form.password1.errors %} lag-champ--erreur{% endif %}"
+             id="{{ form.password1.id_for_label }}" name="{{ form.password1.html_name }}"
+             type="password" autocomplete="new-password" required
+             {% if form.password1.errors %}aria-invalid="true" aria-describedby="erreur-password1"{% endif %}>
+      {% for erreur in form.password1.errors %}
+        <p class="lag-erreur-champ" id="erreur-password1">{{ erreur }}</p>
+      {% endfor %}
+    </div>
+
+    <div class="lag-groupe">
+      <label class="lag-libelle" for="{{ form.password2.id_for_label }}">{{ form.password2.label }} <span aria-hidden="true">*</span></label>
+      <input class="lag-champ{% if form.password2.errors %} lag-champ--erreur{% endif %}"
+             id="{{ form.password2.id_for_label }}" name="{{ form.password2.html_name }}"
+             type="password" autocomplete="new-password" required
+             {% if form.password2.errors %}aria-invalid="true" aria-describedby="erreur-password2"{% endif %}>
+      {% for erreur in form.password2.errors %}
+        <p class="lag-erreur-champ" id="erreur-password2">{{ erreur }}</p>
+      {% endfor %}
+    </div>
   </div>
 
   <div class="lag-formulaire__pied">
-    <p class="lag-formulaire__note">Un mot de passe temporaire est généré ; seul son hachage est enregistré en base.</p>
+    <p class="lag-formulaire__note">Choisissez un mot de passe initial robuste (au moins 8 caractères). Il sera enregistré uniquement sous forme hachée.</p>
     <div class="lag-formulaire__boutons">
       <a class="lag-bouton-secondaire" href="{% url 'compte_creer' %}">Annuler</a>
       <button class="lag-bouton" type="submit">Créer le compte</button>
