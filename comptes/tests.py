@@ -20,7 +20,7 @@ def donnees(**changements):
         "first_name": "Kadiata",
         "last_name": "Ba",
         "email": "kadiata.ba@lag.example",
-        "role": Role.Code.EMPLOYE,
+        "role": Role.Code.DEVELOPPEUR,
         "password1": MOT_DE_PASSE_INITIAL,
         "password2": MOT_DE_PASSE_INITIAL,
     }
@@ -32,7 +32,7 @@ class BaseComptes(TestCase):
     @classmethod
     def setUpTestData(cls):
         cls.role_admin = Role.objects.create(code_role=Role.Code.ADMIN, description="Administrateur système")
-        cls.role_employe = Role.objects.create(code_role=Role.Code.EMPLOYE, description="Employé")
+        cls.role_employe = Role.objects.create(code_role=Role.Code.DEVELOPPEUR, description="Employé")
         cls.admin = Utilisateur.objects.create_user(
             "oussama.jebbar@lag.example", MOT_DE_PASSE_TEST,
             first_name="Oussama", last_name="Jebbar", role=cls.role_admin,
@@ -50,7 +50,7 @@ class CreationCompteFormTests(BaseComptes):
         compte = form.save()
         compte.refresh_from_db()
         self.assertEqual(compte.email, "kadiata.ba@lag.example")
-        self.assertEqual(compte.role.code_role, Role.Code.EMPLOYE)
+        self.assertEqual(compte.role.code_role, Role.Code.DEVELOPPEUR)
         self.assertTrue(compte.is_active)
         # Le mot de passe saisi fonctionne, mais jamais enregistré en clair.
         self.assertTrue(compte.has_usable_password())
@@ -166,7 +166,7 @@ class ConnexionTests(TestCase):
 
     @classmethod
     def setUpTestData(cls):
-        role_employe = Role.objects.create(code_role=Role.Code.EMPLOYE)
+        role_employe = Role.objects.create(code_role=Role.Code.DEVELOPPEUR)
         cls.employe = Utilisateur.objects.create_user(
             "marie@lag.example", MOT_DE_PASSE_TEST,
             first_name="Marie", last_name="Tremblay", role=role_employe,

@@ -8,7 +8,7 @@ from .models import Tache, Affectation
 
 @login_required
 def taches_liste(request):
-    if request.user.role.code_role != "EMPLOYE":
+    if request.user.role.code_role != "DEVELOPPEUR":
         raise PermissionDenied
 
     taches = (

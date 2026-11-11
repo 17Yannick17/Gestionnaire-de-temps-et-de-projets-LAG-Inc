@@ -46,7 +46,7 @@
     {# Route accueil du contrat C0 ; « / » seulement tant qu'elle n'existe pas. #}
     {% url "accueil" as u_accueil %}
     <div class="lag-refus__actions">
-      <a class="lag-bouton" href="{{ u_accueil|default:'/' }}">{% if user.is_authenticated and user.role.code_role == "EMPLOYE" %}Retour à mes tâches{% else %}Retour à l'accueil{% endif %}</a>
+      <a class="lag-bouton" href="{{ u_accueil|default:'/' }}">{% if user.is_authenticated and user.role.code_role == "DEVELOPPEUR" %}Retour à mes tâches{% else %}Retour à l'accueil{% endif %}</a>
     </div>
   </section>
 </div>

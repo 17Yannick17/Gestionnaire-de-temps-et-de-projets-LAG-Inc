@@ -9,7 +9,7 @@ class Role(models.Model):
     class Code(models.TextChoices):
         ADMIN = "ADMIN", "Administrateur"
         GESTIONNAIRE = "GESTIONNAIRE", "Gestionnaire"
-        EMPLOYE = "EMPLOYE", "Employé"
+        DEVELOPPEUR = "DEVELOPPEUR", "Developpeur"
 
     id_role = models.AutoField(primary_key=True)
 

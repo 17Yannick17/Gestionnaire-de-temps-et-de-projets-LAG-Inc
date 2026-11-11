@@ -4,6 +4,7 @@ from django.core.exceptions import PermissionDenied
 from django.http import HttpResponse
 from django.shortcuts import redirect, render
 
+from .forms import InscriptionForm
 from .forms import CreationCompteForm
 from .models import Role, Utilisateur
 
@@ -28,7 +29,7 @@ def accueil(request):
             "Le tableau de bord sera disponible prochainement."
         )
 
-    elif role == Role.Code.EMPLOYE:
+    elif role == Role.Code.DEVELOPPEUR:
         return redirect("taches_liste")
 
     raise PermissionDenied(
@@ -71,7 +72,45 @@ def compte_creer(request):
         "repartition": " · ".join([
             _compter(nombres[Role.Code.ADMIN], "administrateur", "administrateurs"),
             _compter(nombres[Role.Code.GESTIONNAIRE], "gestionnaire", "gestionnaires"),
-            _compter(nombres[Role.Code.EMPLOYE], "employé", "employés"),
+            _compter(nombres[Role.Code.DEVELOPPEUR], "employé", "employés"),
         ]),
     }
     return render(request, "comptes/compte_creer.html", contexte)
+
+def inscription(request):
+
+    if request.user.is_authenticated:
+        return redirect("accueil")
+
+    if request.method == "POST":
+        form = InscriptionForm(request.POST)
+
+        if form.is_valid():
+
+            utilisateur = form.save(commit=False)
+
+            # Rôle provisoire, attribué automatiquement
+            utilisateur.role = Role.objects.get(
+                code_role=Role.Code.DEVELOPPEUR
+            )
+
+            # Le compte attend l'activation
+            utilisateur.is_active = False
+            utilisateur.is_staff = False
+            utilisateur.is_superuser = False
+
+            utilisateur.save()
+
+            return render(
+                request,
+                "registration/inscription_reussie.html"
+            )
+
+    else:
+        form = InscriptionForm()
+
+    return render(
+        request,
+        "registration/inscription.html",
+        {"form": form}
+    )
