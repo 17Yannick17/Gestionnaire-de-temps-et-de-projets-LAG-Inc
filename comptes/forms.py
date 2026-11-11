@@ -1,8 +1,8 @@
 """Formulaires de l'application comptes."""
 
-import secrets
-
 from django import forms
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
 
 from .models import Role, Utilisateur
 
@@ -14,7 +14,8 @@ class CreationCompteForm(forms.ModelForm):
     US-50 : prénom, nom, courriel et rôle.
     US-51 : un courriel déjà utilisé est refusé avec un message clair.
     US-63 : à la création, seuls les rôles Gestionnaire et Employé sont proposés.
-    ENF-SEC-01 : le mot de passe initial est généré puis seulement haché ; il n'est jamais affiché.
+    Mot de passe initial : choisi par l'administrateur, confirmé et enregistré
+    uniquement sous forme hachée. Il n'est jamais affiché après sa saisie.
     """
 
     ROLES_PERMIS = [
@@ -35,6 +36,20 @@ class CreationCompteForm(forms.ModelForm):
             "required": "Choisissez un rôle.",
             "invalid_choice": "Choisissez Gestionnaire ou Employé.",
         },
+    )
+
+    password1 = forms.CharField(
+        label="Mot de passe initial",
+        strip=False,
+        widget=forms.PasswordInput(attrs={"autocomplete": "new-password"}),
+        error_messages={"required": "Indiquez un mot de passe initial."},
+    )
+
+    password2 = forms.CharField(
+        label="Confirmer le mot de passe",
+        strip=False,
+        widget=forms.PasswordInput(attrs={"autocomplete": "new-password"}),
+        error_messages={"required": "Confirmez le mot de passe."},
     )
 
     class Meta:
@@ -63,13 +78,34 @@ class CreationCompteForm(forms.ModelForm):
 
     def clean_email(self):
         courriel = self.cleaned_data["email"].strip().lower()
-        # Vérification explicite, insensible à la casse (US-51, ENF-INT-01).
         if Utilisateur.objects.filter(email__iexact=courriel).exists():
             raise forms.ValidationError(
                 "Ce courriel est déjà utilisé par un autre compte. Choisissez-en un autre.",
                 code="unique",
             )
         return courriel
+
+    def clean(self):
+        donnees = super().clean()
+        password1 = donnees.get("password1")
+        password2 = donnees.get("password2")
+
+        if password1 and password2 and password1 != password2:
+            self.add_error("password2", "Les mots de passe ne correspondent pas.")
+
+        if password1:
+            # Applique les validateurs définis dans AUTH_PASSWORD_VALIDATORS.
+            utilisateur = Utilisateur(
+                first_name=donnees.get("first_name", ""),
+                last_name=donnees.get("last_name", ""),
+                email=donnees.get("email", ""),
+            )
+            try:
+                validate_password(password1, user=utilisateur)
+            except ValidationError as erreur:
+                self.add_error("password1", erreur)
+
+        return donnees
 
     def save(self, commit=True):
         utilisateur = super().save(commit=False)
@@ -78,9 +114,8 @@ class CreationCompteForm(forms.ModelForm):
             code_role=code,
             defaults={"description": self.DESCRIPTIONS_ROLES[code]},
         )
-        # Mot de passe initial généré au hasard : seul son hachage est enregistré,
-        # il n'est ni affiché ni conservé en clair (ENF-SEC-01).
-        utilisateur.set_password(secrets.token_urlsafe(24))
+        # Ne jamais enregistrer le mot de passe en clair.
+        utilisateur.set_password(self.cleaned_data["password1"])
         if commit:
             utilisateur.save()
         return utilisateur

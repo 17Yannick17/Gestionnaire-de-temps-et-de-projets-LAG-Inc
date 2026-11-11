@@ -1,4 +1,4 @@
-"""Tests de la création de compte (carte J3) : US-50, US-51, US-63, ENF-SEC-01."""
+"""Tests de création de compte : mot de passe initial choisi par l’administrateur."""
 
 from django.test import TestCase, override_settings
 from django.urls import include, path, reverse
@@ -12,6 +12,7 @@ urlpatterns = [
 ]
 
 MOT_DE_PASSE_TEST = "motdepasse-test-J3"
+MOT_DE_PASSE_INITIAL = "Motdepasse-Initial-2026!"
 
 
 def donnees(**changements):
@@ -20,6 +21,8 @@ def donnees(**changements):
         "last_name": "Ba",
         "email": "kadiata.ba@lag.example",
         "role": Role.Code.EMPLOYE,
+        "password1": MOT_DE_PASSE_INITIAL,
+        "password2": MOT_DE_PASSE_INITIAL,
     }
     valeurs.update(changements)
     return valeurs
@@ -49,9 +52,10 @@ class CreationCompteFormTests(BaseComptes):
         self.assertEqual(compte.email, "kadiata.ba@lag.example")
         self.assertEqual(compte.role.code_role, Role.Code.EMPLOYE)
         self.assertTrue(compte.is_active)
-        # ENF-SEC-01 : seul un hachage est enregistré, et il est utilisable pour une réinitialisation.
+        # Le mot de passe saisi fonctionne, mais jamais enregistré en clair.
         self.assertTrue(compte.has_usable_password())
-        self.assertTrue(compte.password.startswith(("pbkdf2_", "argon2", "bcrypt", "md5")))
+        self.assertTrue(compte.check_password(MOT_DE_PASSE_INITIAL))
+        self.assertNotEqual(compte.password, MOT_DE_PASSE_INITIAL)
 
     def test_cree_le_role_gestionnaire_s_il_manque(self):
         form = CreationCompteForm(data=donnees(role=Role.Code.GESTIONNAIRE))
@@ -70,10 +74,25 @@ class CreationCompteFormTests(BaseComptes):
         self.assertFalse(form.is_valid())
         self.assertIn("role", form.errors)
 
+
+    def test_refuse_confirmation_differente(self):
+        form = CreationCompteForm(data=donnees(password2="AutreMotDePasse-2026!"))
+        self.assertFalse(form.is_valid())
+        self.assertIn("password2", form.errors)
+        self.assertEqual(Utilisateur.objects.filter(email="kadiata.ba@lag.example").count(), 0)
+
+    def test_refuse_mot_de_passe_trop_court(self):
+        form = CreationCompteForm(data=donnees(password1="court", password2="court"))
+        self.assertFalse(form.is_valid())
+        self.assertIn("password1", form.errors)
+
     def test_champs_obligatoires(self):
         form = CreationCompteForm(data={"first_name": " ", "last_name": "", "email": "", "role": ""})
         self.assertFalse(form.is_valid())
-        self.assertEqual(set(form.errors), {"first_name", "last_name", "email", "role"})
+        self.assertEqual(
+            set(form.errors),
+            {"first_name", "last_name", "email", "role", "password1", "password2"},
+        )
 
 
 @override_settings(ROOT_URLCONF=__name__)
@@ -117,6 +136,20 @@ class CompteCreerVueTests(BaseComptes):
         self.assertRedirects(reponse, self.url)
         self.assertContains(reponse, "Compte de Kadiata Ba créé.")
         self.assertContains(reponse, "kadiata.ba@lag.example")
+
+    def test_admin_peut_creer_un_compte_avec_le_mot_de_passe_choisi(self):
+        self.client.force_login(self.admin)
+        reponse = self.client.post(self.url, donnees(), follow=True)
+        compte = Utilisateur.objects.get(email="kadiata.ba@lag.example")
+        self.assertTrue(compte.check_password(MOT_DE_PASSE_INITIAL))
+        self.assertNotContains(reponse, MOT_DE_PASSE_INITIAL)
+
+    def test_mot_de_passe_jamais_reaffiche_apres_erreur(self):
+        self.client.force_login(self.admin)
+        reponse = self.client.post(self.url, donnees(password2="AutreMotDePasse-2026!"))
+        self.assertEqual(reponse.status_code, 200)
+        self.assertNotContains(reponse, MOT_DE_PASSE_INITIAL)
+        self.assertContains(reponse, "Les mots de passe ne correspondent pas.")
 
     def test_admin_courriel_en_double_affiche_l_erreur_sans_creer(self):
         self.client.force_login(self.admin)
