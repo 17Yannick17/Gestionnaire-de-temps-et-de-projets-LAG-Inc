@@ -1,0 +1,42 @@
+{% comment %}
+  Panneau « Ce qui va se passer » de la création de compte (maquette v3, écrans 02 et 05).
+  Reçoit etape : 1 sur le formulaire, 2 une fois le compte créé.
+  Une étape avant etape est faite, l'étape etape est en cours, les suivantes sont à venir.
+{% endcomment %}
+<section class="etapes" aria-labelledby="etapes-titre">
+  <h2 class="etapes__titre" id="etapes-titre">Ce qui va se passer</h2>
+  <ol class="etapes__liste">
+    <li class="etape {% if etape > 1 %}etape--faite{% else %}etape--courante{% endif %}"{% if etape == 1 %} aria-current="step"{% endif %}>
+      <span class="etape__marque" aria-hidden="true">{% if etape > 1 %}✓{% else %}1{% endif %}</span>
+      <div class="etape__texte">
+        <div class="etape__ligne">
+          <span class="etape__nom">Vous créez votre compte</span>
+          <span class="visually-hidden">{% if etape > 1 %}(étape terminée){% else %}(étape en cours){% endif %}</span>
+          <span class="etape__pastille" aria-hidden="true">{% if etape > 1 %}Fait{% else %}En cours{% endif %}</span>
+        </div>
+        <p class="etape__description">Avec le mot de passe de votre choix.</p>
+      </div>
+    </li>
+    <li class="etape {% if etape == 2 %}etape--courante{% endif %}"{% if etape == 2 %} aria-current="step"{% endif %}>
+      <span class="etape__marque" aria-hidden="true">2</span>
+      <div class="etape__texte">
+        <div class="etape__ligne">
+          <span class="etape__nom">L'administrateur l'approuve et choisit votre rôle</span>
+          <span class="visually-hidden">{% if etape == 2 %}(étape en cours){% else %}(étape à venir){% endif %}</span>
+          {% if etape == 2 %}<span class="etape__pastille" aria-hidden="true">En cours</span>{% endif %}
+        </div>
+        <p class="etape__description">Oussama Jebbar approuve ou refuse le compte.</p>
+      </div>
+    </li>
+    <li class="etape">
+      <span class="etape__marque" aria-hidden="true">3</span>
+      <div class="etape__texte">
+        <div class="etape__ligne">
+          <span class="etape__nom">Vous vous connectez avec votre mot de passe</span>
+          <span class="visually-hidden">(étape à venir)</span>
+        </div>
+        <p class="etape__description">Aucun courriel n'est envoyé : l'écran de connexion vous indique la décision.</p>
+      </div>
+    </li>
+  </ol>
+</section>

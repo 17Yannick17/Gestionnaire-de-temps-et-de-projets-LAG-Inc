@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% load static %}
+{% comment %}
+  Création de compte publique (carte J1 du Sprint 3), maquette v3 : écrans 02 Création de compte et 03 Création avec erreurs.
+  Vue comptes.views.inscription, formulaire comptes.forms.InscriptionForm (carte Y1).
+  Le compte créé reste inactif jusqu'à ce que l'administrateur l'approuve et choisisse le rôle.
+  Même mise en page que la connexion : la page remplace le bloc page de base.html et garde id="contenu".
+{% endcomment %}
+
+{% block titre_onglet %}Créer un compte{% endblock %}
+
+{% block page %}
+<main class="connexion" id="contenu" tabindex="-1">
+
+  <section class="connexion__panneau connexion__panneau--etapes" aria-label="LAG Inc.">
+    <div class="connexion__anneau connexion__anneau--2" aria-hidden="true"></div>
+    <div class="connexion__anneau connexion__anneau--1" aria-hidden="true"></div>
+    <div class="connexion__soleil" aria-hidden="true"></div>
+    <div class="connexion__horizon" aria-hidden="true"></div>
+
+    <div class="lag-logo connexion__logo">
+      <span class="lag-logo__carre" aria-hidden="true"></span>
+      <span class="lag-logo__nom">LAG Inc.</span>
+    </div>
+
+    {% include "partials/etapes_inscription.html" with etape=1 %}
+  </section>
+
+  <div class="connexion__zone">
+    {# action vide : le formulaire est renvoyé à la route inscription. #}
+    <form class="connexion__carte" method="post" action="" novalidate aria-labelledby="inscription-titre">
+      {% csrf_token %}
+      {% include "partials/onglets_acces.html" with actif="inscription" %}
+
+      <h1 class="visually-hidden" id="inscription-titre">Créer un compte</h1>
+      <p class="connexion__intro connexion__intro--onglets">Votre compte sera actif dès que l'administrateur l'aura approuvé. Les champs marqués * sont obligatoires.</p>
+
+      {% if form.errors %}
+        {# Résumé des erreurs : chaque lien mène au champ à corriger (maquette 03). #}
+        {% with nombre=form.errors|length %}
+        <div class="connexion__resume" role="alert" aria-labelledby="resume-titre">
+          <p class="connexion__resume-titre" id="resume-titre">
+            <span class="connexion__alerte-icone" aria-hidden="true">!</span>
+            {{ nombre }} champ{{ nombre|pluralize }} à corriger
+          </p>
+          <ul class="connexion__resume-liste">
+            {% for erreur in form.non_field_errors %}
+              <li>{{ erreur }}</li>
+            {% endfor %}
+            {% for champ in form %}
+              {% if champ.errors %}
+                <li><a href="#{{ champ.id_for_label }}">{{ champ.label }} : {{ champ.errors.0 }}</a></li>
+              {% endif %}
+            {% endfor %}
+          </ul>
+        </div>
+        {% endwith %}
+      {% endif %}
+
+      <div class="connexion__champs connexion__champs--inscription">
+        <div class="connexion__duo">
+          {% include "partials/champ_acces.html" with champ=form.first_name autocomplete="given-name" %}
+          {% include "partials/champ_acces.html" with champ=form.last_name autocomplete="family-name" %}
+        </div>
+
+        {% include "partials/champ_acces.html" with champ=form.email type="email" autocomplete="email" indication="prenom.nom@lag.example" aide="Votre adresse @lag.example" %}
+
+        {# Sécurité : les mots de passe ne sont jamais réaffichés (pas d'attribut value). #}
+        <div class="connexion__groupe">
+          <label class="connexion__libelle" for="{{ form.password1.id_for_label }}">{{ form.password1.label }} <span aria-hidden="true">*</span></label>
+          <div class="connexion__mdp{% if form.password1.errors %} connexion__mdp--erreur{% endif %}">
+            <input
+              class="connexion__champ"
+              id="{{ form.password1.id_for_label }}"
+              name="{{ form.password1.html_name }}"
+              type="password"
+              autocomplete="new-password"
+              required
+              {% if form.password1.errors %}aria-invalid="true"{% endif %}
+              aria-describedby="{% if form.password1.errors %}erreur-password1 {% endif %}aide-password1 criteres-password1">
+            {# Bouton masqué tant que connexion.js ne l'a pas activé. #}
+            <button class="connexion__afficher" type="button" aria-controls="{{ form.password1.id_for_label }}" aria-pressed="false" data-afficher-mdp hidden>Afficher</button>
+          </div>
+          {% if form.password1.errors %}
+            <p class="connexion__erreur-champ" id="erreur-password1">{% for erreur in form.password1.errors %}{{ erreur }}{% if not forloop.last %} {% endif %}{% endfor %}</p>
+          {% endif %}
+          <p class="connexion__aide" id="aide-password1">Il servira dès que votre compte sera approuvé.</p>
+          {# Règles réellement vérifiées par le serveur (AUTH_PASSWORD_VALIDATORS de config/settings.py). #}
+          <ul class="connexion__criteres" id="criteres-password1" aria-label="Critères du mot de passe">
+            <li>8 caractères ou plus</li>
+            <li>Pas uniquement des chiffres</li>
+            <li>Ni trop courant, ni trop proche de votre nom ou de votre courriel</li>
+          </ul>
+        </div>
+
+        <div class="connexion__groupe">
+          <label class="connexion__libelle" for="{{ form.password2.id_for_label }}">{{ form.password2.label }} <span aria-hidden="true">*</span></label>
+          <input
+            class="connexion__champ{% if form.password2.errors %} connexion__champ--erreur{% endif %}"
+            id="{{ form.password2.id_for_label }}"
+            name="{{ form.password2.html_name }}"
+            type="password"
+            autocomplete="new-password"
+            required
+            {% if form.password2.errors %}aria-invalid="true" aria-describedby="erreur-password2"{% endif %}>
+          {% if form.password2.errors %}
+            <p class="connexion__erreur-champ" id="erreur-password2">{% for erreur in form.password2.errors %}{{ erreur }}{% if not forloop.last %} {% endif %}{% endfor %}</p>
+          {% endif %}
+        </div>
+
+        <button class="connexion__bouton connexion__bouton--large" type="submit">Créer le compte</button>
+      </div>
+    </form>
+  </div>
+
+</main>
+{% endblock %}
+
+{% block scripts %}<script src="{% static 'js/connexion.js' %}" defer></script>{% endblock %}
