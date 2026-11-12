@@ -101,9 +101,11 @@ def inscription(request):
 
             utilisateur.save()
 
+            # Le gabarit affiche le récapitulatif (nom, courriel, date de création).
             return render(
                 request,
-                "registration/inscription_reussie.html"
+                "registration/inscription_reussie.html",
+                {"utilisateur": utilisateur},
             )
 
     else:
