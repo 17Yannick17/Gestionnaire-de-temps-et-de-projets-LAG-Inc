@@ -1,0 +1,61 @@
+"""Tests de la carte A1 : routes du gestionnaire (tableau de bord, création de projet) et accès par rôle."""
+
+from django.test import TestCase
+from django.urls import reverse
+
+from comptes.models import Role, Utilisateur
+
+from .models import Projet
+
+MOT_DE_PASSE_TEST = "motdepasse-test-A1"
+
+
+class EspaceGestionnaireTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        def creer(courriel, role):
+            return Utilisateur.objects.create_user(
+                courriel, MOT_DE_PASSE_TEST, first_name="Test", last_name="Test", role=role,
+            )
+
+        role_gestionnaire = Role.objects.create(code_role=Role.Code.GESTIONNAIRE)
+        cls.admin = creer("admin@lag.example", Role.objects.create(code_role=Role.Code.ADMIN))
+        cls.developpeur = creer("dev@lag.example", Role.objects.create(code_role=Role.Code.DEVELOPPEUR))
+        cls.gina = creer("gina@lag.example", role_gestionnaire)
+        cls.autre = creer("autre@lag.example", role_gestionnaire)
+
+        Projet.objects.create(code_projet="P-002", titre="Projet de Gina B", gestionnaire=cls.gina)
+        Projet.objects.create(code_projet="P-001", titre="Projet de Gina A", gestionnaire=cls.gina)
+        Projet.objects.create(code_projet="M-001", titre="Modèle de Gina", gestionnaire=cls.gina, est_template=True)
+        Projet.objects.create(code_projet="P-900", titre="Projet d'un autre", gestionnaire=cls.autre)
+
+        cls.routes = [reverse("tableau_de_bord"), reverse("projet_creer")]
+
+    def test_visiteur_redirige_vers_la_connexion(self):
+        for url in self.routes:
+            with self.subTest(url=url):
+                reponse = self.client.get(url)
+                self.assertRedirects(
+                    reponse, f"{reverse('connexion')}?next={url}", fetch_redirect_response=False,
+                )
+
+    def test_admin_et_developpeur_refuses(self):
+        for utilisateur in (self.admin, self.developpeur):
+            self.client.force_login(utilisateur)
+            for url in self.routes:
+                with self.subTest(role=utilisateur.role.code_role, url=url):
+                    reponse = self.client.get(url)
+                    self.assertEqual(reponse.status_code, 403)
+                    self.assertContains(reponse, "Accès refusé", status_code=403)
+
+    def test_gestionnaire_accede_aux_deux_pages(self):
+        self.client.force_login(self.gina)
+        for url in self.routes:
+            with self.subTest(url=url):
+                self.assertEqual(self.client.get(url).status_code, 200)
+
+    def test_tableau_de_bord_montre_seulement_ses_projets_sans_les_modeles(self):
+        self.client.force_login(self.gina)
+        reponse = self.client.get(reverse("tableau_de_bord"))
+        codes = [projet.code_projet for projet in reponse.context["projets"]]
+        self.assertEqual(codes, ["P-001", "P-002"])

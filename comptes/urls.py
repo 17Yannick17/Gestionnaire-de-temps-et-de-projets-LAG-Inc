@@ -11,7 +11,9 @@ urlpatterns = [
     path(
         "connexion/",
         auth_views.LoginView.as_view(
-            template_name="registration/login.html"
+            template_name="registration/login.html",
+            # Déjà connecté : renvoyé vers l'accueil, donc vers l'espace de son rôle (carte A1).
+            redirect_authenticated_user=True,
         ),
         name="connexion"
     ),

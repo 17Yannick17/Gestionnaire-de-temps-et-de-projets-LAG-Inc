@@ -3,7 +3,10 @@ from django.db.models import Prefetch
 from django.core.exceptions import PermissionDenied
 from django.shortcuts import render
 
-from .models import Tache, Affectation
+from comptes.decorateurs import role_requis
+from comptes.models import Role
+
+from .models import Affectation, Projet, Tache
 
 
 @login_required
@@ -35,3 +38,32 @@ def taches_liste(request):
         "projets/taches_liste.html",
         {"taches": taches}
     )
+
+
+@role_requis(Role.Code.GESTIONNAIRE, message="Le tableau de bord est réservé aux gestionnaires de projet.")
+def tableau_de_bord(request):
+    """
+    Espace du gestionnaire (carte A1).
+    Variable « projets » : les projets du gestionnaire connecté, sans les modèles, triés par code.
+    Gabarit : projets/tableau_de_bord.html (écran : carte J2).
+    """
+    projets = (
+        Projet.objects
+        .filter(gestionnaire=request.user, est_template=False)
+        .order_by("code_projet")
+    )
+    return render(
+        request,
+        "projets/tableau_de_bord.html",
+        {"projets": projets}
+    )
+
+
+@role_requis(Role.Code.GESTIONNAIRE, message="Seul un gestionnaire peut créer un projet.")
+def projet_creer(request):
+    """
+    Création d'un projet. Route et contrôle d'accès : carte A1.
+    Formulaire et enregistrement : carte A2. Écran : carte J2.
+    Gabarit : projets/projet_creer.html.
+    """
+    return render(request, "projets/projet_creer.html")

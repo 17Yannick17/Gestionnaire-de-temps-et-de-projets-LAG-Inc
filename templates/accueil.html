@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% comment %}
+  Accueil public (adresse « / »), vu par un visiteur non connecté. Contrat C0, section 3.
+  Un utilisateur connecté ne voit jamais cette page : la vue accueil le renvoie vers son espace.
+  GABARIT PROVISOIRE (carte A1) : il permet à la route accueil de fonctionner.
+  L'écran définitif vient de la carte J1 : on garde le nom du fichier et on remplace son contenu.
+{% endcomment %}
+
+{% block titre_onglet %}Accueil{% endblock %}
+{% block surtitre %}Projets · Temps · Approbations{% endblock %}
+{% block titre %}Gestion de projets et du temps{% endblock %}
+{% block sous_titre %}Connectez-vous pour accéder à votre espace, ou demandez la création d'un compte.{% endblock %}
+
+{% block actions %}
+  <a class="lag-bouton" href="{% url 'connexion' %}">Se connecter</a>
+  <a class="lag-bouton-secondaire" href="{% url 'inscription' %}">Créer un compte</a>
+{% endblock %}
