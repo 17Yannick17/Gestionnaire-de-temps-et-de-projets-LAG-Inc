@@ -1,7 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
-from django.http import HttpResponse
 from django.shortcuts import redirect, render
 
 from .forms import InscriptionForm
@@ -14,27 +13,28 @@ def _compter(nombre, singulier, pluriel):
     return f"{nombre} {pluriel if nombre > 1 else singulier}"
 
 
-# Redirection après connexion
-@login_required
+# Espace de chaque rôle : la page où l'accueil envoie un utilisateur connecté (contrat C0, section 3).
+ESPACE_PAR_ROLE = {
+    Role.Code.ADMIN: "compte_creer",
+    Role.Code.GESTIONNAIRE: "tableau_de_bord",
+    Role.Code.DEVELOPPEUR: "taches_liste",
+}
+
+
 def accueil(request):
+    """
+    Adresse « / » (carte A1).
+    Visiteur : page d'accueil publique, avec les liens vers la connexion et l'inscription.
+    Utilisateur connecté : redirigé vers l'espace de son rôle.
+    C'est aussi la page où la connexion renvoie (LOGIN_REDIRECT_URL = "accueil").
+    """
+    if not request.user.is_authenticated:
+        return render(request, "accueil.html")
 
-    role = request.user.role.code_role
-
-    if role == Role.Code.ADMIN:
-        return redirect("compte_creer")
-
-    elif role == Role.Code.GESTIONNAIRE:
-        return HttpResponse(
-            "Bienvenue dans l'espace gestionnaire. "
-            "Le tableau de bord sera disponible prochainement."
-        )
-
-    elif role == Role.Code.DEVELOPPEUR:
-        return redirect("taches_liste")
-
-    raise PermissionDenied(
-        "Votre rôle ne permet pas d'accéder à l'application."
-    )
+    espace = ESPACE_PAR_ROLE.get(request.user.role.code_role)
+    if espace is None:
+        raise PermissionDenied("Votre rôle ne permet pas d'accéder à l'application.")
+    return redirect(espace)
 
 
 @login_required

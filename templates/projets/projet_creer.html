@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% comment %}
+  Création d'un projet, réservée au gestionnaire. Contrat C0, section 3.
+  GABARIT PROVISOIRE (carte A1) : il permet à la route projet_creer de fonctionner.
+  Le formulaire (variable « form ») arrive avec la carte A2, l'écran définitif avec la carte J2.
+{% endcomment %}
+
+{% block titre_onglet %}Nouveau projet{% endblock %}
+{% block surtitre %}Gestionnaire{% endblock %}
+{% block titre %}Nouveau projet{% endblock %}
+
+{% block contenu %}
+<section class="lag-carte">
+  <p>Le formulaire de création de projet arrive avec la carte A2.</p>
+  <a class="lag-bouton-secondaire" href="{% url 'tableau_de_bord' %}">Retour au tableau de bord</a>
+</section>
+{% endblock %}

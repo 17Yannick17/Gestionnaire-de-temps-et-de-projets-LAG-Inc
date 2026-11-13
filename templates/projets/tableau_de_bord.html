@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% comment %}
+  Tableau de bord du gestionnaire. Contrat C0, section 3.
+  Variable « projets » : les projets du gestionnaire connecté, sans les modèles, triés par code.
+  GABARIT PROVISOIRE (carte A1) : il permet à la route tableau_de_bord de fonctionner.
+  L'écran définitif vient de la carte J2 : on garde le nom du fichier et on remplace son contenu.
+{% endcomment %}
+
+{% block titre_onglet %}Tableau de bord{% endblock %}
+{% block surtitre %}Gestionnaire{% endblock %}
+{% block titre %}Tableau de bord{% endblock %}
+{% block sous_titre %}Vos projets{% endblock %}
+
+{% block actions %}
+  <a class="lag-bouton" href="{% url 'projet_creer' %}">Nouveau projet</a>
+{% endblock %}
+
+{% block contenu %}
+<section class="lag-carte">
+  {% if projets %}
+    <ul>
+      {% for projet in projets %}
+        <li>{{ projet.code_projet }} · {{ projet.titre }} · {{ projet.get_statut_display }}</li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="lag-vide">Aucun projet pour l'instant.</p>
+  {% endif %}
+</section>
+{% endblock %}
