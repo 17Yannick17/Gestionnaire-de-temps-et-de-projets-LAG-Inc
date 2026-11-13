@@ -218,6 +218,17 @@ class LibelleRoleTests(TestCase):
         self.assertEqual(libelle_role("DEVELOPPEUR"), "Développeur")
 
 
+class DatesTests(TestCase):
+    """Carte J3 : le premier jour du mois s'écrit « 1er »."""
+
+    def test_premier_du_mois(self):
+        from comptes.templatetags.dates import premier
+        self.assertEqual(premier("1 septembre 2025"), "1er septembre 2025")
+        self.assertEqual(premier("11 septembre 2025"), "11 septembre 2025")
+        self.assertEqual(premier("21 septembre 2025"), "21 septembre 2025")
+        self.assertEqual(premier(""), "")
+
+
 class ConnexionTests(TestCase):
     """Carte A2 : US-59 (connexion) et US-61 (déconnexion)."""
 

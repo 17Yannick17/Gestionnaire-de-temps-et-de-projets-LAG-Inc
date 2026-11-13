@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load dates %}
 {% comment %}
   Tableau de bord du gestionnaire (carte J2 du Sprint 3), d'après la maquette v3 (en-tête de l'écran 40, liste de l'écran 23).
   Sprint 3 : liste des projets du gestionnaire connecté et bouton « Nouveau projet ».
@@ -60,8 +61,8 @@
                 </span>
               </th>
               <td><span class="lag-statut lag-statut--projet-{{ projet.statut|lower }}">{{ projet.get_statut_display }}</span></td>
-              <td class="lag-taches__secondaire lag-taches__date">{{ projet.date_debut|date:"j F Y"|default:"Non définie" }}</td>
-              <td class="lag-taches__secondaire lag-taches__date">{{ projet.date_echeance|date:"j F Y"|default:"Non définie" }}</td>
+              <td class="lag-taches__secondaire lag-taches__date">{{ projet.date_debut|date:"j F Y"|premier|default:"Non définie" }}</td>
+              <td class="lag-taches__secondaire lag-taches__date">{{ projet.date_echeance|date:"j F Y"|premier|default:"Non définie" }}</td>
               <td class="lag-tableau__nombre">{{ projet.heures_estimees_totales|floatformat:"-1" }}&nbsp;h</td>
             </tr>
           {% endfor %}

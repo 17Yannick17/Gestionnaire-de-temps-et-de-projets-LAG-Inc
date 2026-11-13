@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load dates %}
 {% comment %}
   Vue des tâches du développeur (cartes J4a et J4b, adaptée par la carte J2 du Sprint 3), d'après la maquette v3, écran 29.
   Données : contrat C0, section 4. Variable « taches » : tâches affectées à l'utilisateur connecté (US-68),
@@ -57,7 +58,7 @@
               <td class="lag-taches__secondaire">
                 {% for a in tache.affectations_actives %}{{ a.utilisateur }}{% if not forloop.last %}, {% endif %}{% empty %}Aucun{% endfor %}
               </td>
-              <td class="lag-taches__secondaire lag-taches__date">{{ tache.date_echeance|date:"j F Y"|default:"Non définie" }}</td>
+              <td class="lag-taches__secondaire lag-taches__date">{{ tache.date_echeance|date:"j F Y"|premier|default:"Non définie" }}</td>
               <td class="lag-tableau__nombre">{{ tache.heures_estimees|floatformat:"-1" }}&nbsp;h</td>
               <td class="lag-tableau__nombre lag-taches__secondaire">
                 À venir

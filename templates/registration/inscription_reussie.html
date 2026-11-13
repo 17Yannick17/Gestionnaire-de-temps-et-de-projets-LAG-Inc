@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load dates %}
 {% comment %}
   Confirmation de création de compte (carte J1 du Sprint 3), maquette v3 : écran 05 Compte créé.
   Affichée par comptes.views.inscription après un envoi valide.
@@ -40,7 +41,7 @@
           <dt>Courriel</dt>
           <dd>{{ utilisateur.email }}</dd>
           <dt>Créé le</dt>
-          <dd>{{ utilisateur.date_joined|date:"j F Y à G \h i" }}</dd>
+          <dd>{{ utilisateur.date_joined|date:"j F Y à G \h i"|premier }}</dd>
         </dl>
       {% endif %}
 
