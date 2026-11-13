@@ -1,4 +1,4 @@
-{% load static %}<!doctype html>
+{% load static roles %}<!doctype html>
 <html lang="fr-CA">
 <head>
   <meta charset="utf-8">
@@ -39,18 +39,21 @@
 
         {% if user.is_authenticated %}
           {% comment %}
-            Onglets selon le rôle, d'après la maquette (US-60, US-62).
-            Seules les routes du contrat C0 sont utilisées ; un onglet sans route s'affiche sans lien.
+            Onglets selon le rôle, d'après la maquette v3 (US-60, US-62, carte J2 du Sprint 3).
+            Un onglet sans route s'affiche sans lien.
             La forme « url ... as variable » ne plante pas si la route n'existe pas encore : elle donne une chaîne vide.
+            Routes attendues de la carte A1 : tableau_de_bord (/projets/tableau-de-bord/).
+            nombre_demandes : demandes de compte en attente, transmis par la vue compte_creer.
           {% endcomment %}
           {% with code=user.role.code_role page=request.resolver_match.url_name %}
           <nav class="lag-onglets" aria-label="Navigation principale">
             {% if code == "ADMIN" %}
               {% url "compte_creer" as u_comptes %}
-              {% include "partials/onglet.html" with libelle="Utilisateurs" lien=u_comptes nom_route="compte_creer" %}
+              {% include "partials/onglet.html" with libelle="Utilisateurs" lien=u_comptes nom_route="compte_creer" badge=nombre_demandes badge_aide="demandes de compte en attente" %}
               {% include "partials/onglet.html" with libelle="Projets" lien="" nom_route="" %}
             {% elif code == "GESTIONNAIRE" %}
-              {% include "partials/onglet.html" with libelle="Tableau de bord" lien="" nom_route="" %}
+              {% url "tableau_de_bord" as u_tableau %}
+              {% include "partials/onglet.html" with libelle="Tableau de bord" lien=u_tableau nom_route="tableau_de_bord" %}
               {% include "partials/onglet.html" with libelle="Projets" lien="" nom_route="" %}
               {% include "partials/onglet.html" with libelle="Modèles" lien="" nom_route="" %}
               {% include "partials/onglet.html" with libelle="Approbations" lien="" nom_route="" %}
@@ -67,9 +70,8 @@
             <span class="lag-avatar lag-avatar--{{ user.pk|stringformat:'d'|slice:'-1:' }}" aria-hidden="true">{{ user.first_name|slice:":1"|upper }}{{ user.last_name|slice:":1"|upper }}</span>
             <div class="lag-compte__texte">
               <div class="lag-compte__nom">{{ user.first_name }} {{ user.last_name }}</div>
-              <div class="lag-compte__role">
-                {% if user.role.code_role == "ADMIN" %}Administrateur système{% elif user.role.code_role == "GESTIONNAIRE" %}Gestionnaire de projet{% else %}Employé{% endif %}
-              </div>
+              {# Libellé commun aux trois rôles : le code des développeurs s'affiche « Développeur » (comptes/templatetags/roles.py). #}
+              <div class="lag-compte__role">{{ user.role|libelle_role }}</div>
             </div>
             {# Déconnexion en POST (Django 5), jamais par un simple lien (US-61). #}
             {% url "deconnexion" as u_deconnexion %}

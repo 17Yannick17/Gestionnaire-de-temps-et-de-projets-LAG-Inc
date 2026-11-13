@@ -118,7 +118,7 @@ class CompteCreerVueTests(BaseComptes):
         self.assertEqual(reponse.status_code, 403)
         self.assertContains(reponse, "Accès refusé", status_code=403)
         self.assertContains(reponse, "Seul l&#x27;administrateur peut gérer les utilisateurs.", status_code=403)
-        self.assertContains(reponse, "Julien Zongo (Employé)", status_code=403)
+        self.assertContains(reponse, "Julien Zongo (Développeur)", status_code=403)
         self.assertContains(reponse, f"Adresse demandée : {self.url}", status_code=403)
         self.assertContains(reponse, "Aucune donnée n'a été modifiée.", status_code=403)
 
@@ -128,7 +128,7 @@ class CompteCreerVueTests(BaseComptes):
         self.assertEqual(reponse.status_code, 200)
         self.assertContains(reponse, "julien.zongo@lag.example")
         self.assertContains(reponse, "Nouvel utilisateur")
-        self.assertContains(reponse, "1 administrateur · 0 gestionnaire · 1 employé")
+        self.assertContains(reponse, "1 administrateur · 0 gestionnaire · 1 développeur")
 
     def test_admin_cree_un_compte_qui_apparait_dans_la_liste(self):
         self.client.force_login(self.admin)
@@ -159,6 +159,63 @@ class CompteCreerVueTests(BaseComptes):
         self.assertContains(reponse, "Ce courriel est déjà utilisé par un autre compte.")
         self.assertContains(reponse, "Le compte n'a pas été créé.")
         self.assertEqual(Utilisateur.objects.count(), avant)
+
+
+@override_settings(ROOT_URLCONF=__name__)
+class DemandesDeCompteTests(BaseComptes):
+    """Carte J2 du Sprint 3 : onglets Comptes et Demandes de l'administrateur (maquette v3, écrans 12, 13 et 17)."""
+
+    def setUp(self):
+        self.url = reverse("compte_creer")
+        self.client.force_login(self.admin)
+
+    def creer_demande(self):
+        # Compte créé par l'inscription publique : inactif et jamais connecté.
+        return Utilisateur.objects.create_user(
+            "arda.guler@lag.example", MOT_DE_PASSE_TEST,
+            first_name="Arda", last_name="Guler", role=self.role_employe, is_active=False,
+        )
+
+    def test_demande_absente_de_l_onglet_comptes(self):
+        self.creer_demande()
+        reponse = self.client.get(self.url)
+        self.assertNotContains(reponse, "arda.guler@lag.example")
+        # Pastille de l'onglet Utilisateurs dans la navigation.
+        self.assertContains(reponse, "demandes de compte en attente")
+        self.assertEqual(reponse.context["nombre_demandes"], 1)
+
+    def test_onglet_demandes_affiche_la_demande(self):
+        self.creer_demande()
+        reponse = self.client.get(self.url, {"onglet": "demandes"})
+        self.assertContains(reponse, "Demandes en attente")
+        self.assertContains(reponse, "arda.guler@lag.example")
+        self.assertContains(reponse, "Domaine @lag.example")
+        self.assertContains(reponse, "Approuver et activer")
+
+    def test_aucune_demande(self):
+        reponse = self.client.get(self.url, {"onglet": "demandes"})
+        self.assertContains(reponse, "Aucune demande en attente")
+
+    def test_compte_desactive_reste_dans_les_comptes(self):
+        # Un compte qui s'est déjà connecté puis a été désactivé n'est pas une demande.
+        from django.utils import timezone
+        ancien = self.creer_demande()
+        ancien.last_login = timezone.now()
+        ancien.save()
+        reponse = self.client.get(self.url)
+        self.assertContains(reponse, "arda.guler@lag.example")
+        self.assertEqual(reponse.context["nombre_demandes"], 0)
+
+
+class LibelleRoleTests(TestCase):
+    """Le code des développeurs s'affiche « Développeur », qu'il s'appelle EMPLOYE ou DEVELOPPEUR."""
+
+    def test_libelles(self):
+        from comptes.templatetags.roles import libelle_role
+        self.assertEqual(libelle_role("ADMIN"), "Administrateur")
+        self.assertEqual(libelle_role("GESTIONNAIRE"), "Gestionnaire")
+        self.assertEqual(libelle_role("EMPLOYE"), "Développeur")
+        self.assertEqual(libelle_role("DEVELOPPEUR"), "Développeur")
 
 
 class ConnexionTests(TestCase):
