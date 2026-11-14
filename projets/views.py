@@ -1,5 +1,5 @@
 from django.contrib.auth.decorators import login_required
-from django.db.models import Prefetch
+from django.db.models import F, Prefetch
 from django.core.exceptions import PermissionDenied
 from django.shortcuts import render
 
@@ -44,13 +44,13 @@ def taches_liste(request):
 def tableau_de_bord(request):
     """
     Espace du gestionnaire (carte A1).
-    Variable « projets » : les projets du gestionnaire connecté, sans les modèles, triés par code.
+    Variable « projets » : les projets du gestionnaire connecté, sans les modèles, triés par échéance (les projets sans échéance à la fin), puis par code.
     Gabarit : projets/tableau_de_bord.html (écran : carte J2).
     """
     projets = (
         Projet.objects
         .filter(gestionnaire=request.user, est_template=False)
-        .order_by("code_projet")
+        .order_by(F("date_echeance").asc(nulls_last=True), "code_projet")
     )
     return render(
         request,
