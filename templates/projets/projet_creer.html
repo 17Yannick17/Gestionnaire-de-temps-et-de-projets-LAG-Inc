@@ -1,17 +1,48 @@
 {% extends "base.html" %}
 {% comment %}
-  Création d'un projet, réservée au gestionnaire. Contrat C0, section 3.
-  GABARIT PROVISOIRE (carte A1) : il permet à la route projet_creer de fonctionner.
-  Le formulaire (variable « form ») arrive avec la carte A2, l'écran définitif avec la carte J2.
+  Création d'un projet, réservée au gestionnaire. Contrat C0, sections 3 et 5.
+  Variable « form » (ProjetForm) : code_projet, titre, description, date_debut, date_echeance, heures_estimees_totales.
+  GABARIT SIMPLE (carte A2) : il permet de créer un projet. L'écran définitif vient de la carte J2 :
+  on garde le nom du fichier, les noms des champs et l'action du formulaire, et on remplace la mise en page.
 {% endcomment %}
 
 {% block titre_onglet %}Nouveau projet{% endblock %}
 {% block surtitre %}Gestionnaire{% endblock %}
 {% block titre %}Nouveau projet{% endblock %}
+{% block sous_titre %}Vous serez le gestionnaire de ce projet.{% endblock %}
 
 {% block contenu %}
-<section class="lag-carte">
-  <p>Le formulaire de création de projet arrive avec la carte A2.</p>
-  <a class="lag-bouton-secondaire" href="{% url 'tableau_de_bord' %}">Retour au tableau de bord</a>
-</section>
+<form class="lag-formulaire" method="post" action="{% url 'projet_creer' %}" novalidate>
+  {% csrf_token %}
+
+  {% if form.errors %}
+    <div class="lag-formulaire__alerte" role="alert">
+      <span class="lag-message__icone" aria-hidden="true">!</span>
+      <span><strong>Le projet n'a pas été créé.</strong> Corrigez les champs indiqués en rouge.</span>
+    </div>
+  {% endif %}
+
+  <div class="lag-formulaire__grille">
+    {% include "partials/champ.html" with champ=form.code_projet type="text" autocomplete="off" indication="P-001" %}
+    {% include "partials/champ.html" with champ=form.titre type="text" autocomplete="off" %}
+    {% include "partials/champ.html" with champ=form.date_debut type="date" %}
+    {% include "partials/champ.html" with champ=form.date_echeance type="date" %}
+    {% include "partials/champ.html" with champ=form.heures_estimees_totales type="number" autocomplete="off" %}
+
+    <div class="lag-groupe">
+      <label class="lag-libelle" for="{{ form.description.id_for_label }}">{{ form.description.label }}</label>
+      <textarea class="lag-champ{% if form.description.errors %} lag-champ--erreur{% endif %}"
+                id="{{ form.description.id_for_label }}" name="{{ form.description.html_name }}" rows="4">{{ form.description.value|default_if_none:'' }}</textarea>
+      {% for erreur in form.description.errors %}
+        <p class="lag-erreur-champ">{{ erreur }}</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  {# Les erreurs qui concernent plusieurs champs (par exemple échéance avant début) sont déjà rattachées à leur champ. #}
+  <div class="lag-formulaire__boutons">
+    <button class="lag-bouton" type="submit">Créer le projet</button>
+    <a class="lag-bouton-secondaire" href="{% url 'tableau_de_bord' %}">Annuler</a>
+  </div>
+</form>
 {% endblock %}
