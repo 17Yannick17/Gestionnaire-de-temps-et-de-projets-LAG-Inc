@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% comment %}
+  Confirmation de création de compte (carte J1 du Sprint 3), maquette v3 : écran 05 Compte créé.
+  Affichée par comptes.views.inscription après un envoi valide.
+  Le récapitulatif (nom, courriel, date) s'affiche seulement si la vue transmet la variable utilisateur.
+{% endcomment %}
+
+{% block titre_onglet %}Compte créé{% endblock %}
+
+{% block page %}
+<main class="connexion" id="contenu" tabindex="-1">
+
+  <section class="connexion__panneau connexion__panneau--etapes" aria-label="LAG Inc.">
+    <div class="connexion__anneau connexion__anneau--2" aria-hidden="true"></div>
+    <div class="connexion__anneau connexion__anneau--1" aria-hidden="true"></div>
+    <div class="connexion__soleil" aria-hidden="true"></div>
+    <div class="connexion__horizon" aria-hidden="true"></div>
+
+    <div class="lag-logo connexion__logo">
+      <span class="lag-logo__carre" aria-hidden="true"></span>
+      <span class="lag-logo__nom">LAG Inc.</span>
+    </div>
+
+    {% include "partials/etapes_inscription.html" with etape=2 %}
+  </section>
+
+  <div class="connexion__zone">
+    <section class="connexion__carte" aria-labelledby="reussite-titre">
+      <span class="connexion__reussite-icone" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 20 20" focusable="false"><path d="M4.5 10.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+      </span>
+      <div class="connexion__etiquette connexion__etiquette--reussite">CRÉATION DE COMPTE</div>
+      <h1 class="connexion__titre connexion__titre--reussite" id="reussite-titre">Compte créé</h1>
+      <p class="connexion__texte">Il reste inactif jusqu'à ce qu'Oussama Jebbar l'approuve et choisisse votre rôle. Aucun courriel n'est envoyé : pour connaître sa décision, essayez de vous connecter.</p>
+
+      {% if utilisateur %}
+        <dl class="connexion__recap">
+          <dt>Nom</dt>
+          <dd>{{ utilisateur.first_name }} {{ utilisateur.last_name }}</dd>
+          <dt>Courriel</dt>
+          <dd>{{ utilisateur.email }}</dd>
+          <dt>Créé le</dt>
+          <dd>{{ utilisateur.date_joined|date:"j F Y à G \h i" }}</dd>
+        </dl>
+      {% endif %}
+
+      <p class="connexion__aide connexion__aide--reussite">Gardez votre mot de passe : il servira à votre première connexion.</p>
+
+      <a class="connexion__bouton connexion__bouton--large" href="{% url 'connexion' %}">Revenir à la connexion</a>
+    </section>
+  </div>
+
+</main>
+{% endblock %}

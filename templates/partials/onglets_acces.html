@@ -1,0 +1,12 @@
+{% comment %}
+  Onglets « Se connecter » et « Créer un compte » de l'accueil public (carte J1 du Sprint 3, maquette v3 écrans 01 et 02).
+  Reçoit actif : "connexion" ou "inscription".
+  Chaque onglet ouvre une autre page : ce sont donc des liens dans une navigation, avec aria-current sur la page affichée.
+{% endcomment %}
+{% url "inscription" as u_inscription %}
+<nav class="acces-onglets" aria-label="Accès à LAG Inc.">
+  <a class="acces-onglets__lien" href="{% url 'connexion' %}"{% if actif == "connexion" %} aria-current="page"{% endif %}>Se connecter</a>
+  {% if u_inscription %}
+    <a class="acces-onglets__lien" href="{{ u_inscription }}"{% if actif == "inscription" %} aria-current="page"{% endif %}>Créer un compte</a>
+  {% endif %}
+</nav>

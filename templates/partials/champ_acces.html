@@ -1,0 +1,28 @@
+{% comment %}
+  Un champ texte des écrans d'accès (connexion, création de compte).
+  Reçoit champ (BoundField) et, au besoin : type, autocomplete, indication (texte indicatif), aide (texte sous le champ).
+  Un champ facultatif l'indique dans son libellé ; un champ obligatoire porte un astérisque.
+{% endcomment %}
+<div class="connexion__groupe">
+  <label class="connexion__libelle" for="{{ champ.id_for_label }}">
+    {{ champ.label }}{% if champ.field.required %} <span aria-hidden="true">*</span>{% else %} <span class="connexion__facultatif">(facultatif)</span>{% endif %}
+  </label>
+  <input
+    class="connexion__champ{% if champ.errors %} connexion__champ--erreur{% endif %}"
+    id="{{ champ.id_for_label }}"
+    name="{{ champ.html_name }}"
+    type="{{ type|default:'text' }}"
+    value="{{ champ.value|default_if_none:'' }}"
+    {% if autocomplete %}autocomplete="{{ autocomplete }}"{% endif %}
+    {% if indication %}placeholder="{{ indication }}"{% endif %}
+    {% if champ.field.max_length %}maxlength="{{ champ.field.max_length }}"{% endif %}
+    {% if champ.field.required %}required{% endif %}
+    {% if champ.errors %}aria-invalid="true"{% endif %}
+    {% if champ.errors or aide %}aria-describedby="{% if champ.errors %}erreur-{{ champ.html_name }}{% endif %}{% if champ.errors and aide %} {% endif %}{% if aide %}aide-{{ champ.html_name }}{% endif %}"{% endif %}>
+  {% if champ.errors %}
+    <p class="connexion__erreur-champ" id="erreur-{{ champ.html_name }}">{% for erreur in champ.errors %}{{ erreur }}{% if not forloop.last %} {% endif %}{% endfor %}</p>
+  {% endif %}
+  {% if aide %}
+    <p class="connexion__aide" id="aide-{{ champ.html_name }}">{{ aide }}</p>
+  {% endif %}
+</div>

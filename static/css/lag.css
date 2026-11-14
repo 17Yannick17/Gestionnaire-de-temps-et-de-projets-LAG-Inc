@@ -39,6 +39,8 @@
   --lag-role: #A9D8CF;
   --lag-onglet-inactif: #CDE9E4;
   --lag-deconnexion: #FDBA74;
+  --lag-lagon-clair: #5EEAD4;
+  --lag-lagon-voile: rgba(94, 234, 212, .16);
 
   /* Erreur et actions dangereuses */
   --lag-danger: #C0392B;
@@ -1273,8 +1275,329 @@ select.lag-champ {
   background: var(--lag-orange);
 }
 
+/* ===================== Accueil public et création de compte (Sprint 3, maquette v3 écrans 01 à 05) ===================== */
+
+/* Onglets « Se connecter » et « Créer un compte » : deux liens en forme de pilule */
+.acces-onglets {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--lag-bandeau-bord);
+}
+
+.acces-onglets__lien {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  border-radius: 999px;
+  font: 600 14px var(--lag-police-texte);
+  color: var(--lag-texte-note);
+  text-decoration: none;
+}
+
+.acces-onglets__lien:hover {
+  color: var(--lag-texte);
+  background: rgba(255, 255, 255, .55);
+}
+
+.acces-onglets__lien[aria-current="page"] {
+  background: var(--lag-carte);
+  color: var(--lag-primaire);
+  box-shadow: 0 1px 2px rgba(6, 32, 31, .12), 0 4px 12px -6px rgba(6, 32, 31, .25);
+}
+
+.connexion__intro--onglets {
+  margin-top: 24px;
+}
+
+/* Panneau gauche de la création de compte : logo puis étapes, en haut */
+.connexion__panneau--etapes {
+  justify-content: flex-start;
+  gap: 48px;
+}
+
+.etapes {
+  position: relative;
+  z-index: 1;
+  max-width: 440px;
+  padding: 24px;
+  border-radius: 12px;
+  background: var(--lag-sapin);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14);
+}
+
+.etapes__titre {
+  margin: 0;
+  font: 700 24px/1.2 var(--lag-police-titre);
+  letter-spacing: -.02em;
+}
+
+.etapes__liste {
+  display: flex;
+  flex-direction: column;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.etape {
+  position: relative;
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 0 16px;
+}
+
+/* Trait vertical entre deux étapes */
+.etape:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 36px;
+  bottom: 4px;
+  left: 15px;
+  width: 2px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .2);
+}
+
+.etape__marque {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .35);
+  font: 700 14px/1 var(--lag-police-texte);
+  color: var(--lag-sous-titre);
+}
+
+.etape--courante .etape__marque {
+  background: #fff;
+  box-shadow: none;
+  color: var(--lag-sapin-nuit);
+}
+
+.etape--faite .etape__marque {
+  background: var(--lag-lagon-clair);
+  box-shadow: none;
+  color: var(--lag-sapin-nuit);
+}
+
+.etape__texte {
+  padding: 4px 0 24px;
+}
+
+.etape:last-child .etape__texte {
+  padding-bottom: 0;
+}
+
+.etape__ligne {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.etape__nom {
+  font: 600 16px/1.5 var(--lag-police-texte);
+}
+
+.etape__pastille {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 8px;
+  background: var(--lag-lagon-clair);
+  color: var(--lag-sapin-nuit);
+  font: 600 12px/1 var(--lag-police-texte);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.etape--faite .etape__pastille {
+  background: var(--lag-lagon-voile);
+  color: var(--lag-lagon-clair);
+}
+
+.etape__description {
+  margin: 4px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--lag-sous-titre);
+}
+
+/* Formulaire de création de compte */
+.connexion__champs--inscription {
+  gap: 20px;
+}
+
+.connexion__duo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.connexion__facultatif {
+  font-weight: 400;
+  color: var(--lag-texte-2);
+}
+
+.connexion__aide {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--lag-texte-2);
+}
+
+.connexion__criteres {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--lag-texte-2);
+}
+
+.connexion__criteres li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.connexion__criteres li::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin-top: 7px;
+  border-radius: 50%;
+  background: var(--lag-primaire);
+}
+
+/* Résumé des erreurs en tête du formulaire (maquette 03) */
+.connexion__resume {
+  margin-top: 4px;
+  margin-bottom: 20px;
+  padding: 14px 16px;
+  border: 1px solid var(--lag-alerte-bord);
+  border-radius: 14px;
+  background: var(--lag-alerte-fond);
+  color: var(--lag-alerte-texte);
+}
+
+.connexion__resume-titre {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font: 600 15px/1.5 var(--lag-police-texte);
+}
+
+.connexion__resume-liste {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 8px 0 0;
+  padding-left: 32px;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.connexion__resume-liste a {
+  font-weight: 600;
+  color: var(--lag-primaire);
+}
+
+.connexion__bouton--large {
+  width: 100%;
+  margin-top: 12px;
+  text-decoration: none;
+}
+
+.connexion__bouton--large:hover {
+  color: #fff;
+}
+
+/* Écran « Compte créé » (maquette 05) */
+.connexion__reussite-icone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 999px;
+  background: var(--lag-tache-active-fond);
+  color: var(--lag-primaire);
+}
+
+.connexion__etiquette--reussite {
+  margin-top: 24px;
+}
+
+.connexion__titre--reussite {
+  font-size: 28px;
+}
+
+.connexion__texte {
+  margin: 8px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--lag-texte-note);
+}
+
+.connexion__recap {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px 24px;
+  margin: 24px 0 0;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--lag-bandeau);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.connexion__recap dt {
+  font-weight: 400;
+  color: var(--lag-texte-2);
+}
+
+.connexion__recap dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.connexion__aide--reussite {
+  margin: 16px 0 20px;
+}
+
+/* Téléphone : prénom et nom l'un sous l'autre */
+@media (max-width: 479.98px) {
+  .connexion__duo {
+    grid-template-columns: 1fr;
+  }
+
+  .etapes {
+    padding: 20px 16px;
+  }
+}
+
 /* Tablette et téléphone : le panneau passe au-dessus de la carte */
 @media (max-width: 991.98px) {
+  /* Création de compte : le formulaire d'abord, les étapes ensuite */
+  .connexion__panneau--etapes {
+    order: 2;
+    gap: 24px;
+  }
+
   .connexion {
     grid-template-columns: 1fr;
     min-height: 0;
