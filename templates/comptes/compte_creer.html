@@ -13,7 +13,7 @@
 {% block surtitre %}Administration · {{ total_comptes }}{% endblock %}
 {% block titre %}Utilisateurs{% endblock %}
 {% block sous_titre %}{% if onglet == "demandes" %}Demandes de compte à approuver ou refuser{% else %}Comptes, rôles et accès{% endif %}{% endblock %}
-{% block actions %}{% if onglet != "demandes" %}<a class="lag-bouton-orange" href="#nouvel-utilisateur">+ Nouvel utilisateur</a>{% endif %}{% endblock %}
+{% block actions %}{% endblock %}
 
 {% block contenu %}
 {% url "compte_creer" as u_comptes %}
@@ -213,68 +213,6 @@
     </table>
   </div>
 </section>
-
-<form class="lag-formulaire" id="nouvel-utilisateur" method="post" action="{% url 'compte_creer' %}" novalidate aria-labelledby="titre-nouvel-utilisateur">
-  {% csrf_token %}
-  <h2 class="lag-formulaire__titre" id="titre-nouvel-utilisateur">Nouvel utilisateur</h2>
-
-  {% if form.errors %}
-    <div class="lag-formulaire__alerte" role="alert">
-      <span class="lag-message__icone" aria-hidden="true">!</span>
-      <span><strong>Le compte n'a pas été créé.</strong> Corrigez les champs indiqués en rouge.</span>
-    </div>
-  {% endif %}
-
-  <div class="lag-formulaire__grille">
-    {% include "partials/champ.html" with champ=form.first_name type="text" autocomplete="given-name" %}
-    {% include "partials/champ.html" with champ=form.last_name type="text" autocomplete="family-name" %}
-    {% include "partials/champ.html" with champ=form.email type="email" autocomplete="off" indication="prenom.nom@lag.example" %}
-
-    <div class="lag-groupe">
-      <label class="lag-libelle" for="{{ form.role.id_for_label }}">{{ form.role.label }} <span aria-hidden="true">*</span></label>
-      <select class="lag-champ{% if form.role.errors %} lag-champ--erreur{% endif %}" id="{{ form.role.id_for_label }}" name="{{ form.role.html_name }}" required
-        {% if form.role.errors %}aria-invalid="true" aria-describedby="erreur-{{ form.role.html_name }}"{% endif %}>
-        {% for valeur, libelle in form.role.field.choices %}
-          <option value="{{ valeur }}"{% if form.role.value == valeur %} selected{% endif %}>{{ libelle }}</option>
-        {% endfor %}
-      </select>
-      {% for erreur in form.role.errors %}
-        <p class="lag-erreur-champ" id="erreur-{{ form.role.html_name }}">{{ erreur }}</p>
-      {% endfor %}
-    </div>
-
-    {# Sécurité : contrairement à partials/champ.html, pas d'attribut value ici. #}
-    <div class="lag-groupe">
-      <label class="lag-libelle" for="{{ form.password1.id_for_label }}">{{ form.password1.label }} <span aria-hidden="true">*</span></label>
-      <input class="lag-champ{% if form.password1.errors %} lag-champ--erreur{% endif %}"
-             id="{{ form.password1.id_for_label }}" name="{{ form.password1.html_name }}"
-             type="password" autocomplete="new-password" required
-             {% if form.password1.errors %}aria-invalid="true" aria-describedby="erreur-password1"{% endif %}>
-      {% for erreur in form.password1.errors %}
-        <p class="lag-erreur-champ" id="erreur-password1">{{ erreur }}</p>
-      {% endfor %}
-    </div>
-
-    <div class="lag-groupe">
-      <label class="lag-libelle" for="{{ form.password2.id_for_label }}">{{ form.password2.label }} <span aria-hidden="true">*</span></label>
-      <input class="lag-champ{% if form.password2.errors %} lag-champ--erreur{% endif %}"
-             id="{{ form.password2.id_for_label }}" name="{{ form.password2.html_name }}"
-             type="password" autocomplete="new-password" required
-             {% if form.password2.errors %}aria-invalid="true" aria-describedby="erreur-password2"{% endif %}>
-      {% for erreur in form.password2.errors %}
-        <p class="lag-erreur-champ" id="erreur-password2">{{ erreur }}</p>
-      {% endfor %}
-    </div>
-  </div>
-
-  <div class="lag-formulaire__pied">
-    <p class="lag-formulaire__note">Choisissez un mot de passe initial robuste (au moins 8 caractères). Il sera enregistré uniquement sous forme hachée.</p>
-    <div class="lag-formulaire__boutons">
-      <a class="lag-bouton-secondaire" href="{% url 'compte_creer' %}">Annuler</a>
-      <button class="lag-bouton" type="submit">Créer le compte</button>
-    </div>
-  </div>
-</form>
 
 {% endif %}
 {% endblock %}

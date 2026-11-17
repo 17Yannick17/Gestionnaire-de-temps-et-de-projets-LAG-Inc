@@ -2,9 +2,12 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.shortcuts import redirect, render
+from django.db import transaction
+from django.views.decorators.http import require_POST
+from django.shortcuts import get_object_or_404
 
 from .forms import InscriptionForm
-from .forms import CreationCompteForm
+from django.http import HttpResponseNotAllowed
 from .models import Role, Utilisateur
 
 
@@ -47,25 +50,29 @@ def compte_creer(request):
     if request.user.role.code_role != Role.Code.ADMIN:
         raise PermissionDenied("Seul l'administrateur peut gérer les utilisateurs.")
 
-    if request.method == "POST":
-        form = CreationCompteForm(request.POST)
-        if form.is_valid():
-            utilisateur = form.save()
-            messages.success(
-                request,
-                f"Compte de {utilisateur.first_name} {utilisateur.last_name} créé.",
-            )
-            # Redirection après l'envoi : un rechargement ne recrée pas le compte.
-            return redirect("compte_creer")
-    else:
-        form = CreationCompteForm()
+    # La création directe de comptes est interdite.
+    # Cette page sert uniquement à consulter les comptes
+    # et à traiter les demandes d'inscription.
+    if request.method != "GET":
+        return HttpResponseNotAllowed(["GET"])
 
     # Sprint 3 (carte J2, maquette v3 écrans 12, 13 et 17) : onglets Comptes et Demandes.
     # Demande en attente : compte inactif qui ne s'est jamais connecté (créé par l'inscription publique).
     # Règle provisoire, à remplacer par le statut de demande de la carte Y2 s'il en ajoute un.
     tous = Utilisateur.objects.select_related("role")
-    demandes = list(tous.filter(is_active=False, last_login__isnull=True).order_by("date_joined"))
-    comptes = list(tous.exclude(pk__in=[d.pk for d in demandes]).order_by("last_name", "first_name"))
+
+    demandes = list(
+        tous.filter(
+            statut_demande=Utilisateur.StatutDemande.EN_ATTENTE,
+            is_active=False
+        ).order_by("date_joined")
+    )
+
+    comptes = list(
+        tous.filter(
+            statut_demande=Utilisateur.StatutDemande.APPROUVEE
+        ).order_by("last_name", "first_name")
+    )
 
     nombres = {"ADMIN": 0, "GESTIONNAIRE": 0, "AUTRE": 0}
     for compte in comptes:
@@ -73,7 +80,11 @@ def compte_creer(request):
         nombres[code if code in nombres else "AUTRE"] += 1
 
     # Onglet demandé par ?onglet=demandes ; une erreur du formulaire garde l'onglet Comptes.
-    onglet = "demandes" if request.method == "GET" and request.GET.get("onglet") == "demandes" else "comptes"
+    onglet = (
+        "demandes"
+        if request.GET.get("onglet") == "demandes"
+        else "comptes"
+    )
 
     # Demande affichée : celle choisie par ?demande=<id>, sinon la plus ancienne.
     demande_choisie = demandes[0] if demandes else None
@@ -82,7 +93,6 @@ def compte_creer(request):
             demande_choisie = demande
 
     contexte = {
-        "form": form,
         "comptes": comptes,
         "total_comptes": _compter(len(comptes), "compte", "comptes"),
         "repartition": " · ".join([
@@ -122,6 +132,9 @@ def inscription(request):
 
             # Le compte attend l'activation
             utilisateur.is_active = False
+            utilisateur.statut_demande = (
+                Utilisateur.StatutDemande.EN_ATTENTE
+            )
             utilisateur.is_staff = False
             utilisateur.is_superuser = False
 
@@ -142,3 +155,118 @@ def inscription(request):
         "registration/inscription.html",
         {"form": form}
     )
+
+@login_required
+@require_POST
+def demande_approuver(request, pk):
+    # Seul l'administrateur peut approuver une demande.
+    if request.user.role.code_role != Role.Code.ADMIN:
+        raise PermissionDenied(
+            "Seul l'administrateur peut traiter les demandes de compte."
+        )
+
+    # Vérifier le rôle sélectionné.
+    code = request.POST.get("role")
+
+    if code not in Role.Code.values:
+        messages.error(request, "Veuillez choisir un rôle valide.")
+        return redirect("compte_creer")
+
+    role = Role.objects.filter(code_role=code).first()
+
+    if role is None:
+        messages.error(
+            request,
+            "Le rôle demandé n'existe pas dans la base."
+        )
+        return redirect("compte_creer")
+
+    with transaction.atomic():
+        utilisateur = get_object_or_404(
+            Utilisateur.objects.select_for_update(),
+            pk=pk
+        )
+
+        # Empêcher de traiter une demande déjà décidée.
+        if (
+            utilisateur.statut_demande
+            != Utilisateur.StatutDemande.EN_ATTENTE
+            or utilisateur.is_active
+        ):
+            messages.error(
+                request,
+                "Cette demande a déjà été traitée."
+            )
+            return redirect("compte_creer")
+
+        # Attribuer le rôle définitif et activer le compte.
+        utilisateur.role = role
+        utilisateur.is_active = True
+        utilisateur.statut_demande = (
+            Utilisateur.StatutDemande.APPROUVEE
+        )
+
+        utilisateur.save(
+            update_fields=[
+                "role",
+                "is_active",
+                "statut_demande",
+            ]
+        )
+
+    messages.success(
+        request,
+        f"Compte de {utilisateur.first_name} "
+        f"{utilisateur.last_name} approuvé et activé."
+    )
+
+    return redirect("compte_creer")
+
+
+@login_required
+@require_POST
+def demande_refuser(request, pk):
+    # Vérifier les autorisations.
+    if request.user.role.code_role != Role.Code.ADMIN:
+        raise PermissionDenied(
+            "Seul l'administrateur peut traiter les demandes de compte."
+        )
+
+    with transaction.atomic():
+        utilisateur = get_object_or_404(
+            Utilisateur.objects.select_for_update(),
+            pk=pk
+        )
+
+        # La demande doit être encore en attente.
+        if (
+            utilisateur.statut_demande
+            != Utilisateur.StatutDemande.EN_ATTENTE
+            or utilisateur.is_active
+        ):
+            messages.error(
+                request,
+                "Cette demande a déjà été traitée."
+            )
+            return redirect("compte_creer")
+
+        # Refuser sans supprimer les données.
+        utilisateur.statut_demande = (
+            Utilisateur.StatutDemande.REFUSEE
+        )
+        utilisateur.is_active = False
+
+        utilisateur.save(
+            update_fields=[
+                "statut_demande",
+                "is_active",
+            ]
+        )
+
+    messages.success(
+        request,
+        f"Demande de {utilisateur.first_name} "
+        f"{utilisateur.last_name} refusée."
+    )
+
+    return redirect("compte_creer")
