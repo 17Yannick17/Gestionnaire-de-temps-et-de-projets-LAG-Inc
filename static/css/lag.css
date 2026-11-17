@@ -992,6 +992,14 @@ select.lag-champ {
   cursor: not-allowed;
 }
 
+/* Sur le fond vert de l'en-tête, l'orange estompé virait au marron : contour pointillé à la place */
+.lag-bandeau-titre__actions .lag-bouton-orange:disabled {
+  border: 1.5px dashed rgba(253, 186, 116, .6);
+  background: rgba(255, 255, 255, .06);
+  color: var(--lag-deconnexion);
+  opacity: 1;
+}
+
 /* Bouton d'action dangereuse (refuser, supprimer) */
 .lag-bouton-danger {
   display: inline-flex;

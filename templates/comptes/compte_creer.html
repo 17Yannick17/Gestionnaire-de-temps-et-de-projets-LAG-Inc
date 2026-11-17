@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load roles %}
+{% load roles dates %}
 {% comment %}
   Écran Utilisateurs de l'administrateur.
   Sprint 2 (carte J3, maquette v5 écran 04) : liste des comptes (US-52) et formulaire « Nouvel utilisateur » (US-50, US-51, US-63).
@@ -62,14 +62,14 @@
             <h2 class="lag-demande__titre" id="titre-demande">{{ d.first_name }} {{ d.last_name }}</h2>
             <span class="lag-statut lag-statut--en_attente">En attente</span>
           </div>
-          <p class="lag-demande__sous-titre">Demande de compte · envoyée le {{ d.date_joined|date:"j F Y à G \h i" }}</p>
+          <p class="lag-demande__sous-titre">Demande de compte · envoyée le {{ d.date_joined|date:"j F Y à G \h i"|premier }}</p>
         </div>
       </div>
 
       <ol class="lag-parcours" aria-label="Avancement de la demande">
         <li class="lag-parcours__etape lag-parcours__etape--faite">
           <span class="lag-parcours__pastille" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" focusable="false"><path d="M3.5 8.4l3 3 6-6.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
-          <span><strong>Demande envoyée</strong><span class="visually-hidden"> (fait)</span><span class="lag-parcours__detail">{{ d.date_joined|date:"j F à G \h i" }}</span></span>
+          <span><strong>Demande envoyée</strong><span class="visually-hidden"> (fait)</span><span class="lag-parcours__detail">{{ d.date_joined|date:"j F à G \h i"|premier }}</span></span>
         </li>
         <li class="lag-parcours__etape lag-parcours__etape--courante" aria-current="step">
           <span class="lag-parcours__pastille" aria-hidden="true">2</span>
@@ -87,7 +87,7 @@
           <dl class="lag-demande__infos">
             <dt>Nom</dt><dd>{{ d.first_name }} {{ d.last_name }}</dd>
             <dt>Courriel</dt><dd>{{ d.email }}</dd>
-            <dt>Envoyée le</dt><dd>{{ d.date_joined|date:"j F Y à G \h i" }}</dd>
+            <dt>Envoyée le</dt><dd>{{ d.date_joined|date:"j F Y à G \h i"|premier }}</dd>
           </dl>
         </div>
 
