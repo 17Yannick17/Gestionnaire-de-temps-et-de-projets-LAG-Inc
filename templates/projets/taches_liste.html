@@ -1,29 +1,29 @@
 {% extends "base.html" %}
+{% load dates %}
 {% comment %}
-  Vue des tâches unitaires (cartes J4a et J4b), d'après la maquette v5, écran 15.
-  Données : contrat C0, section 4. Variable « taches », triée par code de projet puis par nom de tâche
-  (voir projets/donnees_fictives.py).
-  Sprint 2 : toutes les tâches sont affichées et les heures consommées affichent « À venir ».
+  Vue des tâches du développeur (cartes J4a et J4b, adaptée par la carte J2 du Sprint 3), d'après la maquette v3, écran 29.
+  Données : contrat C0, section 4. Variable « taches » : tâches affectées à l'utilisateur connecté (US-68),
+  triées par code de projet puis par nom de tâche.
   Valeurs vides écrites en toutes lettres (Aucune, Aucun, Non définie), sans tiret long.
-  Le filtre par affectation (US-68) et la saisie des heures arrivent au Sprint 3.
+  La saisie des heures (colonne Consommé) arrive avec la feuille de temps.
 {% endcomment %}
 
 {% block titre_onglet %}Mes tâches{% endblock %}
 {# En français, 0 et 1 restent au singulier. #}
-{% block surtitre %}Temps · {{ taches|length }} {% if taches|length > 1 %}tâches{% else %}tâche{% endif %}{% endblock %}
+{% block surtitre %}Temps · {{ taches|length }} {% if taches|length > 1 %}tâches affectées{% else %}tâche affectée{% endif %}{% endblock %}
 {% block titre %}Mes tâches{% endblock %}
-{% block sous_titre %}Tâches unitaires des projets{% endblock %}
+{% block sous_titre %}Tâches qui vous sont affectées{% endblock %}
 
 {% block contenu %}
 <section class="lag-carte" aria-labelledby="titre-taches">
   <h2 class="visually-hidden" id="titre-taches">Liste des tâches</h2>
 
   <div class="lag-info">
-    <svg class="lag-info__icone" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+    <svg class="lag-info__icone" width="22" height="22" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
       <circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"></circle>
       <path d="M8 7v4M8 4.6v.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path>
     </svg>
-    <span>Toutes les tâches sont affichées pour l'instant. Le filtre sur vos affectations et la saisie des heures arrivent au prochain sprint ; d'ici là, la colonne Consommé affiche « À venir ».</span>
+    <span>Seules les tâches qui vous sont affectées s'affichent. La saisie des heures arrive avec la feuille de temps ; d'ici là, la colonne Consommé affiche « À venir ».</span>
   </div>
 
   {% if taches %}
@@ -58,7 +58,7 @@
               <td class="lag-taches__secondaire">
                 {% for a in tache.affectations_actives %}{{ a.utilisateur }}{% if not forloop.last %}, {% endif %}{% empty %}Aucun{% endfor %}
               </td>
-              <td class="lag-taches__secondaire lag-taches__date">{{ tache.date_echeance|date:"j F Y"|default:"Non définie" }}</td>
+              <td class="lag-taches__secondaire lag-taches__date">{{ tache.date_echeance|date:"j F Y"|premier|default:"Non définie" }}</td>
               <td class="lag-tableau__nombre">{{ tache.heures_estimees|floatformat:"-1" }}&nbsp;h</td>
               <td class="lag-tableau__nombre lag-taches__secondaire">
                 À venir
@@ -69,7 +69,13 @@
       </table>
     </div>
   {% else %}
-    <p class="lag-vide">Aucune tâche pour l'instant.</p>
+    <div class="lag-etat-vide lag-etat-vide--dans-carte">
+      <span class="lag-etat-vide__icone" aria-hidden="true">
+        <svg width="44" height="44" viewBox="0 0 24 24" focusable="false"><rect x="4.5" y="4" width="15" height="17" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"></rect><path d="M9 3h6v2.5H9zM8.5 11.5l2 2 4-4.2M8.5 17h7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+      </span>
+      <p class="lag-etat-vide__titre">Aucune tâche ne vous est affectée</p>
+      <p class="lag-etat-vide__texte">Votre gestionnaire vous affectera des tâches ; elles apparaîtront ici.</p>
+    </div>
   {% endif %}
 </section>
 {% endblock %}
