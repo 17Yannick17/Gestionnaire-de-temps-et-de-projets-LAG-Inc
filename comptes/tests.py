@@ -114,7 +114,7 @@ class DemandesDeCompteTests(BaseComptes):
         reponse = self.client.get(self.url)
         self.assertNotContains(reponse, "arda.guler@lag.example")
         # Pastille de l'onglet Utilisateurs dans la navigation.
-        self.assertContains(reponse, "demandes de compte en attente")
+        self.assertContains(reponse, "1<span class=\"visually-hidden\"> demande de compte en attente</span>", html=False)
         self.assertEqual(reponse.context["nombre_demandes"], 1)
 
     def test_onglet_demandes_affiche_la_demande(self):
@@ -294,7 +294,7 @@ class Sprint3Y3Tests(TestCase):
         reponse = self.client.post(reverse("demande_approuver", args=[compte.pk]), {
             "role": Role.Code.GESTIONNAIRE,
         })
-        self.assertRedirects(reponse, reverse("compte_creer"))
+        self.assertRedirects(reponse, reverse("compte_creer") + "?onglet=demandes")
         compte.refresh_from_db()
         self.assertTrue(compte.is_active)
         self.assertEqual(compte.statut_demande, Utilisateur.StatutDemande.APPROUVEE)
@@ -324,7 +324,7 @@ class Sprint3Y3Tests(TestCase):
         compte = self.demande()
         self.client.force_login(self.admin)
         reponse = self.client.post(reverse("demande_refuser", args=[compte.pk]))
-        self.assertRedirects(reponse, reverse("compte_creer"))
+        self.assertRedirects(reponse, reverse("compte_creer") + "?onglet=demandes")
         compte.refresh_from_db()
         self.assertFalse(compte.is_active)
         self.assertEqual(compte.statut_demande, Utilisateur.StatutDemande.REFUSEE)
@@ -365,7 +365,7 @@ class Sprint3Y3Tests(TestCase):
         self.client.force_login(self.admin)
         self.client.post(reverse("demande_approuver", args=[compte.pk]), {"role": Role.Code.GESTIONNAIRE})
         reponse = self.client.post(reverse("demande_refuser", args=[compte.pk]))
-        self.assertRedirects(reponse, reverse("compte_creer"))
+        self.assertRedirects(reponse, reverse("compte_creer") + "?onglet=demandes")
         compte.refresh_from_db()
         self.assertTrue(compte.is_active)
         self.assertEqual(compte.statut_demande, Utilisateur.StatutDemande.APPROUVEE)
@@ -374,7 +374,7 @@ class Sprint3Y3Tests(TestCase):
         compte = self.demande()
         self.client.force_login(self.admin)
         reponse = self.client.post(reverse("demande_approuver", args=[compte.pk]), {"role": "INCONNU"})
-        self.assertRedirects(reponse, reverse("compte_creer"))
+        self.assertRedirects(reponse, reverse("compte_creer") + "?onglet=demandes")
         compte.refresh_from_db()
         self.assertFalse(compte.is_active)
         self.assertEqual(compte.statut_demande, Utilisateur.StatutDemande.EN_ATTENTE)
