@@ -80,6 +80,17 @@ class UtilisateurManager(BaseUserManager):
 
 class Utilisateur(AbstractUser):
 
+    class StatutDemande(models.TextChoices):
+        EN_ATTENTE = "EN_ATTENTE", "En attente"
+        APPROUVEE = "APPROUVEE", "Approuvée"
+        REFUSEE = "REFUSEE", "Refusée"
+
+    statut_demande = models.CharField(
+        max_length=12,
+        choices=StatutDemande.choices,
+        default=StatutDemande.APPROUVEE,
+    )
+
     # La connexion se fait par courriel
     username = None
 

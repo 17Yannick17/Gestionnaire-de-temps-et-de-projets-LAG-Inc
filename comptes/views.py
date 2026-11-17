@@ -122,6 +122,9 @@ def inscription(request):
 
             # Le compte attend l'activation
             utilisateur.is_active = False
+            utilisateur.statut_demande = (
+                Utilisateur.StatutDemande.EN_ATTENTE
+            )
             utilisateur.is_staff = False
             utilisateur.is_superuser = False
 
