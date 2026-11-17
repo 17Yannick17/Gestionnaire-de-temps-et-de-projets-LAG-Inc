@@ -1,11 +1,13 @@
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db.models import F, Prefetch
 from django.core.exceptions import PermissionDenied
-from django.shortcuts import render
+from django.shortcuts import redirect, render
 
 from comptes.decorateurs import role_requis
 from comptes.models import Role
 
+from .forms import ProjetForm
 from .models import Affectation, Projet, Tache
 
 
@@ -62,8 +64,22 @@ def tableau_de_bord(request):
 @role_requis(Role.Code.GESTIONNAIRE, message="Seul un gestionnaire peut créer un projet.")
 def projet_creer(request):
     """
-    Création d'un projet. Route et contrôle d'accès : carte A1.
-    Formulaire et enregistrement : carte A2. Écran : carte J2.
-    Gabarit : projets/projet_creer.html.
+    Création d'un projet par le gestionnaire connecté (cartes A1 et A2).
+    Variable « form » : le formulaire ProjetForm (champs : contrat C0, section 5).
+    Le gestionnaire du projet est toujours l'utilisateur connecté, jamais une valeur envoyée par le formulaire.
+    Après l'enregistrement : message de confirmation et retour au tableau de bord (route tableau_de_bord).
+    Gabarit : projets/projet_creer.html (écran : carte J2).
     """
-    return render(request, "projets/projet_creer.html")
+    if request.method == "POST":
+        form = ProjetForm(request.POST)
+        if form.is_valid():
+            projet = form.save(commit=False)
+            projet.gestionnaire = request.user
+            projet.save()
+            messages.success(request, f"Projet {projet.code_projet} créé.")
+            # Redirection après l'envoi : un rechargement ne recrée pas le projet.
+            return redirect("tableau_de_bord")
+    else:
+        form = ProjetForm()
+
+    return render(request, "projets/projet_creer.html", {"form": form})
