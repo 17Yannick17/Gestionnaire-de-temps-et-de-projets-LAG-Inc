@@ -12,7 +12,7 @@ class AccueilTests(TestCase):
     @classmethod
     def setUpTestData(cls):
         def creer(courriel, code_role):
-            role = Role.objects.create(code_role=code_role)
+            role = Role.objects.get(code_role=code_role)
             return Utilisateur.objects.create_user(
                 courriel, MOT_DE_PASSE_TEST, first_name="Test", last_name=code_role, role=role,
             )

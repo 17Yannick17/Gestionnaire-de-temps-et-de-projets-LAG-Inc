@@ -15,8 +15,12 @@ MOT_DE_PASSE_TEST = "motdepasse-test-J3"
 class BaseComptes(TestCase):
     @classmethod
     def setUpTestData(cls):
-        cls.role_admin = Role.objects.create(code_role=Role.Code.ADMIN, description="Administrateur système")
-        cls.role_employe = Role.objects.create(code_role=Role.Code.DEVELOPPEUR, description="Employé")
+        cls.role_admin = Role.objects.get(
+            code_role=Role.Code.ADMIN
+        )
+        cls.role_employe = Role.objects.get(
+            code_role=Role.Code.DEVELOPPEUR
+        )
         cls.admin = Utilisateur.objects.create_user(
             "oussama.jebbar@lag.example", MOT_DE_PASSE_TEST,
             first_name="Oussama", last_name="Jebbar", role=cls.role_admin,
@@ -168,7 +172,9 @@ class ConnexionTests(TestCase):
 
     @classmethod
     def setUpTestData(cls):
-        role_employe = Role.objects.create(code_role=Role.Code.DEVELOPPEUR)
+        role_employe = Role.objects.get(
+            code_role=Role.Code.DEVELOPPEUR
+        )
         cls.employe = Utilisateur.objects.create_user(
             "marie@lag.example", MOT_DE_PASSE_TEST,
             first_name="Marie", last_name="Tremblay", role=role_employe,
@@ -224,9 +230,17 @@ class Sprint3Y3Tests(TestCase):
 
     @classmethod
     def setUpTestData(cls):
-        cls.role_admin = Role.objects.create(code_role=Role.Code.ADMIN)
-        cls.role_gestionnaire = Role.objects.create(code_role=Role.Code.GESTIONNAIRE)
-        cls.role_developpeur = Role.objects.create(code_role=Role.Code.DEVELOPPEUR)
+        cls.role_admin = Role.objects.get(
+            code_role=Role.Code.ADMIN
+        )
+
+        cls.role_gestionnaire = Role.objects.get(
+            code_role=Role.Code.GESTIONNAIRE
+        )
+
+        cls.role_developpeur = Role.objects.get(
+            code_role=Role.Code.DEVELOPPEUR
+        )
         cls.admin = Utilisateur.objects.create_user(
             "admin.y3@lag.example", cls.MOT_DE_PASSE,
             first_name="Admin", last_name="Test", role=cls.role_admin,
@@ -378,3 +392,25 @@ class Sprint3Y3Tests(TestCase):
         compte.refresh_from_db()
         self.assertFalse(compte.is_active)
         self.assertEqual(compte.statut_demande, Utilisateur.StatutDemande.EN_ATTENTE)
+
+
+class InitialisationRolesTests(TestCase):
+
+    def test_trois_roles_existent_apres_migration(self):
+        roles_attendus = {
+            Role.Code.ADMIN,
+            Role.Code.GESTIONNAIRE,
+            Role.Code.DEVELOPPEUR,
+        }
+
+        roles_presents = set(
+            Role.objects.values_list(
+                "code_role",
+                flat=True
+            )
+        )
+
+        self.assertTrue(
+            roles_attendus.issubset(roles_presents),
+            "Les trois rôles doivent exister après migration."
+        )

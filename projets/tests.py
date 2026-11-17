@@ -13,8 +13,13 @@ MOT_DE_PASSE_TEST = "motdepasse-test-taches"
 class TachesListeTests(TestCase):
     @classmethod
     def setUpTestData(cls):
-        role_gestionnaire = Role.objects.create(code_role=Role.Code.GESTIONNAIRE)
-        role_employe = Role.objects.create(code_role=Role.Code.DEVELOPPEUR)
+        role_gestionnaire = Role.objects.get(
+            code_role=Role.Code.GESTIONNAIRE
+        )
+
+        role_employe = Role.objects.get(
+            code_role=Role.Code.DEVELOPPEUR
+        )
         gestionnaire = Utilisateur.objects.create_user(
             "gestionnaire@lag.example", MOT_DE_PASSE_TEST,
             first_name="Gina", last_name="Gestion", role=role_gestionnaire,

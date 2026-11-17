@@ -20,9 +20,20 @@ class EspaceGestionnaireTests(TestCase):
                 courriel, MOT_DE_PASSE_TEST, first_name="Test", last_name="Test", role=role,
             )
 
-        role_gestionnaire = Role.objects.create(code_role=Role.Code.GESTIONNAIRE)
-        cls.admin = creer("admin@lag.example", Role.objects.create(code_role=Role.Code.ADMIN))
-        cls.developpeur = creer("dev@lag.example", Role.objects.create(code_role=Role.Code.DEVELOPPEUR))
+        role_gestionnaire = Role.objects.get(
+            code_role=Role.Code.GESTIONNAIRE
+        )
+
+        role_admin = Role.objects.get(
+            code_role=Role.Code.ADMIN
+        )
+
+        role_developpeur = Role.objects.get(
+            code_role=Role.Code.DEVELOPPEUR
+        )
+
+        cls.admin = creer("admin@lag.example", role_admin)
+        cls.developpeur = creer("dev@lag.example", role_developpeur)
         cls.gina = creer("gina@lag.example", role_gestionnaire)
         cls.autre = creer("autre@lag.example", role_gestionnaire)
 
