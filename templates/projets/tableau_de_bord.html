@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% comment %}
+  Tableau de bord du gestionnaire (carte J2 du Sprint 3), d'après la maquette v3 (en-tête de l'écran 40, liste de l'écran 23).
+  Sprint 3 : liste des projets du gestionnaire connecté et bouton « Nouveau projet ».
+  Le suivi du budget (écran 40 complet) viendra avec la saisie des heures.
+
+  Contexte attendu de la vue (carte A1, route tableau_de_bord, /projets/tableau-de-bord/) :
+    projets : projets dont request.user est le gestionnaire, hors modèles (est_template=False),
+              par exemple triés par date d'échéance.
+  Route attendue de la carte A2 pour le bouton : projet_creer (/projets/creer/).
+  Tant qu'elle n'existe pas, le bouton reste désactivé.
+{% endcomment %}
+
+{% block titre_onglet %}Tableau de bord{% endblock %}
+{# En français, 0 et 1 restent au singulier. #}
+{% block surtitre %}Projets · {{ projets|length }} projet{% if projets|length > 1 %}s{% endif %}{% endblock %}
+{% block titre %}Tableau de bord{% endblock %}
+{% block sous_titre %}Vos projets, leurs dates et leur budget d'heures{% endblock %}
+{% block actions %}
+  {% url "projet_creer" as u_creer %}
+  {% if u_creer %}
+    <a class="lag-bouton-orange" href="{{ u_creer }}">+ Nouveau projet</a>
+  {% else %}
+    <button class="lag-bouton-orange" type="button" disabled title="La création de projet arrive avec la carte A2.">+ Nouveau projet</button>
+  {% endif %}
+{% endblock %}
+
+{% block contenu %}
+{% url "projet_creer" as u_creer %}
+{% if projets %}
+  <section class="lag-carte" aria-labelledby="titre-projets">
+    <div class="lag-carte__entete">
+      <div class="lag-carte__titres">
+        <h2 class="lag-carte__titre" id="titre-projets">Mes projets</h2>
+      </div>
+      <span class="lag-carte__note">Budget d'heures : total estimé au lancement du projet.</span>
+    </div>
+
+    <div class="lag-tableau-defilement">
+      <table class="lag-tableau lag-tableau--entete-teinte lag-projets">
+        <thead>
+          <tr>
+            <th scope="col">Projet</th>
+            <th scope="col">Statut</th>
+            <th scope="col">Début</th>
+            <th scope="col">Échéance</th>
+            <th scope="col" class="lag-tableau__nombre">Budget d'heures</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for projet in projets %}
+            <tr>
+              <th scope="row">
+                <span class="lag-projets__nom">
+                  <span class="lag-point lag-point--grand lag-point--{{ projet.pk|stringformat:'d'|slice:'-1:' }}" aria-hidden="true"></span>
+                  <span>
+                    <span class="lag-projets__code">{{ projet.code_projet }}</span>
+                    <span class="lag-projets__titre">{{ projet.titre }}</span>
+                  </span>
+                </span>
+              </th>
+              <td><span class="lag-statut lag-statut--projet-{{ projet.statut|lower }}">{{ projet.get_statut_display }}</span></td>
+              <td class="lag-taches__secondaire lag-taches__date">{{ projet.date_debut|date:"j F Y"|default:"Non définie" }}</td>
+              <td class="lag-taches__secondaire lag-taches__date">{{ projet.date_echeance|date:"j F Y"|default:"Non définie" }}</td>
+              <td class="lag-tableau__nombre">{{ projet.heures_estimees_totales|floatformat:"-1" }}&nbsp;h</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% else %}
+  <section class="lag-carte lag-etat-vide" aria-labelledby="titre-aucun-projet">
+    <span class="lag-etat-vide__icone" aria-hidden="true">
+      <svg width="44" height="44" viewBox="0 0 24 24" focusable="false"><path d="M3.5 7.5A2 2 0 0 1 5.5 5.5h4l2 2.2h7a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2V7.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"></path><path d="M12 10.8v5M9.5 13.3h5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg>
+    </span>
+    <h2 class="lag-etat-vide__titre" id="titre-aucun-projet">Aucun projet pour l'instant</h2>
+    <p class="lag-etat-vide__texte">Créez votre premier projet : code, titre, description, dates et budget d'heures. Vous pourrez ensuite y ajouter des tâches.</p>
+    {% if u_creer %}<a class="lag-bouton-orange" href="{{ u_creer }}">+ Nouveau projet</a>{% endif %}
+  </section>
+{% endif %}
+{% endblock %}

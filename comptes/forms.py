@@ -40,18 +40,19 @@ class CreationCompteForm(forms.ModelForm):
 
     US-50 : prénom, nom, courriel et rôle.
     US-51 : un courriel déjà utilisé est refusé avec un message clair.
-    US-63 : à la création, seuls les rôles Gestionnaire et Employé sont proposés.
+    US-63 : à la création, seuls les rôles Gestionnaire et Développeur sont proposés
+    (Sprint 3 : le code des développeurs s'affiche « Développeur »).
     Mot de passe initial : choisi par l'administrateur, confirmé et enregistré
     uniquement sous forme hachée. Il n'est jamais affiché après sa saisie.
     """
 
     ROLES_PERMIS = [
-        (Role.Code.DEVELOPPEUR, "Employé"),
+        (Role.Code.DEVELOPPEUR, "Développeur"),
         (Role.Code.GESTIONNAIRE, "Gestionnaire"),
     ]
 
     DESCRIPTIONS_ROLES = {
-        Role.Code.DEVELOPPEUR: "Employé",
+        Role.Code.DEVELOPPEUR: "Développeur",
         Role.Code.GESTIONNAIRE: "Gestionnaire de projet",
     }
 
@@ -61,7 +62,7 @@ class CreationCompteForm(forms.ModelForm):
         initial=Role.Code.DEVELOPPEUR,
         error_messages={
             "required": "Choisissez un rôle.",
-            "invalid_choice": "Choisissez Gestionnaire ou Employé.",
+            "invalid_choice": "Choisissez Gestionnaire ou Développeur.",
         },
     )
 
