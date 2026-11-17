@@ -1559,6 +1559,167 @@ select.lag-champ {
   color: var(--lag-terminee-texte);
 }
 
+/* Nouveau projet (maquette v3, écran 25) : sections numérotées */
+.lag-projet {
+  padding: 8px 0 0;
+}
+
+.lag-projet .lag-formulaire__alerte {
+  margin: 16px 24px 0;
+}
+
+.lag-projet__resume {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+
+.lag-projet__resume a {
+  color: inherit;
+}
+
+.lag-projet__section {
+  margin: 0;
+  padding: 22px 24px;
+  border: 0;
+  border-bottom: 1px solid var(--lag-separateur);
+}
+
+.lag-projet__legende {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  float: left;
+  width: 100%;
+  margin: 0 0 16px;
+  padding: 0;
+  font: 700 17px var(--lag-police-titre);
+  color: var(--lag-texte);
+}
+
+.lag-projet__legende + * {
+  clear: both;
+}
+
+.lag-projet__numero {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--lag-primaire);
+  font: 700 15px var(--lag-police-texte);
+  color: #fff;
+}
+
+.lag-projet__facultatif {
+  font: 400 13px var(--lag-police-texte);
+  color: var(--lag-texte-2);
+}
+
+.lag-projet__large {
+  margin-top: 14px;
+}
+
+.lag-champ--zone {
+  height: auto;
+  min-height: 104px;
+  padding-top: 10px;
+  padding-bottom: 10px;
+  resize: vertical;
+}
+
+.lag-projet__responsable {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px dashed var(--lag-bordure);
+  border-radius: 12px;
+  background: var(--lag-bandeau);
+  font-size: 14px;
+}
+
+.lag-projet__responsable .lag-avatar {
+  width: 40px;
+  height: 40px;
+  font-size: 13px;
+  box-shadow: none;
+}
+
+.lag-projet__responsable strong {
+  display: block;
+  font-weight: 600;
+}
+
+.lag-projet__aide {
+  display: block;
+  margin: 6px 0 0;
+  font-size: 12.5px;
+  color: var(--lag-texte-2);
+}
+
+.lag-projet__responsable .lag-projet__aide {
+  margin: 0;
+}
+
+/* Budget d'heures : champ suivi de l'unité « h » */
+.lag-projet__unite {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--lag-bordure);
+  border-radius: 12px;
+  background: var(--lag-carte);
+}
+
+.lag-projet__unite:focus-within {
+  outline: 2px solid var(--lag-focus);
+  outline-offset: 1px;
+}
+
+.lag-projet__unite--erreur {
+  border-color: var(--lag-danger);
+}
+
+.lag-projet__unite .lag-champ {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+}
+
+.lag-projet__unite .lag-champ:focus,
+.lag-projet__unite .lag-champ:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.lag-projet__suffixe {
+  padding: 0 16px;
+  font: 600 14px var(--lag-police-mono);
+  color: var(--lag-texte-2);
+}
+
+.lag-projet .lag-formulaire__pied {
+  margin: 0;
+  padding: 18px 24px 22px;
+  border-top: 0;
+}
+
+.lag-projet__note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 520px;
+}
+
+.lag-projet__note svg {
+  flex: none;
+  color: var(--lag-primaire);
+}
+
 /* Tablette : la liste des demandes passe au-dessus du détail */
 @media (max-width: 991.98px) {
   .lag-demandes {
@@ -2214,6 +2375,75 @@ select.lag-champ {
 
 .connexion__aide--reussite {
   margin: 16px 0 20px;
+}
+
+/* Accueil public (carte J3) : deux grands choix, connexion ou création de compte */
+.accueil__choix {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 24px 0 20px;
+  padding: 0;
+  list-style: none;
+}
+
+.accueil__lien {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 18px;
+  border: 1.5px solid var(--lag-bordure);
+  border-radius: 18px;
+  background: var(--lag-carte);
+  color: var(--lag-texte);
+  text-decoration: none;
+}
+
+.accueil__lien:hover {
+  border-color: var(--lag-primaire);
+  background: var(--lag-bandeau);
+  color: var(--lag-texte);
+}
+
+.accueil__icone {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 18px;
+  background: var(--lag-tache-active-fond);
+  color: var(--lag-primaire);
+}
+
+.accueil__icone--orange {
+  background: #FFEDD5;
+  color: #C2410C;
+}
+
+.accueil__texte {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.accueil__nom {
+  font: 700 17px var(--lag-police-titre);
+}
+
+.accueil__detail {
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--lag-texte-2);
+}
+
+.accueil__fleche {
+  flex: none;
+  font-size: 20px;
+  color: var(--lag-primaire);
 }
 
 /* Téléphone : prénom et nom l'un sous l'autre */

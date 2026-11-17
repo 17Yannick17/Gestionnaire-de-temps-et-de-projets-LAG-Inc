@@ -1,17 +1,72 @@
 {% extends "base.html" %}
 {% comment %}
-  Accueil public (adresse « / »), vu par un visiteur non connecté. Contrat C0, section 3.
-  Un utilisateur connecté ne voit jamais cette page : la vue accueil le renvoie vers son espace.
-  GABARIT PROVISOIRE (carte A1) : il permet à la route accueil de fonctionner.
-  L'écran définitif vient de la carte J1 : on garde le nom du fichier et on remplace son contenu.
+  Accueil public (adresse « / »), vu par un visiteur non connecté (carte J3, Sprint 3).
+  Remplace le gabarit provisoire de la carte A1 : même nom de fichier, aucune variable de contexte.
+  Un utilisateur connecté ne voit jamais cette page : la vue accueil le renvoie vers l'espace de son rôle.
+  Même mise en page que la connexion (maquette v3) : la page remplace le bloc page et garde id="contenu".
 {% endcomment %}
 
 {% block titre_onglet %}Accueil{% endblock %}
-{% block surtitre %}Projets · Temps · Approbations{% endblock %}
-{% block titre %}Gestion de projets et du temps{% endblock %}
-{% block sous_titre %}Connectez-vous pour accéder à votre espace, ou demandez la création d'un compte.{% endblock %}
 
-{% block actions %}
-  <a class="lag-bouton" href="{% url 'connexion' %}">Se connecter</a>
-  <a class="lag-bouton-secondaire" href="{% url 'inscription' %}">Créer un compte</a>
+{% block page %}
+<main class="connexion" id="contenu" tabindex="-1">
+
+  <section class="connexion__panneau" aria-label="LAG Inc.">
+    <div class="connexion__anneau connexion__anneau--2" aria-hidden="true"></div>
+    <div class="connexion__anneau connexion__anneau--1" aria-hidden="true"></div>
+    <div class="connexion__soleil" aria-hidden="true"></div>
+    <div class="connexion__horizon" aria-hidden="true"></div>
+
+    <div class="lag-logo connexion__logo">
+      <span class="lag-logo__carre" aria-hidden="true"></span>
+      <span class="lag-logo__nom">LAG Inc.</span>
+    </div>
+
+    <div class="connexion__accroche">
+      <div class="connexion__surtitre">PROJETS · TEMPS · APPROBATIONS</div>
+      <p class="connexion__slogan">Gestion de projets et du temps</p>
+    </div>
+  </section>
+
+  <div class="connexion__zone">
+    <section class="connexion__carte accueil" aria-labelledby="accueil-titre">
+      <div class="connexion__etiquette">BIENVENUE</div>
+      <h1 class="connexion__titre" id="accueil-titre">Votre espace LAG Inc.</h1>
+      <p class="connexion__texte">Suivez vos projets, vos tâches et vos heures au même endroit.</p>
+
+      <ul class="accueil__choix">
+        <li>
+          <a class="accueil__lien" href="{% url 'connexion' %}">
+            <span class="accueil__icone" aria-hidden="true">
+              <svg width="32" height="32" viewBox="0 0 24 24" focusable="false"><path d="M14 4h3.5A2.5 2.5 0 0 1 20 6.5v11a2.5 2.5 0 0 1-2.5 2.5H14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path><path d="M4 12h11M11 8l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            </span>
+            <span class="accueil__texte">
+              <span class="accueil__nom">Se connecter</span>
+              <span class="accueil__detail">J'ai déjà un compte actif.</span>
+            </span>
+            <span class="accueil__fleche" aria-hidden="true">→</span>
+          </a>
+        </li>
+        <li>
+          <a class="accueil__lien" href="{% url 'inscription' %}">
+            <span class="accueil__icone accueil__icone--orange" aria-hidden="true">
+              <svg width="32" height="32" viewBox="0 0 24 24" focusable="false"><circle cx="10" cy="8" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8"></circle><path d="M3.5 19.5c.8-3.4 3.4-5.3 6.5-5.3 1.4 0 2.7.4 3.8 1.1M18 13.5v6M15 16.5h6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>
+            </span>
+            <span class="accueil__texte">
+              <span class="accueil__nom">Créer un compte</span>
+              <span class="accueil__detail">Votre compte sera actif dès que l'administrateur l'aura approuvé.</span>
+            </span>
+            <span class="accueil__fleche" aria-hidden="true">→</span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="connexion__note">
+        <span class="connexion__note-point" aria-hidden="true"></span>
+        <span>Une question sur votre compte ? Écrivez à l'administrateur, Oussama Jebbar.</span>
+      </div>
+    </section>
+  </div>
+
+</main>
 {% endblock %}
