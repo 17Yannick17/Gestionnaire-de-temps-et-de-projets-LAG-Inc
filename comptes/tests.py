@@ -3,7 +3,6 @@
 from django.test import TestCase, override_settings
 from django.urls import include, path, reverse
 
-from .forms import CreationCompteForm
 from .models import Role, Utilisateur
 
 # Routes minimales pour les tests, en attendant config/urls.py complet (carte A1b).
@@ -12,21 +11,6 @@ urlpatterns = [
 ]
 
 MOT_DE_PASSE_TEST = "motdepasse-test-J3"
-MOT_DE_PASSE_INITIAL = "Motdepasse-Initial-2026!"
-
-
-def donnees(**changements):
-    valeurs = {
-        "first_name": "Kadiata",
-        "last_name": "Ba",
-        "email": "kadiata.ba@lag.example",
-        "role": Role.Code.DEVELOPPEUR,
-        "password1": MOT_DE_PASSE_INITIAL,
-        "password2": MOT_DE_PASSE_INITIAL,
-    }
-    valeurs.update(changements)
-    return valeurs
-
 
 class BaseComptes(TestCase):
     @classmethod
@@ -43,58 +27,6 @@ class BaseComptes(TestCase):
         )
 
 
-class CreationCompteFormTests(BaseComptes):
-    def test_cree_un_compte_employe_avec_mot_de_passe_hache(self):
-        form = CreationCompteForm(data=donnees(email="  Kadiata.Ba@LAG.example "))
-        self.assertTrue(form.is_valid(), form.errors)
-        compte = form.save()
-        compte.refresh_from_db()
-        self.assertEqual(compte.email, "kadiata.ba@lag.example")
-        self.assertEqual(compte.role.code_role, Role.Code.DEVELOPPEUR)
-        self.assertTrue(compte.is_active)
-        # Le mot de passe saisi fonctionne, mais jamais enregistré en clair.
-        self.assertTrue(compte.has_usable_password())
-        self.assertTrue(compte.check_password(MOT_DE_PASSE_INITIAL))
-        self.assertNotEqual(compte.password, MOT_DE_PASSE_INITIAL)
-
-    def test_cree_le_role_gestionnaire_s_il_manque(self):
-        form = CreationCompteForm(data=donnees(role=Role.Code.GESTIONNAIRE))
-        self.assertTrue(form.is_valid(), form.errors)
-        compte = form.save()
-        self.assertEqual(compte.role.code_role, Role.Code.GESTIONNAIRE)
-        self.assertEqual(Role.objects.filter(code_role=Role.Code.GESTIONNAIRE).count(), 1)
-
-    def test_refuse_un_courriel_deja_utilise_meme_avec_majuscules(self):
-        form = CreationCompteForm(data=donnees(email="Julien.Zongo@lag.example"))
-        self.assertFalse(form.is_valid())
-        self.assertIn("déjà utilisé", form.errors["email"][0])
-
-    def test_refuse_le_role_administrateur_a_la_creation(self):
-        form = CreationCompteForm(data=donnees(role=Role.Code.ADMIN))
-        self.assertFalse(form.is_valid())
-        self.assertIn("role", form.errors)
-
-
-    def test_refuse_confirmation_differente(self):
-        form = CreationCompteForm(data=donnees(password2="AutreMotDePasse-2026!"))
-        self.assertFalse(form.is_valid())
-        self.assertIn("password2", form.errors)
-        self.assertEqual(Utilisateur.objects.filter(email="kadiata.ba@lag.example").count(), 0)
-
-    def test_refuse_mot_de_passe_trop_court(self):
-        form = CreationCompteForm(data=donnees(password1="court", password2="court"))
-        self.assertFalse(form.is_valid())
-        self.assertIn("password1", form.errors)
-
-    def test_champs_obligatoires(self):
-        form = CreationCompteForm(data={"first_name": " ", "last_name": "", "email": "", "role": ""})
-        self.assertFalse(form.is_valid())
-        self.assertEqual(
-            set(form.errors),
-            {"first_name", "last_name", "email", "role", "password1", "password2"},
-        )
-
-
 @override_settings(ROOT_URLCONF=__name__)
 class CompteCreerVueTests(BaseComptes):
     def setUp(self):
@@ -107,7 +39,10 @@ class CompteCreerVueTests(BaseComptes):
     def test_employe_refuse_et_aucun_compte_cree(self):
         self.client.force_login(self.employe)
         avant = Utilisateur.objects.count()
-        reponse = self.client.post(self.url, donnees())
+        reponse = self.client.post(
+            self.url,
+            {"email": "essai@lag.example"}
+        )
         self.assertEqual(reponse.status_code, 403)
         self.assertEqual(Utilisateur.objects.count(), avant)
 
@@ -122,43 +57,40 @@ class CompteCreerVueTests(BaseComptes):
         self.assertContains(reponse, f"Adresse demandée : {self.url}", status_code=403)
         self.assertContains(reponse, "Aucune donnée n'a été modifiée.", status_code=403)
 
-    def test_admin_voit_la_liste_et_le_formulaire(self):
+    def test_admin_voit_la_liste_sans_creation_de_compte(self):
         self.client.force_login(self.admin)
+
         reponse = self.client.get(self.url)
+
         self.assertEqual(reponse.status_code, 200)
-        self.assertContains(reponse, "julien.zongo@lag.example")
-        self.assertContains(reponse, "Nouvel utilisateur")
-        self.assertContains(reponse, "1 administrateur · 0 gestionnaire · 1 développeur")
+        self.assertContains(
+            reponse,
+            "julien.zongo@lag.example"
+        )
+        self.assertNotContains(reponse, "Nouvel utilisateur")
+        self.assertNotContains(reponse, "Créer le compte")
 
-    def test_admin_cree_un_compte_qui_apparait_dans_la_liste(self):
+    def test_admin_ne_peut_pas_creer_compte_via_post(self):
         self.client.force_login(self.admin)
-        reponse = self.client.post(self.url, donnees(), follow=True)
-        self.assertRedirects(reponse, self.url)
-        self.assertContains(reponse, "Compte de Kadiata Ba créé.")
-        self.assertContains(reponse, "kadiata.ba@lag.example")
 
-    def test_admin_peut_creer_un_compte_avec_le_mot_de_passe_choisi(self):
-        self.client.force_login(self.admin)
-        reponse = self.client.post(self.url, donnees(), follow=True)
-        compte = Utilisateur.objects.get(email="kadiata.ba@lag.example")
-        self.assertTrue(compte.check_password(MOT_DE_PASSE_INITIAL))
-        self.assertNotContains(reponse, MOT_DE_PASSE_INITIAL)
+        nombre_avant = Utilisateur.objects.count()
 
-    def test_mot_de_passe_jamais_reaffiche_apres_erreur(self):
-        self.client.force_login(self.admin)
-        reponse = self.client.post(self.url, donnees(password2="AutreMotDePasse-2026!"))
-        self.assertEqual(reponse.status_code, 200)
-        self.assertNotContains(reponse, MOT_DE_PASSE_INITIAL)
-        self.assertContains(reponse, "Les mots de passe ne correspondent pas.")
+        reponse = self.client.post(
+            self.url,
+            {
+                "first_name": "Test",
+                "last_name": "Utilisateur",
+                "email": "test.creation@lag.example",
+                "password1": "Test-Securite-2026!",
+                "password2": "Test-Securite-2026!",
+            }
+        )
 
-    def test_admin_courriel_en_double_affiche_l_erreur_sans_creer(self):
-        self.client.force_login(self.admin)
-        avant = Utilisateur.objects.count()
-        reponse = self.client.post(self.url, donnees(email="julien.zongo@lag.example"))
-        self.assertEqual(reponse.status_code, 200)
-        self.assertContains(reponse, "Ce courriel est déjà utilisé par un autre compte.")
-        self.assertContains(reponse, "Le compte n'a pas été créé.")
-        self.assertEqual(Utilisateur.objects.count(), avant)
+        self.assertEqual(reponse.status_code, 405)
+        self.assertEqual(
+            Utilisateur.objects.count(),
+            nombre_avant
+        )
 
 
 @override_settings(ROOT_URLCONF=__name__)

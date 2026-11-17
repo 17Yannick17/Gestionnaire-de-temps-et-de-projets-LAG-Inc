@@ -7,7 +7,7 @@ from django.views.decorators.http import require_POST
 from django.shortcuts import get_object_or_404
 
 from .forms import InscriptionForm
-from .forms import CreationCompteForm
+from django.http import HttpResponseNotAllowed
 from .models import Role, Utilisateur
 
 
@@ -50,18 +50,11 @@ def compte_creer(request):
     if request.user.role.code_role != Role.Code.ADMIN:
         raise PermissionDenied("Seul l'administrateur peut gérer les utilisateurs.")
 
-    if request.method == "POST":
-        form = CreationCompteForm(request.POST)
-        if form.is_valid():
-            utilisateur = form.save()
-            messages.success(
-                request,
-                f"Compte de {utilisateur.first_name} {utilisateur.last_name} créé.",
-            )
-            # Redirection après l'envoi : un rechargement ne recrée pas le compte.
-            return redirect("compte_creer")
-    else:
-        form = CreationCompteForm()
+    # La création directe de comptes est interdite.
+    # Cette page sert uniquement à consulter les comptes
+    # et à traiter les demandes d'inscription.
+    if request.method != "GET":
+        return HttpResponseNotAllowed(["GET"])
 
     # Sprint 3 (carte J2, maquette v3 écrans 12, 13 et 17) : onglets Comptes et Demandes.
     # Demande en attente : compte inactif qui ne s'est jamais connecté (créé par l'inscription publique).
@@ -87,7 +80,11 @@ def compte_creer(request):
         nombres[code if code in nombres else "AUTRE"] += 1
 
     # Onglet demandé par ?onglet=demandes ; une erreur du formulaire garde l'onglet Comptes.
-    onglet = "demandes" if request.method == "GET" and request.GET.get("onglet") == "demandes" else "comptes"
+    onglet = (
+        "demandes"
+        if request.GET.get("onglet") == "demandes"
+        else "comptes"
+    )
 
     # Demande affichée : celle choisie par ?demande=<id>, sinon la plus ancienne.
     demande_choisie = demandes[0] if demandes else None
@@ -96,7 +93,6 @@ def compte_creer(request):
             demande_choisie = demande
 
     contexte = {
-        "form": form,
         "comptes": comptes,
         "total_comptes": _compter(len(comptes), "compte", "comptes"),
         "repartition": " · ".join([
