@@ -1,5 +1,7 @@
 """Tests de la carte A1 : routes du gestionnaire (tableau de bord, création de projet) et accès par rôle."""
 
+from datetime import date
+
 from django.test import TestCase
 from django.urls import reverse
 
@@ -24,8 +26,16 @@ class EspaceGestionnaireTests(TestCase):
         cls.gina = creer("gina@lag.example", role_gestionnaire)
         cls.autre = creer("autre@lag.example", role_gestionnaire)
 
-        Projet.objects.create(code_projet="P-002", titre="Projet de Gina B", gestionnaire=cls.gina)
-        Projet.objects.create(code_projet="P-001", titre="Projet de Gina A", gestionnaire=cls.gina)
+        Projet.objects.create(
+            code_projet="P-001", titre="Projet de Gina A", gestionnaire=cls.gina,
+            date_echeance=date(2026, 12, 15),
+        )
+        Projet.objects.create(
+            code_projet="P-002", titre="Projet de Gina B", gestionnaire=cls.gina,
+            date_echeance=date(2026, 12, 1),
+        )
+        # Sans échéance, avec le plus petit code : seul nulls_last peut le placer en dernier.
+        Projet.objects.create(code_projet="P-000", titre="Projet de Gina sans échéance", gestionnaire=cls.gina)
         Projet.objects.create(code_projet="M-001", titre="Modèle de Gina", gestionnaire=cls.gina, est_template=True)
         Projet.objects.create(code_projet="P-900", titre="Projet d'un autre", gestionnaire=cls.autre)
 
@@ -54,8 +64,10 @@ class EspaceGestionnaireTests(TestCase):
             with self.subTest(url=url):
                 self.assertEqual(self.client.get(url).status_code, 200)
 
-    def test_tableau_de_bord_montre_seulement_ses_projets_sans_les_modeles(self):
+    def test_tableau_de_bord_montre_ses_projets_tries_par_echeance(self):
+        # Seulement ses projets (pas M-001, un modèle, ni P-900, d'un autre gestionnaire),
+        # du plus proche au plus lointain, les projets sans échéance à la fin.
         self.client.force_login(self.gina)
         reponse = self.client.get(reverse("tableau_de_bord"))
         codes = [projet.code_projet for projet in reponse.context["projets"]]
-        self.assertEqual(codes, ["P-001", "P-002"])
+        self.assertEqual(codes, ["P-002", "P-001", "P-000"])
