@@ -1,11 +1,12 @@
 {% extends "base.html" %}
-{% load roles dates %}
+{% load static roles dates %}
 {% comment %}
-  Écran Utilisateurs de l'administrateur.
-  Sprint 2 (carte J3, maquette v5 écran 04) : liste des comptes (US-52) et formulaire « Nouvel utilisateur » (US-50, US-51, US-63).
-  Sprint 3 (carte J2, maquette v3 écrans 12, 13 et 17) : onglets Comptes et Demandes, libellé « Développeur ».
-  Les boutons Approuver et Refuser envoient le rôle choisi (champ « role ») aux routes demande_approuver
-  et demande_refuser de la carte Y2 ; tant qu'elles n'existent pas, ils restent désactivés.
+  Écran Utilisateurs de l'administrateur (cartes J2, J3 et Y2 du Sprint 3), maquette v3 écrans 12, 13, 15 et 17.
+  Onglet Comptes : comptes approuvés (US-52), libellé « Développeur ». La création directe de comptes a été retirée (Y2) :
+  les comptes viennent de l'inscription publique.
+  Onglet Demandes : demandes au statut En attente. Approuver envoie le rôle choisi (champ « role ») à la route
+  demande_approuver ; Refuser passe par une confirmation (static/js/demandes.js) puis la route demande_refuser.
+  Après une décision, la vue revient sur l'onglet Demandes.
   Les actions Modifier, Mot de passe, Désactiver et Supprimer (US-54 à US-58) viendront dans un prochain sprint.
 {% endcomment %}
 
@@ -147,11 +148,35 @@
             <span>Le compte reste inactif tant que la demande n'est pas approuvée. La personne voit la décision en essayant de se connecter.{% if not u_approuver %} <strong>Approbation et refus disponibles prochainement.</strong>{% endif %}</span>
           </p>
           <div class="lag-formulaire__boutons">
-            <button class="lag-bouton-danger" type="submit" formaction="{{ u_refuser }}"{% if not u_refuser %} disabled{% endif %}>Refuser la demande</button>
+            {# Sans JavaScript, ce bouton refuse directement ; avec demandes.js, il ouvre d'abord la confirmation (maquette 15). #}
+            <button class="lag-bouton-danger" type="submit" formaction="{{ u_refuser }}" data-ouvrir-refus="dialogue-refus"{% if not u_refuser %} disabled{% endif %}>Refuser la demande…</button>
             <button class="lag-bouton-orange" type="submit"{% if not u_approuver %} disabled{% endif %}>Approuver et activer</button>
           </div>
         </div>
       </form>
+
+      {% if u_refuser %}
+      {# Confirmation du refus (maquette 15). Le motif écrit de la maquette demandera un champ en base (carte Y). #}
+      <dialog class="lag-dialogue" id="dialogue-refus" aria-labelledby="titre-refus-demande" aria-describedby="texte-refus-demande">
+        <form method="post" action="{{ u_refuser }}">
+          {% csrf_token %}
+          <span class="lag-dialogue__icone" aria-hidden="true">
+            <svg width="30" height="30" viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"></circle><path d="M8.5 8.5l7 7M15.5 8.5l-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>
+          </span>
+          {# Élision : « d'Arda Guler », mais « de Kadiata Ba ». #}
+          <h2 class="lag-dialogue__titre" id="titre-refus-demande">Refuser la demande {% if d.first_name|slice:":1"|lower in "aeiouàâäéèêëîïôöûü" %}d'{% else %}de {% endif %}{{ d.first_name }} {{ d.last_name }} ?</h2>
+          <div class="lag-dialogue__personne">
+            <span class="lag-avatar lag-avatar--{{ d.pk|stringformat:'d'|slice:'-1:' }}" aria-hidden="true">{{ d.first_name|slice:":1"|upper }}{{ d.last_name|slice:":1"|upper }}</span>
+            <span><strong>{{ d.first_name }} {{ d.last_name }}</strong><span class="lag-dialogue__detail">{{ d.email }} · envoyée le {{ d.date_joined|date:"j F Y"|premier }}</span></span>
+          </div>
+          <p class="lag-dialogue__texte" id="texte-refus-demande">Aucun compte ne sera activé. {{ d.first_name }} {{ d.last_name }} verra le refus en essayant de se connecter. Cette décision ne peut pas être annulée depuis cet écran.</p>
+          <div class="lag-dialogue__boutons">
+            <button class="lag-bouton-secondaire" type="button" data-fermer-dialogue autofocus>Annuler</button>
+            <button class="lag-bouton-rouge" type="submit">Refuser la demande</button>
+          </div>
+        </form>
+      </dialog>
+      {% endif %}
     </section>
     {% endwith %}
   </div>
@@ -216,3 +241,5 @@
 
 {% endif %}
 {% endblock %}
+
+{% block scripts %}<script src="{% static 'js/demandes.js' %}" defer></script>{% endblock %}

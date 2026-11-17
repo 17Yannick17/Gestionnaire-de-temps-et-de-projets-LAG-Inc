@@ -5,6 +5,7 @@ from django.shortcuts import redirect, render
 from django.db import transaction
 from django.views.decorators.http import require_POST
 from django.shortcuts import get_object_or_404
+from django.urls import reverse
 
 from .forms import InscriptionForm
 from django.http import HttpResponseNotAllowed
@@ -56,9 +57,9 @@ def compte_creer(request):
     if request.method != "GET":
         return HttpResponseNotAllowed(["GET"])
 
-    # Sprint 3 (carte J2, maquette v3 écrans 12, 13 et 17) : onglets Comptes et Demandes.
-    # Demande en attente : compte inactif qui ne s'est jamais connecté (créé par l'inscription publique).
-    # Règle provisoire, à remplacer par le statut de demande de la carte Y2 s'il en ajoute un.
+    # Sprint 3 (cartes J2 et Y2, maquette v3 écrans 12, 13 et 17) : onglets Comptes et Demandes.
+    # Demandes : comptes inactifs au statut En attente. Comptes : comptes au statut Approuvée.
+    # Un compte refusé n'apparaît dans aucun des deux onglets (ses données sont conservées).
     tous = Utilisateur.objects.select_related("role")
 
     demandes = list(
@@ -79,7 +80,7 @@ def compte_creer(request):
         code = compte.role.code_role
         nombres[code if code in nombres else "AUTRE"] += 1
 
-    # Onglet demandé par ?onglet=demandes ; une erreur du formulaire garde l'onglet Comptes.
+    # Onglet demandé par ?onglet=demandes ; l'onglet Comptes par défaut.
     onglet = (
         "demandes"
         if request.GET.get("onglet") == "demandes"
@@ -156,6 +157,19 @@ def inscription(request):
         {"form": form}
     )
 
+def _de(prenom):
+    """Élision française : « d'Arda Guler », mais « de Kadiata Ba »."""
+    return "d'" if prenom[:1].lower() in "aeiouàâäéèêëîïôöûü" and prenom else "de "
+
+
+def _retour_demandes():
+    """
+    Après une décision (ou une erreur), l'administrateur revient sur l'onglet Demandes (carte J3) :
+    il voit le message, puis la demande suivante ou l'écran « Aucune demande en attente ».
+    """
+    return redirect(f"{reverse('compte_creer')}?onglet=demandes")
+
+
 @login_required
 @require_POST
 def demande_approuver(request, pk):
@@ -170,7 +184,7 @@ def demande_approuver(request, pk):
 
     if code not in Role.Code.values:
         messages.error(request, "Veuillez choisir un rôle valide.")
-        return redirect("compte_creer")
+        return _retour_demandes()
 
     role = Role.objects.filter(code_role=code).first()
 
@@ -179,7 +193,7 @@ def demande_approuver(request, pk):
             request,
             "Le rôle demandé n'existe pas dans la base."
         )
-        return redirect("compte_creer")
+        return _retour_demandes()
 
     with transaction.atomic():
         utilisateur = get_object_or_404(
@@ -197,7 +211,7 @@ def demande_approuver(request, pk):
                 request,
                 "Cette demande a déjà été traitée."
             )
-            return redirect("compte_creer")
+            return _retour_demandes()
 
         # Attribuer le rôle définitif et activer le compte.
         utilisateur.role = role
@@ -220,7 +234,7 @@ def demande_approuver(request, pk):
         f"{utilisateur.last_name} approuvé et activé."
     )
 
-    return redirect("compte_creer")
+    return _retour_demandes()
 
 
 @login_required
@@ -248,7 +262,7 @@ def demande_refuser(request, pk):
                 request,
                 "Cette demande a déjà été traitée."
             )
-            return redirect("compte_creer")
+            return _retour_demandes()
 
         # Refuser sans supprimer les données.
         utilisateur.statut_demande = (
@@ -265,8 +279,8 @@ def demande_refuser(request, pk):
 
     messages.success(
         request,
-        f"Demande de {utilisateur.first_name} "
+        f"Demande {_de(utilisateur.first_name)}{utilisateur.first_name} "
         f"{utilisateur.last_name} refusée."
     )
 
-    return redirect("compte_creer")
+    return _retour_demandes()

@@ -1024,6 +1024,102 @@ select.lag-champ {
   cursor: not-allowed;
 }
 
+/* Bouton rouge plein : confirme une action définitive (refus d'une demande) */
+.lag-bouton-rouge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--lag-danger);
+  font: 600 14px var(--lag-police-texte);
+  color: #fff;
+  cursor: pointer;
+}
+
+.lag-bouton-rouge:hover {
+  background: var(--lag-danger-texte);
+}
+
+/* Fenêtre de confirmation (élément dialog), maquette 15 */
+.lag-dialogue {
+  width: min(480px, calc(100vw - 32px));
+  padding: 28px 28px 24px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--lag-carte);
+  box-shadow: 0 30px 80px -30px rgba(6, 32, 31, .6);
+  color: var(--lag-texte);
+}
+
+.lag-dialogue::backdrop {
+  background: rgba(6, 32, 31, .55);
+}
+
+.lag-dialogue__icone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 18px;
+  background: var(--lag-alerte-fond);
+  color: var(--lag-danger);
+}
+
+.lag-dialogue__titre {
+  margin: 16px 0 0;
+  font: 700 22px/1.2 var(--lag-police-titre);
+  color: var(--lag-texte);
+}
+
+.lag-dialogue__personne {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--lag-bandeau);
+  font-size: 14px;
+}
+
+.lag-dialogue__personne .lag-avatar {
+  width: 40px;
+  height: 40px;
+  font-size: 13px;
+  box-shadow: none;
+}
+
+.lag-dialogue__personne strong {
+  display: block;
+  font-weight: 600;
+}
+
+.lag-dialogue__detail {
+  display: block;
+  font-size: 13px;
+  color: var(--lag-texte-2);
+  overflow-wrap: anywhere;
+}
+
+.lag-dialogue__texte {
+  margin: 14px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--lag-texte-info);
+}
+
+.lag-dialogue__boutons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 22px;
+}
+
 /* Sous-onglets d'un écran (Comptes / Demandes), maquette 12 */
 .lag-sous-onglets {
   display: flex;

@@ -49,7 +49,9 @@
           <nav class="lag-onglets" aria-label="Navigation principale">
             {% if code == "ADMIN" %}
               {% url "compte_creer" as u_comptes %}
-              {% include "partials/onglet.html" with libelle="Utilisateurs" lien=u_comptes nom_route="compte_creer" badge=nombre_demandes badge_aide="demandes de compte en attente" %}
+              {% with aide=nombre_demandes|pluralize:"demande de compte en attente,demandes de compte en attente" %}
+              {% include "partials/onglet.html" with libelle="Utilisateurs" lien=u_comptes nom_route="compte_creer" badge=nombre_demandes badge_aide=aide %}
+              {% endwith %}
               {% include "partials/onglet.html" with libelle="Projets" lien="" nom_route="" %}
             {% elif code == "GESTIONNAIRE" %}
               {% url "tableau_de_bord" as u_tableau %}
