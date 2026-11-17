@@ -572,6 +572,11 @@ a.lag-onglet--actif:hover {
   white-space: nowrap;
 }
 
+/* En-tête d'une colonne de nombres : même taille que les autres en-têtes */
+.lag-tableau thead th.lag-tableau__nombre {
+  font-size: 10.5px;
+}
+
 .lag-taches__nom {
   font: 600 14px var(--lag-police-texte);
   color: var(--lag-texte);
@@ -906,9 +911,9 @@ select.lag-champ {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 52px;
-  height: 52px;
-  border-radius: 16px;
+  width: 64px;
+  height: 64px;
+  border-radius: 20px;
   background: var(--lag-alerte-fond);
   color: #B42318;
 }
@@ -963,8 +968,640 @@ select.lag-champ {
   margin-top: 24px;
 }
 
+/* ===================== Espaces par rôle (Sprint 3, carte J2, maquette v3) ===================== */
+
+/* Pastille de nombre dans un onglet de la navigation (demandes en attente) */
+.lag-onglet__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  margin-left: 8px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--lag-orange);
+  font: 700 12px var(--lag-police-texte);
+  color: var(--lag-sapin-nuit);
+}
+
+/* Boutons désactivés : action pas encore branchée */
+.lag-bouton:disabled,
+.lag-bouton-orange:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+/* Sur le fond vert de l'en-tête, l'orange estompé virait au marron : contour pointillé à la place */
+.lag-bandeau-titre__actions .lag-bouton-orange:disabled {
+  border: 1.5px dashed rgba(253, 186, 116, .6);
+  background: rgba(255, 255, 255, .06);
+  color: var(--lag-deconnexion);
+  opacity: 1;
+}
+
+/* Bouton d'action dangereuse (refuser, supprimer) */
+.lag-bouton-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  padding: 0 20px;
+  border: 1.5px solid var(--lag-alerte-bord);
+  border-radius: 999px;
+  background: var(--lag-carte);
+  font: 600 14px var(--lag-police-texte);
+  color: var(--lag-danger-texte);
+  cursor: pointer;
+}
+
+.lag-bouton-danger:hover {
+  background: var(--lag-danger-survol);
+}
+
+.lag-bouton-danger:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+/* Sous-onglets d'un écran (Comptes / Demandes), maquette 12 */
+.lag-sous-onglets {
+  display: flex;
+  gap: 4px;
+  padding: 0 16px;
+  overflow-x: auto;
+  border-radius: 18px;
+  background: var(--lag-carte);
+  box-shadow: var(--lag-ombre-carte);
+}
+
+.lag-sous-onglet {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 14px 14px;
+  border-bottom: 2px solid transparent;
+  font: 500 14px var(--lag-police-texte);
+  color: var(--lag-texte-2);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.lag-sous-onglet:hover {
+  color: var(--lag-texte);
+}
+
+.lag-sous-onglet--actif {
+  border-bottom-color: var(--lag-primaire);
+  font-weight: 600;
+  color: var(--lag-sapin);
+}
+
+.lag-sous-onglet__nombre {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--lag-doux);
+  font: 600 12.5px var(--lag-police-texte);
+  color: var(--lag-sapin);
+}
+
+.lag-sous-onglet--actif .lag-sous-onglet__nombre {
+  background: var(--lag-primaire);
+  color: #fff;
+}
+
+/* Grand avatar (en-tête d'une demande) */
+.lag-avatar--grand {
+  width: 56px;
+  height: 56px;
+  font-size: 18px;
+  box-shadow: none;
+}
+
+/* Demandes de compte (maquette 13) : liste à gauche, détail à droite */
+.lag-demandes {
+  display: grid;
+  grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+
+.lag-demandes__liste {
+  padding: 20px 16px 16px;
+}
+
+.lag-demandes__titre {
+  margin: 0 8px;
+  font: 700 17px var(--lag-police-titre);
+  color: var(--lag-texte);
+}
+
+.lag-demandes__compte {
+  margin: 4px 8px 14px;
+  font-size: 13px;
+  color: var(--lag-texte-2);
+}
+
+.lag-demandes__items {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lag-demandes__lien {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px;
+  border: 1.5px solid transparent;
+  border-radius: 14px;
+  color: var(--lag-texte);
+  text-decoration: none;
+}
+
+.lag-demandes__lien:hover {
+  background: var(--lag-bandeau);
+  color: var(--lag-texte);
+}
+
+.lag-demandes__lien--choisi,
+.lag-demandes__lien--choisi:hover {
+  border-color: var(--lag-primaire);
+  background: var(--lag-tache-active-fond);
+}
+
+.lag-demandes__lien .lag-avatar {
+  width: 40px;
+  height: 40px;
+  font-size: 13px;
+  box-shadow: none;
+}
+
+.lag-demandes__texte {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.lag-demandes__nom {
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.lag-demandes__courriel {
+  font-size: 13px;
+  color: var(--lag-texte-2);
+  overflow-wrap: anywhere;
+}
+
+.lag-demandes__quand {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+  font-size: 12.5px;
+  color: var(--lag-texte-info);
+}
+
+.lag-demandes__quand svg {
+  flex: none;
+  color: var(--lag-primaire);
+}
+
+.lag-demande__entete {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 24px;
+}
+
+.lag-demande__ligne-titre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.lag-demande__titre {
+  margin: 0;
+  font: 700 24px/1.15 var(--lag-police-titre);
+  letter-spacing: -.01em;
+  color: var(--lag-texte);
+}
+
+.lag-demande__sous-titre {
+  margin: 4px 0 0;
+  font-size: 13.5px;
+  color: var(--lag-texte-2);
+}
+
+/* Avancement de la demande en trois étapes */
+.lag-parcours {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 18px 24px;
+  border-top: 1px solid var(--lag-bandeau-bord);
+  border-bottom: 1px solid var(--lag-bandeau-bord);
+  background: var(--lag-bandeau);
+  list-style: none;
+}
+
+.lag-parcours__etape {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 14px;
+  color: var(--lag-texte);
+}
+
+.lag-parcours__etape strong {
+  display: block;
+  font-weight: 600;
+}
+
+.lag-parcours__pastille {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1.5px solid var(--lag-bordure);
+  border-radius: 50%;
+  background: var(--lag-carte);
+  font: 600 14px var(--lag-police-texte);
+  color: var(--lag-texte-2);
+}
+
+.lag-parcours__etape--faite .lag-parcours__pastille {
+  border-color: var(--lag-primaire);
+  background: var(--lag-primaire);
+  color: #fff;
+}
+
+.lag-parcours__etape--courante .lag-parcours__pastille {
+  border: 2px solid var(--lag-primaire);
+  color: var(--lag-primaire);
+}
+
+.lag-parcours__detail {
+  display: block;
+  font-size: 12.5px;
+  color: var(--lag-texte-2);
+}
+
+.lag-demande__grille {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+}
+
+.lag-demande__bloc {
+  padding: 22px 24px;
+}
+
+.lag-demande__bloc--verif {
+  border-left: 1px solid var(--lag-separateur);
+}
+
+.lag-demande__sous-titre-bloc {
+  margin: 0 0 12px;
+  padding: 0;
+  font: 700 15px var(--lag-police-titre);
+  color: var(--lag-texte);
+}
+
+.lag-demande__infos {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px 24px;
+  margin: 0;
+  font-size: 14px;
+}
+
+.lag-demande__infos dt {
+  font-weight: 400;
+  color: var(--lag-texte-2);
+}
+
+.lag-demande__infos dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* Vérifications automatiques : grande coche verte ou point d'exclamation orange */
+.lag-verifs {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lag-verif {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 14px;
+}
+
+.lag-verif strong {
+  display: block;
+  font-weight: 600;
+}
+
+.lag-verif__icone {
+  flex: none;
+}
+
+.lag-verif--ok .lag-verif__icone {
+  color: var(--lag-primaire);
+}
+
+.lag-verif--alerte .lag-verif__icone {
+  color: #C2410C;
+}
+
+.lag-verif__detail {
+  display: block;
+  font-size: 13px;
+  color: var(--lag-texte-2);
+  overflow-wrap: anywhere;
+}
+
+/* Décision : rôle à attribuer et boutons */
+.lag-decision {
+  border-top: 1px solid var(--lag-separateur);
+}
+
+.lag-decision__roles {
+  margin: 0;
+  padding: 22px 24px 4px;
+  border: 0;
+}
+
+.lag-decision__roles legend {
+  float: left;
+  width: 100%;
+}
+
+.lag-decision__aide {
+  clear: both;
+  margin: 0 0 14px;
+  font-size: 13.5px;
+  color: var(--lag-texte-2);
+}
+
+.lag-roles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.lag-role {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px 16px 16px 48px;
+  border: 1.5px solid var(--lag-bordure);
+  border-radius: 16px;
+  background: var(--lag-carte);
+  cursor: pointer;
+}
+
+.lag-role:hover {
+  border-color: var(--lag-primaire);
+}
+
+.lag-role:has(.lag-role__choix:checked) {
+  border: 2px solid var(--lag-primaire);
+  background: var(--lag-tache-active-fond);
+}
+
+.lag-role:has(.lag-role__choix:focus-visible) {
+  outline: 2px solid var(--lag-focus);
+  outline-offset: 2px;
+}
+
+.lag-role__choix {
+  position: absolute;
+  top: 19px;
+  left: 18px;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--lag-primaire);
+}
+
+.lag-role__icone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: var(--lag-doux);
+  color: var(--lag-sapin);
+}
+
+.lag-role:has(.lag-role__choix:checked) .lag-role__icone {
+  background: var(--lag-primaire);
+  color: #fff;
+}
+
+.lag-role__nom {
+  margin-top: 4px;
+  font: 700 16px var(--lag-police-titre);
+  color: var(--lag-texte);
+}
+
+.lag-role__description {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--lag-texte-2);
+}
+
+.lag-role__avertissement {
+  display: block;
+  margin-top: 6px;
+  font-weight: 600;
+  color: var(--lag-desactiver);
+}
+
+.lag-decision__pied {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  margin-top: 18px;
+  padding: 16px 24px 20px;
+  border-top: 1px solid var(--lag-separateur);
+  background: var(--lag-bandeau);
+}
+
+.lag-decision__note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  max-width: 460px;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--lag-texte-info);
+}
+
+.lag-decision__note svg {
+  flex: none;
+  color: var(--lag-primaire);
+}
+
+.lag-decision__note strong {
+  font-weight: 600;
+  color: var(--lag-texte);
+}
+
+/* État vide (aucune demande, aucun projet, aucune tâche) : grande icône au centre */
+.lag-etat-vide {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 48px 24px;
+  text-align: center;
+}
+
+.lag-etat-vide--dans-carte {
+  padding: 40px 24px 48px;
+}
+
+.lag-etat-vide__icone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 88px;
+  height: 88px;
+  margin-bottom: 8px;
+  border-radius: 28px;
+  background: var(--lag-tache-active-fond);
+  color: var(--lag-primaire);
+}
+
+.lag-etat-vide__titre {
+  margin: 0;
+  font: 700 20px var(--lag-police-titre);
+  color: var(--lag-texte);
+}
+
+.lag-etat-vide__texte {
+  max-width: 460px;
+  margin: 0 0 12px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--lag-texte-2);
+}
+
+/* Tableau de bord du gestionnaire : liste des projets */
+.lag-projets {
+  min-width: 760px;
+}
+
+.lag-projets__nom {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.lag-projets__code {
+  display: block;
+  font: 500 12px var(--lag-police-mono);
+  letter-spacing: .04em;
+  color: var(--lag-etiquette);
+}
+
+.lag-projets__titre {
+  display: block;
+  font: 600 14.5px var(--lag-police-texte);
+  color: var(--lag-texte);
+}
+
+.lag-point--grand {
+  width: 14px;
+  height: 14px;
+}
+
+/* Pastilles de statut des projets (Actif, En attente, Terminé) */
+.lag-statut--projet-actif {
+  background: var(--lag-tache-active-fond);
+  color: var(--lag-tache-active-texte);
+}
+
+.lag-statut--projet-en_attente {
+  background: var(--lag-attente-fond);
+  color: var(--lag-attente-texte);
+}
+
+.lag-statut--projet-termine {
+  background: var(--lag-terminee-fond);
+  color: var(--lag-terminee-texte);
+}
+
+/* Tablette : la liste des demandes passe au-dessus du détail */
+@media (max-width: 991.98px) {
+  .lag-demandes {
+    grid-template-columns: 1fr;
+  }
+
+  .lag-roles {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Téléphone : marges de 16 px, onglets sur leur propre ligne */
 @media (max-width: 767.98px) {
+  .lag-parcours,
+  .lag-demande__grille {
+    grid-template-columns: 1fr;
+  }
+
+  .lag-demande__bloc--verif {
+    border-top: 1px solid var(--lag-separateur);
+    border-left: 0;
+  }
+
+  .lag-demande__entete,
+  .lag-demande__bloc,
+  .lag-decision__roles {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+
+  .lag-decision__pied {
+    padding: 16px;
+  }
+
+  .lag-decision__pied .lag-formulaire__boutons {
+    flex-wrap: wrap;
+    width: 100%;
+  }
+
+  .lag-decision__pied .lag-formulaire__boutons > * {
+    flex: 1 1 auto;
+  }
+
   .lag-entete {
     padding: 0 16px 88px;
   }

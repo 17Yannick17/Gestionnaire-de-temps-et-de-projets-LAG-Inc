@@ -60,20 +60,46 @@ def compte_creer(request):
     else:
         form = CreationCompteForm()
 
-    comptes = Utilisateur.objects.select_related("role").order_by("last_name", "first_name")
-    nombres = {code: 0 for code in Role.Code.values}
+    # Sprint 3 (carte J2, maquette v3 écrans 12, 13 et 17) : onglets Comptes et Demandes.
+    # Demande en attente : compte inactif qui ne s'est jamais connecté (créé par l'inscription publique).
+    # Règle provisoire, à remplacer par le statut de demande de la carte Y2 s'il en ajoute un.
+    tous = Utilisateur.objects.select_related("role")
+    demandes = list(tous.filter(is_active=False, last_login__isnull=True).order_by("date_joined"))
+    comptes = list(tous.exclude(pk__in=[d.pk for d in demandes]).order_by("last_name", "first_name"))
+
+    nombres = {"ADMIN": 0, "GESTIONNAIRE": 0, "AUTRE": 0}
     for compte in comptes:
-        nombres[compte.role.code_role] += 1
+        code = compte.role.code_role
+        nombres[code if code in nombres else "AUTRE"] += 1
+
+    # Onglet demandé par ?onglet=demandes ; une erreur du formulaire garde l'onglet Comptes.
+    onglet = "demandes" if request.method == "GET" and request.GET.get("onglet") == "demandes" else "comptes"
+
+    # Demande affichée : celle choisie par ?demande=<id>, sinon la plus ancienne.
+    demande_choisie = demandes[0] if demandes else None
+    for demande in demandes:
+        if str(demande.pk) == request.GET.get("demande"):
+            demande_choisie = demande
 
     contexte = {
         "form": form,
         "comptes": comptes,
         "total_comptes": _compter(len(comptes), "compte", "comptes"),
         "repartition": " · ".join([
-            _compter(nombres[Role.Code.ADMIN], "administrateur", "administrateurs"),
-            _compter(nombres[Role.Code.GESTIONNAIRE], "gestionnaire", "gestionnaires"),
-            _compter(nombres[Role.Code.DEVELOPPEUR], "employé", "employés"),
+            _compter(nombres["ADMIN"], "administrateur", "administrateurs"),
+            _compter(nombres["GESTIONNAIRE"], "gestionnaire", "gestionnaires"),
+            _compter(nombres["AUTRE"], "développeur", "développeurs"),
         ]),
+        "onglet": onglet,
+        "demandes": demandes,
+        "nombre_demandes": len(demandes),
+        "demande_choisie": demande_choisie,
+        # Rôles proposés à l'approbation ; le premier est coché par défaut (maquette 13).
+        "roles_demande": [
+            (Role.Code.DEVELOPPEUR, "Développeur", "Saisit ses heures sur les tâches qui lui sont affectées."),
+            (Role.Code.GESTIONNAIRE, "Gestionnaire", "Crée les projets et les tâches, approuve les feuilles de temps."),
+            (Role.Code.ADMIN, "Administrateur", "Gère les comptes, les rôles et les demandes de compte."),
+        ],
     }
     return render(request, "comptes/compte_creer.html", contexte)
 
