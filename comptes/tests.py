@@ -174,6 +174,7 @@ class DemandesDeCompteTests(BaseComptes):
         return Utilisateur.objects.create_user(
             "arda.guler@lag.example", MOT_DE_PASSE_TEST,
             first_name="Arda", last_name="Guler", role=self.role_employe, is_active=False,
+            statut_demande=Utilisateur.StatutDemande.EN_ATTENTE,
         )
 
     def test_demande_absente_de_l_onglet_comptes(self):
@@ -201,6 +202,7 @@ class DemandesDeCompteTests(BaseComptes):
         from django.utils import timezone
         ancien = self.creer_demande()
         ancien.last_login = timezone.now()
+        ancien.statut_demande = Utilisateur.StatutDemande.APPROUVEE
         ancien.save()
         reponse = self.client.get(self.url)
         self.assertContains(reponse, "arda.guler@lag.example")
