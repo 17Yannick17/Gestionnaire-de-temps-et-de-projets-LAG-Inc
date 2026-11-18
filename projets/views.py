@@ -1,11 +1,16 @@
+from datetime import timedelta
+from decimal import Decimal
+
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.db.models import F, Prefetch
+from django.db.models import F, Prefetch, Sum
 from django.core.exceptions import PermissionDenied
 from django.shortcuts import redirect, render
+from django.utils import timezone
 
 from comptes.decorateurs import role_requis
 from comptes.models import Role
+from temps.models import FeuilleTemps, SaisieTemps
 
 from .forms import ProjetForm
 from .models import Affectation, Projet, Tache
@@ -35,12 +40,81 @@ def taches_liste(request):
         # Maquette v3, écran 29 : la tâche à l'échéance la plus proche en premier, les tâches sans échéance à la fin.
         .order_by(F("date_echeance").asc(nulls_last=True), "projet__code_projet", "nom_tache")
     )
+    taches = list(taches)
+
+    # Heures réelles de l'utilisateur par tâche, lues dans ses feuilles de temps (lecture seule, carte J3).
+    reel_par_tache = dict(
+        SaisieTemps.objects
+        .filter(feuille__employe=request.user, tache__in=taches)
+        .values_list("tache")
+        .annotate(total=Sum("heures_travaillees"))
+    )
+    for tache in taches:
+        tache.heures_reelles = reel_par_tache.get(tache.pk, Decimal("0"))
+        if tache.heures_estimees:
+            tache.avancement = round(tache.heures_reelles * 100 / tache.heures_estimees)
+        else:
+            tache.avancement = None
+        tache.depasse = tache.avancement is not None and tache.avancement > 100
 
     return render(
         request,
         "projets/taches_liste.html",
-        {"taches": taches}
+        {
+            "taches": taches,
+            # Écran 29 : tâches ouvertes à la saisie, puis tâches terminées en consultation seulement.
+            "taches_actives": [t for t in taches if t.statut_tache != Tache.Statut.TERMINEE],
+            "taches_fermees": [t for t in taches if t.statut_tache == Tache.Statut.TERMINEE],
+            "semaine": _ma_semaine(request.user),
+        },
     )
+
+
+HEURES_PAR_SEMAINE = Decimal("40")
+
+
+def _ma_semaine(utilisateur):
+    """
+    Carte « Ma semaine » de l'écran 29 (lecture seule) : semaine ISO en cours, statut des feuilles de temps,
+    heures saisies sur 40 h et jours ouvrables déjà passés sans saisie.
+    La saisie elle-même viendra avec l'écran de feuille de temps.
+    """
+    aujourdhui = timezone.localdate()
+    annee, numero, _ = aujourdhui.isocalendar()
+    lundi = aujourdhui - timedelta(days=aujourdhui.weekday())
+    dimanche = lundi + timedelta(days=6)
+
+    feuilles = FeuilleTemps.objects.filter(employe=utilisateur, annee=annee, semaine_numero=numero)
+    statuts = set(feuilles.values_list("statut", flat=True))
+    # Une semaine peut avoir une feuille par projet : on affiche le statut qui demande le plus d'attention.
+    for statut in (FeuilleTemps.Statut.REFUSEE, FeuilleTemps.Statut.BROUILLON,
+                   FeuilleTemps.Statut.SOUMISE, FeuilleTemps.Statut.APPROUVEE):
+        if statut in statuts:
+            statut_semaine = statut
+            break
+    else:
+        statut_semaine = None
+
+    saisies = SaisieTemps.objects.filter(feuille__employe=utilisateur, date_saisie__range=(lundi, dimanche))
+    total = saisies.aggregate(total=Sum("heures_travaillees"))["total"] or Decimal("0")
+    jours_saisis = set(saisies.values_list("date_saisie", flat=True))
+    jours_vides = [
+        lundi + timedelta(days=i) for i in range(5)
+        if lundi + timedelta(days=i) <= aujourdhui and lundi + timedelta(days=i) not in jours_saisis
+    ]
+
+    return {
+        "numero": numero,
+        "lundi": lundi,
+        "dimanche": dimanche,
+        "aujourdhui": aujourdhui,
+        "statut": statut_semaine,
+        "statut_libelle": FeuilleTemps.Statut(statut_semaine).label if statut_semaine else "Aucune feuille",
+        "total": total,
+        "objectif": HEURES_PAR_SEMAINE,
+        "pourcentage": min(100, round(total * 100 / HEURES_PAR_SEMAINE)),
+        "jours_vides": jours_vides,
+    }
 
 
 @role_requis(Role.Code.GESTIONNAIRE, message="Le tableau de bord est réservé aux gestionnaires de projet.")
