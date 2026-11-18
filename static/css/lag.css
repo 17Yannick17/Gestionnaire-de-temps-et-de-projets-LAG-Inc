@@ -41,6 +41,10 @@
   --lag-deconnexion: #FDBA74;
   --lag-lagon-clair: #5EEAD4;
   --lag-lagon-voile: rgba(94, 234, 212, .16);
+  /* Maquette v3 : en-tête de l'application en vert lagon ; l'orange est réservé aux boutons d'action */
+  --lag-soleil-app: #2BB3A0;
+  --lag-logo-app: #2DD4BF;
+  --lag-message-point: #5FC9B5;
 
   /* Erreur et actions dangereuses */
   --lag-danger: #C0392B;
@@ -99,11 +103,16 @@ textarea:focus-visible {
 
 button:focus-visible,
 a:focus-visible {
-  outline: 2.5px solid var(--lag-orange);
+  outline: 2px solid var(--lag-primaire);
   outline-offset: 2px;
 }
 
-/* Logo commun : carré orange et nom */
+/* Sur l'en-tête vert sapin : halo clair autour du contour (maquette v3) */
+.lag-entete :focus-visible {
+  box-shadow: 0 0 0 6px var(--lag-fond);
+}
+
+/* Logo commun : carré orange et nom (pages d'accès) ; point vert lagon dans l'en-tête de l'application */
 .lag-logo {
   display: flex;
   align-items: center;
@@ -163,7 +172,7 @@ a:focus-visible {
   width: 300px;
   height: 300px;
   margin-left: -150px;
-  background: var(--lag-orange);
+  background: var(--lag-soleil-app);
 }
 
 .lag-entete__anneau--1 {
@@ -211,7 +220,8 @@ a:focus-visible {
 .lag-barre__logo .lag-logo__carre {
   width: 12px;
   height: 12px;
-  border-radius: 3px;
+  border-radius: 50%;
+  background: var(--lag-logo-app);
 }
 
 .lag-barre__logo .lag-logo__nom {
@@ -283,11 +293,11 @@ a.lag-onglet--actif:hover {
   height: 38px;
   margin-left: 6px;
   padding: 0 15px;
-  border: 1px solid rgba(255, 255, 255, .22);
+  border: 1.5px solid rgba(255, 255, 255, .4);
   border-radius: 999px;
   background: transparent;
-  font: 500 13px var(--lag-police-texte);
-  color: var(--lag-deconnexion);
+  font: 600 13px var(--lag-police-texte);
+  color: #fff;
   cursor: pointer;
 }
 
@@ -315,15 +325,15 @@ a.lag-onglet--actif:hover {
   color: #fff;
 }
 
-.lag-avatar--0 { background: #F97316; }
+.lag-avatar--0 { background: #115E59; }
 .lag-avatar--1 { background: #7C3AED; }
 .lag-avatar--2 { background: #0891B2; }
 .lag-avatar--3 { background: #0F766E; }
-.lag-avatar--4 { background: #BE185D; }
+.lag-avatar--4 { background: #2F6B47; }
 .lag-avatar--5 { background: #155E75; }
-.lag-avatar--6 { background: #B45309; }
+.lag-avatar--6 { background: #12403C; }
 .lag-avatar--7 { background: #64748B; }
-.lag-avatar--8 { background: #BE123C; }
+.lag-avatar--8 { background: #0E7490; }
 .lag-avatar--9 { background: #5B21B6; }
 
 /* Bandeau de titre de la page */
@@ -445,7 +455,7 @@ a.lag-onglet--actif:hover {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--lag-orange);
+  background: var(--lag-message-point);
 }
 
 .lag-message__texte {
@@ -459,7 +469,7 @@ a.lag-onglet--actif:hover {
   border-radius: 999px;
   background: transparent;
   font: 600 13px var(--lag-police-texte);
-  color: var(--lag-deconnexion);
+  color: var(--lag-surtitre);
   cursor: pointer;
 }
 
@@ -643,7 +653,7 @@ a.lag-onglet--actif:hover {
 .lag-point--1 { background: #0891B2; }
 .lag-point--2 { background: #7C3AED; }
 .lag-point--3 { background: #BE185D; }
-.lag-point--4 { background: #F97316; }
+.lag-point--4 { background: #14B8A6; }
 .lag-point--5 { background: #0F766E; }
 .lag-point--6 { background: #B45309; }
 .lag-point--7 { background: #155E75; }
@@ -1023,9 +1033,14 @@ select.lag-champ {
   margin-left: 8px;
   padding: 0 6px;
   border-radius: 999px;
-  background: var(--lag-orange);
+  background: var(--lag-lagon-clair);
   font: 700 12px var(--lag-police-texte);
   color: var(--lag-sapin-nuit);
+}
+
+.lag-onglet--actif .lag-onglet__badge {
+  background: var(--lag-primaire);
+  color: #fff;
 }
 
 /* Boutons désactivés : action pas encore branchée */
@@ -1035,11 +1050,11 @@ select.lag-champ {
   cursor: not-allowed;
 }
 
-/* Sur le fond vert de l'en-tête, l'orange estompé virait au marron : contour pointillé à la place */
+/* Sur le fond vert de l'en-tête, l'orange estompé virait au marron : contour blanc pointillé à la place */
 .lag-bandeau-titre__actions .lag-bouton-orange:disabled {
-  border: 1.5px dashed rgba(253, 186, 116, .6);
+  border: 1.5px dashed rgba(255, 255, 255, .45);
   background: rgba(255, 255, 255, .06);
-  color: var(--lag-deconnexion);
+  color: #fff;
   opacity: 1;
 }
 
