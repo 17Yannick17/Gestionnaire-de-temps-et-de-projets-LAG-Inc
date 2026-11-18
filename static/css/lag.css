@@ -583,7 +583,7 @@ a.lag-onglet--actif:hover {
 }
 
 .lag-taches {
-  min-width: 760px;
+  min-width: 980px;
 }
 
 .lag-taches__projet {
@@ -1845,8 +1845,173 @@ select.lag-champ {
   color: var(--lag-primaire);
 }
 
+
+/* ===================== Mes tâches (maquette v3, écran 29) ===================== */
+
+/* Statut de la feuille de la semaine (Brouillon, Soumise, Approuvée, Refusée) */
+.lag-statut--feuille-brouillon,
+.lag-statut--feuille-aucune {
+  --lag-icone-etat: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round' d='M2 10l.5-2.3L8 2.2l1.8 1.8-5.5 5.5z'/%3E%3C/svg%3E");
+  background: var(--lag-carte);
+  box-shadow: inset 0 0 0 1px #B9CCC8;
+  color: #3E5E5A;
+}
+
+.lag-statut--feuille-soumise {
+  --lag-icone-etat: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Ccircle fill='none' stroke='black' stroke-width='1.6' cx='6' cy='6' r='4.6'/%3E%3Cpath fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round' d='M6 3.4V6l1.8 1.2'/%3E%3C/svg%3E");
+  background: #DBEAFE;
+  color: #1E3A8A;
+}
+
+.lag-statut--feuille-approuvee {
+  --lag-icone-etat: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round' d='M2.3 6.3l2.4 2.4 5-5.2'/%3E%3C/svg%3E");
+  background: #14532D;
+  color: #fff;
+}
+
+.lag-statut--feuille-refusee {
+  --lag-icone-etat: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' d='M3 3l6 6M9 3L3 9'/%3E%3C/svg%3E");
+  background: #C0392B;
+  color: #fff;
+}
+
+/* Carte « Ma semaine » : titre, heures saisies, jours vides, bouton */
+.lag-semaine {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 24px;
+  padding: 22px 24px;
+}
+
+.lag-semaine__ligne {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.lag-semaine__titre {
+  margin: 0;
+  font: 700 24px/1.2 var(--lag-police-titre);
+  letter-spacing: -.02em;
+  color: var(--lag-texte);
+}
+
+.lag-semaine__dates {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--lag-texte-2);
+}
+
+.lag-semaine__heures {
+  margin: 0 0 8px;
+  font-size: 13px;
+  color: var(--lag-texte-2);
+}
+
+.lag-semaine__heures strong {
+  margin-right: 4px;
+  font: 700 26px var(--lag-police-titre);
+  color: var(--lag-texte);
+}
+
+.lag-semaine__etiquette {
+  margin: 0 0 4px;
+  font: 500 11px var(--lag-police-mono);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--lag-etiquette);
+}
+
+.lag-semaine__jours {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--lag-primaire);
+}
+
+.lag-semaine__jours--vides {
+  color: var(--lag-desactiver);
+}
+
+/* Barre de progression (heures de la semaine, avancement d'une tâche) */
+.lag-barre-progres {
+  display: block;
+  overflow: hidden;
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--lag-doux);
+}
+
+.lag-barre-progres--large {
+  height: 10px;
+}
+
+.lag-barre-progres > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--lag-primaire);
+}
+
+.lag-avancement {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 150px;
+}
+
+.lag-avancement .lag-barre-progres {
+  flex: 1;
+}
+
+.lag-avancement__valeur {
+  min-width: 42px;
+  font: 500 13px var(--lag-police-mono);
+  text-align: right;
+  color: var(--lag-texte);
+}
+
+/* Au-delà de l'estimé : barre et valeurs foncées, flèche ▲ (maquette « Dépassement ») */
+.lag-avancement--depasse .lag-barre-progres > span {
+  background: var(--lag-texte);
+}
+
+.lag-avancement--depasse .lag-avancement__valeur,
+.lag-tableau .lag-taches__depasse {
+  font-weight: 700;
+  color: var(--lag-texte);
+}
+
+/* Bouton « Saisir » d'une ligne de tâche */
+.lag-bouton-saisir {
+  height: 34px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--lag-tache-active-fond);
+  font: 600 13px var(--lag-police-texte);
+  color: var(--lag-tache-active-texte);
+  cursor: pointer;
+}
+
+.lag-bouton-saisir:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+.lag-taches--fermees tbody tr {
+  color: var(--lag-texte-2);
+}
+
 /* Tablette : la liste des demandes passe au-dessus du détail */
 @media (max-width: 991.98px) {
+  .lag-semaine {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .lag-demandes {
     grid-template-columns: 1fr;
   }
@@ -1858,6 +2023,12 @@ select.lag-champ {
 
 /* Téléphone : marges de 16 px, onglets sur leur propre ligne */
 @media (max-width: 767.98px) {
+  .lag-semaine {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    padding: 20px 16px;
+  }
+
   .lag-parcours,
   .lag-demande__grille {
     grid-template-columns: 1fr;
