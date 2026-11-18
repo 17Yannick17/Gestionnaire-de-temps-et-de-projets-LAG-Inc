@@ -166,6 +166,19 @@ class DatesTests(TestCase):
         self.assertEqual(premier("21 septembre 2025"), "21 septembre 2025")
         self.assertEqual(premier(""), "")
 
+    def test_delai_avant_l_echeance(self):
+        # Maquette v3, écran 29 : délai affiché sous la date d'échéance.
+        from datetime import timedelta
+        from django.utils import timezone
+        from comptes.templatetags.dates import delai
+        aujourdhui = timezone.localdate()
+        self.assertEqual(delai(aujourdhui), "Aujourd'hui")
+        self.assertEqual(delai(aujourdhui + timedelta(days=1)), "Demain")
+        self.assertEqual(delai(aujourdhui + timedelta(days=3)), "Dans 3 jours")
+        self.assertEqual(delai(aujourdhui - timedelta(days=1)), "En retard de 1 jour")
+        self.assertEqual(delai(aujourdhui - timedelta(days=2)), "En retard de 2 jours")
+        self.assertEqual(delai(None), "")
+
 
 class ConnexionTests(TestCase):
     """Carte A2 : US-59 (connexion) et US-61 (déconnexion)."""

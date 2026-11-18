@@ -1,11 +1,12 @@
 {% extends "base.html" %}
 {% load dates %}
 {% comment %}
-  Vue des tâches du développeur (cartes J4a et J4b, adaptée par la carte J2 du Sprint 3), d'après la maquette v3, écran 29.
+  Vue des tâches du développeur (cartes J4a et J4b, adaptée par les cartes J2 et J3 du Sprint 3), d'après la maquette v3, écran 29.
   Données : contrat C0, section 4. Variable « taches » : tâches affectées à l'utilisateur connecté (US-68),
-  triées par code de projet puis par nom de tâche.
-  Valeurs vides écrites en toutes lettres (Aucune, Aucun, Non définie), sans tiret long.
-  La saisie des heures (colonne Consommé) arrive avec la feuille de temps.
+  triées par échéance (la plus proche en premier, sans échéance à la fin).
+  Colonnes de la maquette : Tâche, Échéance (avec le délai), Projet, Statut, Réel / estimé.
+  La carte « Ma semaine », l'avancement et le bouton « Saisir » viendront avec la feuille de temps.
+  Valeurs vides écrites en toutes lettres (Non définie), sans tiret long.
 {% endcomment %}
 
 {% block titre_onglet %}Mes tâches{% endblock %}
@@ -18,56 +19,59 @@
 <section class="lag-carte" aria-labelledby="titre-taches">
   <h2 class="visually-hidden" id="titre-taches">Liste des tâches</h2>
 
-  <div class="lag-info">
-    <svg class="lag-info__icone" width="22" height="22" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-      <circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"></circle>
-      <path d="M8 7v4M8 4.6v.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path>
-    </svg>
-    <span>Seules les tâches qui vous sont affectées s'affichent. La saisie des heures arrive avec la feuille de temps ; d'ici là, la colonne Consommé affiche « À venir ».</span>
+  <div class="lag-carte__entete">
+    <div class="lag-carte__titres">
+      <h2 class="lag-carte__titre">Tâches affectées</h2>
+    </div>
+    <span class="lag-carte__note">Triées par échéance, la plus proche en premier</span>
   </div>
 
   {% if taches %}
     <div class="lag-tableau-defilement">
-      <table class="lag-tableau lag-taches">
+      <table class="lag-tableau lag-tableau--entete-teinte lag-taches">
         <thead>
           <tr>
             <th scope="col">Tâche</th>
-            <th scope="col">Projet</th>
-            <th scope="col">Tâche parente</th>
-            <th scope="col">Statut</th>
-            <th scope="col">Responsable(s)</th>
             <th scope="col">Échéance</th>
-            <th scope="col" class="lag-tableau__nombre">Estimé</th>
-            <th scope="col" class="lag-tableau__nombre">Consommé</th>
+            <th scope="col">Projet</th>
+            <th scope="col">Statut</th>
+            <th scope="col" class="lag-tableau__nombre">Réel / estimé</th>
           </tr>
         </thead>
         <tbody>
           {% for tache in taches %}
             <tr>
               <th scope="row" class="lag-taches__nom">{{ tache.nom_tache }}</th>
+              <td class="lag-taches__date">
+                {% if tache.date_echeance %}
+                  <span class="lag-taches__jour">{{ tache.date_echeance|date:"j F Y"|premier }}</span>
+                  {# Une tâche terminée n'a plus de délai : elle n'est jamais « en retard ». #}
+                  {% if tache.statut_tache != "TERMINEE" %}
+                    {% with d=tache.date_echeance|delai %}
+                      <span class="lag-taches__delai{% if d|slice:':10' == 'En retard ' %} lag-taches__delai--retard{% endif %}">{{ d }}</span>
+                    {% endwith %}
+                  {% endif %}
+                {% else %}
+                  <span class="lag-taches__secondaire">Non définie</span>
+                {% endif %}
+              </td>
               <td>
                 <span class="lag-taches__projet">
                   <span class="lag-point lag-point--{{ tache.projet.pk|stringformat:'d'|slice:'-1:' }}" aria-hidden="true"></span>
                   {{ tache.projet.code_projet }} · {{ tache.projet.titre }}
                 </span>
               </td>
-              <td class="lag-taches__secondaire">{{ tache.tache_parente|default:"Aucune" }}</td>
               <td>
                 <span class="lag-statut lag-statut--{{ tache.statut_tache|lower }}">{{ tache.get_statut_tache_display }}</span>
               </td>
-              <td class="lag-taches__secondaire">
-                {% for a in tache.affectations_actives %}{{ a.utilisateur }}{% if not forloop.last %}, {% endif %}{% empty %}Aucun{% endfor %}
-              </td>
-              <td class="lag-taches__secondaire lag-taches__date">{{ tache.date_echeance|date:"j F Y"|premier|default:"Non définie" }}</td>
-              <td class="lag-tableau__nombre">{{ tache.heures_estimees|floatformat:"-1" }}&nbsp;h</td>
-              <td class="lag-tableau__nombre lag-taches__secondaire">
-                À venir
-              </td>
+              {# Les heures réelles arriveront avec la feuille de temps. #}
+              <td class="lag-tableau__nombre"><span class="lag-taches__secondaire">À venir</span> / {{ tache.heures_estimees|floatformat:"-1" }}&nbsp;h</td>
             </tr>
           {% endfor %}
         </tbody>
       </table>
     </div>
+    <p class="lag-taches__pied">La saisie des heures arrive avec la feuille de temps ; d'ici là, le temps réel affiche « À venir ».</p>
   {% else %}
     <div class="lag-etat-vide lag-etat-vide--dans-carte">
       <span class="lag-etat-vide__icone" aria-hidden="true">

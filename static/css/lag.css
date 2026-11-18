@@ -583,7 +583,7 @@ a.lag-onglet--actif:hover {
 }
 
 .lag-taches {
-  min-width: 1040px;
+  min-width: 760px;
 }
 
 .lag-taches__projet {
@@ -594,14 +594,40 @@ a.lag-onglet--actif:hover {
   color: var(--lag-texte-info);
 }
 
-/* Colonnes secondaires : tâche parente, responsables, échéance, consommé */
+/* Textes secondaires : temps réel « À venir », échéance non définie */
 .lag-tableau .lag-taches__secondaire {
   font-size: 13px;
   color: var(--lag-texte-info);
 }
 
+/* Échéance sur deux lignes (maquette v3, écran 29) : la date, puis le délai */
 .lag-taches__date {
   white-space: nowrap;
+}
+
+.lag-taches__jour {
+  display: block;
+  font: 600 13.5px var(--lag-police-texte);
+  color: var(--lag-texte);
+}
+
+.lag-taches__delai {
+  display: block;
+  font-size: 12.5px;
+  color: var(--lag-texte-2);
+}
+
+.lag-taches__delai--retard {
+  font-weight: 600;
+  color: var(--lag-danger-texte);
+}
+
+.lag-taches__pied {
+  margin: 0;
+  padding: 12px 24px 16px;
+  border-top: 1px solid var(--lag-separateur);
+  font-size: 12.5px;
+  color: var(--lag-texte-2);
 }
 
 /* Point de couleur d'un projet : couleur fixe selon le dernier chiffre de son identifiant */
@@ -624,33 +650,72 @@ a.lag-onglet--actif:hover {
 .lag-point--8 { background: #BE123C; }
 .lag-point--9 { background: #2E7D32; }
 
-/* Pastilles de statut des tâches */
-.lag-statut {
+/* Étiquettes de statut (tâches, projets, comptes, demandes) : composant « badge » de la maquette v3 */
+.lag-statut,
+.lag-etat {
   display: inline-flex;
-  padding: 3px 10px;
-  border-radius: 999px;
-  font: 600 12px var(--lag-police-texte);
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 8px;
+  font: 600 12px/1 var(--lag-police-texte);
+  letter-spacing: .06em;
+  text-transform: uppercase;
   white-space: nowrap;
 }
 
-.lag-statut--active {
-  background: var(--lag-tache-active-fond);
-  color: var(--lag-tache-active-texte);
+/* Icône de l'état, dessinée dans la couleur du texte (maquette v3, composant « badge ») */
+.lag-statut::before,
+.lag-etat::before {
+  content: "";
+  flex: none;
+  width: 12px;
+  height: 12px;
+  background: currentColor;
+  -webkit-mask: var(--lag-icone-etat) center / 12px 12px no-repeat;
+  mask: var(--lag-icone-etat) center / 12px 12px no-repeat;
 }
 
-.lag-statut--en_attente {
-  background: var(--lag-attente-fond);
-  color: var(--lag-attente-texte);
+/* Actif, tâche active, projet actif : vert sapin plein */
+.lag-etat--actif,
+.lag-statut--active,
+.lag-statut--projet-actif {
+  --lag-icone-etat: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='black' d='M3.5 2.2v7.6L9.8 6z'/%3E%3C/svg%3E");
+  background: #12403C;
+  color: #fff;
 }
 
+/* Compte inactif : contour gris */
+.lag-etat--inactif {
+  --lag-icone-etat: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Ccircle fill='none' stroke='black' stroke-width='1.6' cx='6' cy='6' r='4.6'/%3E%3Cpath fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' d='M2.8 9.2l6.4-6.4'/%3E%3C/svg%3E");
+  background: var(--lag-carte);
+  box-shadow: inset 0 0 0 1px #C9D6D3;
+  color: #557571;
+}
+
+/* En attente (tâche, projet, demande de compte) : gris bleuté */
+.lag-statut--en_attente,
+.lag-statut--projet-en_attente {
+  --lag-icone-etat: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='black' stroke-width='2' stroke-linecap='round' d='M4.2 3v6M7.8 3v6'/%3E%3C/svg%3E");
+  background: #E8EDF2;
+  box-shadow: inset 0 0 0 1px #CBD5E1;
+  color: #334155;
+}
+
+/* En révision : violet */
 .lag-statut--en_revision {
-  background: var(--lag-revision-fond);
-  color: var(--lag-revision-texte);
+  --lag-icone-etat: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='black' stroke-width='1.6' stroke-linejoin='round' d='M1 6s1.8-3.6 5-3.6S11 6 11 6 9.2 9.6 6 9.6 1 6 1 6z'/%3E%3Ccircle fill='black' cx='6' cy='6' r='1.6'/%3E%3C/svg%3E");
+  background: #C4B5FD;
+  color: #3B1A78;
 }
 
-.lag-statut--terminee {
-  background: var(--lag-terminee-fond);
-  color: var(--lag-terminee-texte);
+/* Terminée : vert foncé plein */
+.lag-statut--terminee,
+.lag-statut--projet-termine {
+  --lag-icone-etat: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round' d='M3 10.6V1.8h6l-1.3 2.2L9 6.2H3'/%3E%3C/svg%3E");
+  background: #2F6B47;
+  color: #fff;
 }
 
 .lag-vide {
@@ -726,6 +791,12 @@ a.lag-onglet--actif:hover {
   font-size: 13px;
 }
 
+/* Colonne Rôle : sans taille propre, elle héritait de la taille du corps de page */
+.lag-comptes__role {
+  font-size: 14px;
+  color: var(--lag-texte);
+}
+
 .lag-comptes__inactif .lag-comptes__nom,
 .lag-comptes__inactif .lag-comptes__courriel {
   color: var(--lag-etiquette);
@@ -733,34 +804,6 @@ a.lag-onglet--actif:hover {
 
 .lag-comptes__inactif .lag-avatar {
   opacity: .5;
-}
-
-/* Pastilles Actif / Inactif */
-.lag-etat {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 3px 10px;
-  border-radius: 999px;
-  font: 600 12px var(--lag-police-texte);
-}
-
-.lag-etat::before {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: currentColor;
-}
-
-.lag-etat--actif {
-  background: var(--lag-actif-fond);
-  color: var(--lag-actif-texte);
-}
-
-.lag-etat--inactif {
-  background: var(--lag-inactif-fond);
-  color: var(--lag-inactif-texte);
 }
 
 /* Formulaires de l'application */
@@ -1640,20 +1683,6 @@ select.lag-champ {
 }
 
 /* Pastilles de statut des projets (Actif, En attente, Terminé) */
-.lag-statut--projet-actif {
-  background: var(--lag-tache-active-fond);
-  color: var(--lag-tache-active-texte);
-}
-
-.lag-statut--projet-en_attente {
-  background: var(--lag-attente-fond);
-  color: var(--lag-attente-texte);
-}
-
-.lag-statut--projet-termine {
-  background: var(--lag-terminee-fond);
-  color: var(--lag-terminee-texte);
-}
 
 /* Nouveau projet (maquette v3, écran 25) : sections numérotées */
 .lag-projet {

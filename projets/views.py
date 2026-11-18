@@ -13,7 +13,7 @@ from .models import Affectation, Projet, Tache
 
 @login_required
 def taches_liste(request):
-    if request.user.role.code_role != "DEVELOPPEUR":
+    if request.user.role.code_role != Role.Code.DEVELOPPEUR:
         raise PermissionDenied
 
     taches = (
@@ -32,7 +32,8 @@ def taches_liste(request):
                 to_attr="affectations_actives"
             )
         )
-        .order_by("projet__code_projet", "nom_tache")
+        # Maquette v3, écran 29 : la tâche à l'échéance la plus proche en premier, les tâches sans échéance à la fin.
+        .order_by(F("date_echeance").asc(nulls_last=True), "projet__code_projet", "nom_tache")
     )
 
     return render(

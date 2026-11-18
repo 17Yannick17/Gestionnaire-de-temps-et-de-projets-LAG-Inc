@@ -121,7 +121,7 @@
         {% csrf_token %}
         <fieldset class="lag-decision__roles">
           <legend class="lag-demande__sous-titre-bloc">Rôle à attribuer</legend>
-          <p class="lag-decision__aide">Le rôle Développeur est proposé par défaut. Il pourra être modifié ensuite dans l'onglet Comptes.</p>
+          <p class="lag-decision__aide">Le rôle Développeur est proposé par défaut. Choisissez avec soin : le rôle ne peut pas encore être changé après l'approbation.</p>
           <div class="lag-roles">
             {% for code, libelle, description in roles_demande %}
               <label class="lag-role">
@@ -224,7 +224,7 @@
               </span>
             </th>
             <td class="lag-comptes__courriel">{{ compte.email }}</td>
-            <td>{{ compte.role|libelle_role }}</td>
+            <td class="lag-comptes__role">{{ compte.role|libelle_role }}</td>
             <td>
               {% if compte.is_active %}
                 <span class="lag-etat lag-etat--actif">Actif</span>
