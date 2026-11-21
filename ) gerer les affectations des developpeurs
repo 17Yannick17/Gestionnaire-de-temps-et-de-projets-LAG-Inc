@@ -1,0 +1,97 @@
+[1mdiff --git a/projets/services.py b/projets/services.py[m
+[1mindex 01b68b7..b016b22 100644[m
+[1m--- a/projets/services.py[m
+[1m+++ b/projets/services.py[m
+[36m@@ -2,7 +2,8 @@[m
+ from django.core.exceptions import PermissionDenied, ValidationError[m
+ from django.db import transaction[m
+ [m
+[31m-from .models import Tache[m
+[32m+[m[32mfrom .models import Tache, Affectation[m
+[32m+[m[32mfrom comptes.models import Role[m
+ from .acces import peut_modifier_projet[m
+ [m
+ [m
+[36m@@ -86,3 +87,82 @@[m [mdef changer_statut(*, acteur, tache, nouveau_statut):[m
+     tache.save(update_fields=["statut_tache"])[m
+ [m
+     return tache[m
+[32m+[m
+[32m+[m
+[32m+[m[32m@transaction.atomic[m
+[32m+[m[32mdef affecter(*, acteur, tache, developpeur):[m
+[32m+[m[32m    """[m
+[32m+[m[32m    Affecte un développeur à une tâche.[m
+[32m+[m[32m    """[m
+[32m+[m
+[32m+[m[32m    # Vérifier les droits du gestionnaire[m
+[32m+[m[32m    if ([m
+[32m+[m[32m        not acteur.is_authenticated[m
+[32m+[m[32m        or not acteur.is_active[m
+[32m+[m[32m        or not peut_modifier_projet(acteur, tache.projet)[m
+[32m+[m[32m    ):[m
+[32m+[m[32m        raise PermissionDenied([m
+[32m+[m[32m            "Vous ne pouvez pas affecter de développeur "[m
+[32m+[m[32m            "à cette tâche."[m
+[32m+[m[32m        )[m
+[32m+[m
+[32m+[m[32m    # Vérifier le rôle et l'état du développeur[m
+[32m+[m[32m    if ([m
+[32m+[m[32m        not developpeur.is_active[m
+[32m+[m[32m        or developpeur.role.code_role != Role.Code.DEVELOPPEUR[m
+[32m+[m[32m    ):[m
+[32m+[m[32m        raise ValidationError([m
+[32m+[m[32m            "L'utilisateur doit être un développeur actif."[m
+[32m+[m[32m        )[m
+[32m+[m
+[32m+[m[32m    # Créer l'affectation si elle n'existe pas[m
+[32m+[m[32m    affectation, creation = Affectation.objects.get_or_create([m
+[32m+[m[32m        tache=tache,[m
+[32m+[m[32m        utilisateur=developpeur,[m
+[32m+[m[32m        defaults={"est_active": True}[m
+[32m+[m[32m    )[m
+[32m+[m
+[32m+[m[32m    # Réactiver une affectation précédemment retirée[m
+[32m+[m[32m    if not creation and not affectation.est_active:[m
+[32m+[m[32m        affectation.est_active = True[m
+[32m+[m[32m        affectation.save(update_fields=["est_active"])[m
+[32m+[m
+[32m+[m[32m    return affectation[m
+[32m+[m
+[32m+[m
+[32m+[m[32m@transaction.atomic[m
+[32m+[m[32mdef retirer(*, acteur, tache, developpeur):[m
+[32m+[m[32m    """[m
+[32m+[m[32m    Retire un développeur d'une tâche sans supprimer[m
+[32m+[m[32m    l'historique de son affectation.[m
+[32m+[m[32m    """[m
+[32m+[m
+[32m+[m[32m    # Vérifier les droits du gestionnaire[m
+[32m+[m[32m    if ([m
+[32m+[m[32m        not acteur.is_authenticated[m
+[32m+[m[32m        or not acteur.is_active[m
+[32m+[m[32m        or not peut_modifier_projet(acteur, tache.projet)[m
+[32m+[m[32m    ):[m
+[32m+[m[32m        raise PermissionDenied([m
+[32m+[m[32m            "Vous ne pouvez pas retirer de développeur "[m
+[32m+[m[32m            "de cette tâche."[m
+[32m+[m[32m        )[m
+[32m+[m
+[32m+[m[32m    # Rechercher l'affectation active[m
+[32m+[m[32m    affectation = Affectation.objects.filter([m
+[32m+[m[32m        tache=tache,[m
+[32m+[m[32m        utilisateur=developpeur,[m
+[32m+[m[32m        est_active=True[m
+[32m+[m[32m    ).first()[m
+[32m+[m
+[32m+[m[32m    if affectation is None:[m
+[32m+[m[32m        raise ValidationError([m
+[32m+[m[32m            "Ce développeur n'est pas affecté "[m
+[32m+[m[32m            "à cette tâche."[m
+[32m+[m[32m        )[m
+[32m+[m
+[32m+[m[32m    # Désactiver sans supprimer[m
+[32m+[m[32m    affectation.est_active = False[m
+[32m+[m[32m    affectation.save(update_fields=["est_active"])[m
+[32m+[m
+[32m+[m[32m    return affectation[m
