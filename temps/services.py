@@ -5,6 +5,8 @@ from decimal import Decimal, InvalidOperation
 from comptes.models import Utilisateur
 from projets.models import Tache
 from .models import SaisieTemps
+from django.utils import timezone
+from .acces import peut_traiter_feuille
 
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
@@ -328,4 +330,185 @@ def enregistrer_saisies(*, employe, annee, semaine, saisies):
             )
 
     return len(operations)
+
+
+@transaction.atomic
+def soumettre_semaine(*, employe, annee, semaine):
+    """
+    Soumet toutes les feuilles modifiables
+    d'un développeur pour une semaine ISO.
+    """
+
+    # Vérifier les droits du développeur
+    if (
+        not employe.is_authenticated
+        or not employe.is_active
+        or employe.role.code_role != Role.Code.DEVELOPPEUR
+    ):
+        raise PermissionDenied(
+            "Seul un développeur actif peut soumettre ses feuilles."
+        )
+
+    # Vérifier la semaine
+    try:
+        date.fromisocalendar(annee, semaine, 1)
+    except (TypeError, ValueError):
+        raise ValidationError("Semaine ISO invalide.")
+
+    # Récupérer les feuilles à soumettre
+    feuilles = list(
+        FeuilleTemps.objects.select_for_update()
+        .filter(
+            employe=employe,
+            annee=annee,
+            semaine_numero=semaine,
+            statut__in=[
+                FeuilleTemps.Statut.BROUILLON,
+                FeuilleTemps.Statut.REFUSEE,
+            ],
+        )
+        .order_by("projet_id")
+    )
+
+    if not feuilles:
+        raise ValidationError(
+            "Aucune feuille en brouillon ou refusée à soumettre."
+        )
+
+    maintenant = timezone.now()
+
+    # Soumettre chaque feuille
+    for feuille in feuilles:
+        feuille.statut = FeuilleTemps.Statut.SOUMISE
+        feuille.date_soumission = maintenant
+
+        # Effacer les informations d'une ancienne décision
+        feuille.approbateur = None
+        feuille.date_decision = None
+        feuille.commentaire_refus = ""
+
+        feuille.save(
+            update_fields=[
+                "statut",
+                "date_soumission",
+                "approbateur",
+                "date_decision",
+                "commentaire_refus",
+            ]
+        )
+
+    return feuilles
+
+
+def _verifier_droit_decision(*, acteur, feuille):
+    """
+    Vérifie que l'utilisateur peut approuver
+    ou refuser la feuille.
+    """
+
+    if (
+        not acteur.is_authenticated
+        or not acteur.is_active
+        or not (
+            acteur.is_superuser
+            or acteur.role.code_role in [
+                Role.Code.ADMIN,
+                Role.Code.GESTIONNAIRE,
+            ]
+        )
+        or not peut_traiter_feuille(acteur, feuille)
+    ):
+        raise PermissionDenied(
+            "Vous ne pouvez pas traiter cette feuille de temps."
+        )
+
+
+@transaction.atomic
+def approuver(*, acteur, feuille):
+    """
+    Approuve une feuille soumise.
+    Une feuille approuvée devient définitive.
+    """
+
+    # Récupérer et verrouiller la feuille
+    feuille = FeuilleTemps.objects.select_for_update().get(
+        pk=feuille.pk
+    )
+
+    # Vérifier les autorisations
+    _verifier_droit_decision(
+        acteur=acteur,
+        feuille=feuille
+    )
+
+    # Seules les feuilles soumises sont approuvables
+    if feuille.statut != FeuilleTemps.Statut.SOUMISE:
+        raise ValidationError(
+            "Seule une feuille soumise peut être approuvée."
+        )
+
+    # Enregistrer la décision
+    feuille.statut = FeuilleTemps.Statut.APPROUVEE
+    feuille.approbateur = acteur
+    feuille.date_decision = timezone.now()
+    feuille.commentaire_refus = ""
+
+    feuille.save(
+        update_fields=[
+            "statut",
+            "approbateur",
+            "date_decision",
+            "commentaire_refus",
+        ]
+    )
+
+    return feuille
+
+
+@transaction.atomic
+def refuser(*, acteur, feuille, motif):
+    """
+    Refuse une feuille soumise avec un motif.
+    La feuille redevient modifiable.
+    """
+
+    # Récupérer et verrouiller la feuille
+    feuille = FeuilleTemps.objects.select_for_update().get(
+        pk=feuille.pk
+    )
+
+    # Vérifier les autorisations
+    _verifier_droit_decision(
+        acteur=acteur,
+        feuille=feuille
+    )
+
+    # Seules les feuilles soumises sont refusables
+    if feuille.statut != FeuilleTemps.Statut.SOUMISE:
+        raise ValidationError(
+            "Seule une feuille soumise peut être refusée."
+        )
+
+    # Vérifier le motif
+    if not isinstance(motif, str) or not motif.strip():
+        raise ValidationError(
+            "Le motif du refus est obligatoire."
+        )
+
+    # Enregistrer le refus
+    feuille.statut = FeuilleTemps.Statut.REFUSEE
+    feuille.approbateur = acteur
+    feuille.date_decision = timezone.now()
+    feuille.commentaire_refus = motif.strip()
+
+    feuille.save(
+        update_fields=[
+            "statut",
+            "approbateur",
+            "date_decision",
+            "commentaire_refus",
+        ]
+    )
+
+    return feuille
 
