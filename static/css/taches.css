@@ -1,0 +1,494 @@
+/*
+  Écrans des tâches (carte J1 du Sprint 4) : Nouvelle tâche, Fiche de tâche, Affectation des développeurs.
+  Maquette v3, écrans 27 et 28. Chargé par les gabarits projets/tache_*.html (bloc head).
+  Réutilise les jetons et composants de lag.css (cartes, champs, étiquettes de statut, avatars).
+*/
+
+/* ---------- Fil d'Ariane dans le bandeau vert ---------- */
+.lag-ariane {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.lag-ariane a,
+.lag-ariane__lien {
+  color: #fff;
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, .4);
+  text-underline-offset: 3px;
+}
+
+.lag-ariane a:hover,
+.lag-ariane__lien:hover {
+  text-decoration-color: #fff;
+}
+
+.lag-ariane__sep {
+  color: var(--lag-surtitre);
+}
+
+/* ---------- Cartes communes ---------- */
+.lag-tache-carte {
+  padding: 20px 22px;
+}
+
+.lag-tache-carte__entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.lag-tache-carte__titre {
+  margin: 0 0 12px;
+  font: 700 17px var(--lag-police-titre);
+  color: var(--lag-texte);
+}
+
+.lag-tache-carte__entete .lag-tache-carte__titre {
+  margin: 0;
+}
+
+.lag-tache-carte__bouton {
+  width: 100%;
+  margin-top: 16px;
+}
+
+.lag-tache-vide {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--lag-texte-2);
+}
+
+/* ---------- Nouvelle tâche (écran 27) ---------- */
+.lag-tache-creer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  align-items: start;
+  gap: 16px;
+}
+
+.lag-tache-creer__cote {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.lag-tache-creer__lien {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 1px dashed var(--lag-bordure);
+  border-radius: 12px;
+  background: var(--lag-bandeau);
+  font-size: 14px;
+}
+
+.lag-tache-creer__lien strong {
+  display: block;
+  font-weight: 600;
+}
+
+.lag-tache-creer__lien .lag-projet__aide {
+  margin: 0;
+}
+
+.lag-tache-creer__icone {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--lag-tache-active-fond);
+  color: var(--lag-primaire);
+}
+
+.lag-tache-carte__projet {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 14px;
+}
+
+.lag-tache-infos {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px 16px;
+  margin: 0;
+  font-size: 13.5px;
+}
+
+.lag-tache-infos dt {
+  color: var(--lag-texte-2);
+}
+
+.lag-tache-infos dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.lag-tache-infos a {
+  color: var(--lag-primaire);
+}
+
+.lag-tache-carte--note {
+  display: flex;
+  gap: 12px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--lag-texte-info);
+}
+
+.lag-tache-carte--note p {
+  margin: 0;
+}
+
+.lag-tache-carte__icone {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: var(--lag-doux);
+  color: var(--lag-sapin);
+}
+
+/* Choix d'un statut : étiquettes de statut cliquables (radio) */
+.lag-tache-statuts {
+  margin: 16px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.lag-tache-statuts legend {
+  margin-bottom: 8px;
+}
+
+.lag-tache-statuts__choix {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.lag-tache-statuts__choix--colonne {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.lag-tache-statut {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1.5px solid var(--lag-bordure);
+  border-radius: 12px;
+  background: var(--lag-carte);
+  cursor: pointer;
+}
+
+.lag-tache-statut input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--lag-primaire);
+}
+
+.lag-tache-statut:has(input:checked) {
+  border-color: var(--lag-primaire);
+  background: var(--lag-tache-active-fond);
+}
+
+.lag-tache-statut:has(input:focus-visible) {
+  outline: 2px solid var(--lag-primaire);
+  outline-offset: 2px;
+}
+
+/* ---------- Fiche de tâche (écran 28) ---------- */
+.lag-tache-fiche {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  align-items: start;
+  gap: 16px;
+}
+
+.lag-tache-fiche__principal,
+.lag-tache-fiche__cote {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.lag-tache-fiche__description {
+  max-width: 70ch;
+  margin: 0 0 16px;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--lag-texte);
+}
+
+.lag-tache-fiche__description--vide {
+  color: var(--lag-texte-2);
+}
+
+.lag-tache-chiffres {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+
+.lag-tache-chiffres > div {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--lag-bandeau);
+}
+
+.lag-tache-chiffres dt {
+  margin-bottom: 4px;
+  font: 500 11px var(--lag-police-mono);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--lag-etiquette);
+}
+
+.lag-tache-chiffres dd {
+  margin: 0;
+  font: 700 18px var(--lag-police-titre);
+  color: var(--lag-texte);
+}
+
+.lag-tache-chiffres dd .lag-taches__delai {
+  font: 400 12.5px var(--lag-police-texte);
+}
+
+.lag-tache-chiffres__attente {
+  font: 500 14px var(--lag-police-texte);
+  color: var(--lag-texte-2);
+}
+
+.lag-tache-fiche__avancement {
+  margin-top: 14px;
+}
+
+.lag-tache-fiche__note {
+  margin: 14px 0 0;
+  font-size: 13px;
+  color: var(--lag-texte-2);
+}
+
+/* Liste des sous-tâches */
+.lag-tache-liste {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lag-tache-liste__lien {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 4px;
+  border-bottom: 1px solid var(--lag-separateur);
+  color: var(--lag-texte);
+  text-decoration: none;
+}
+
+.lag-tache-liste li:last-child .lag-tache-liste__lien {
+  border-bottom: 0;
+}
+
+.lag-tache-liste__lien:hover .lag-tache-liste__nom {
+  color: var(--lag-primaire);
+  text-decoration: underline;
+}
+
+.lag-tache-liste__nom {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.lag-tache-liste__heures {
+  font: 500 13px var(--lag-police-mono);
+  color: var(--lag-texte-2);
+}
+
+.lag-tache-ajout {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--lag-primaire);
+  text-decoration: none;
+}
+
+.lag-tache-ajout span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--lag-tache-active-fond);
+  font-size: 17px;
+}
+
+.lag-tache-ajout:hover {
+  text-decoration: underline;
+}
+
+/* Personnes affectées */
+.lag-tache-personnes {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lag-tache-personnes li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+}
+
+.lag-tache-personnes .lag-avatar {
+  width: 38px;
+  height: 38px;
+  font-size: 12.5px;
+  box-shadow: none;
+}
+
+.lag-tache-personnes strong {
+  display: block;
+  font-weight: 600;
+}
+
+.lag-tache-personnes .lag-projet__aide {
+  margin: 0;
+}
+
+.lag-tache-personnes--actions li {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--lag-separateur);
+}
+
+.lag-tache-personnes--actions li:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.lag-tache-personnes__texte {
+  flex: 1;
+  min-width: 0;
+}
+
+.lag-tache-personnes form {
+  margin: 0;
+}
+
+.lag-bouton--petit {
+  height: 36px;
+  padding: 0 14px;
+  font-size: 13px;
+}
+
+/* ---------- Affectation des développeurs ---------- */
+.lag-tache-affectation {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+
+.lag-tache-ajout-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.lag-tache-ajout-form .lag-groupe {
+  flex: 1;
+  min-width: 200px;
+}
+
+.lag-tache-regles {
+  margin: 18px 0 0;
+  padding: 14px 16px 14px 32px;
+  border-radius: 12px;
+  background: var(--lag-bandeau);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--lag-texte-info);
+}
+
+.lag-tache-regles li + li {
+  margin-top: 6px;
+}
+
+/* ---------- Liens vers les écrans des tâches (Mes tâches, tableau de bord) ---------- */
+.lag-taches__lien {
+  color: inherit;
+  text-decoration: none;
+}
+
+.lag-taches__lien:hover {
+  color: var(--lag-primaire);
+  text-decoration: underline;
+}
+
+.lag-projets__actions {
+  white-space: nowrap;
+  text-align: right;
+}
+
+.lag-projets__actions a {
+  margin-left: 12px;
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--lag-primaire);
+  text-decoration: none;
+}
+
+.lag-projets__actions a:hover {
+  text-decoration: underline;
+}
+
+/* ---------- Tablette et téléphone : une seule colonne ---------- */
+@media (max-width: 991.98px) {
+  .lag-tache-creer,
+  .lag-tache-fiche,
+  .lag-tache-affectation {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 559.98px) {
+  .lag-tache-chiffres {
+    grid-template-columns: 1fr;
+  }
+
+  .lag-tache-carte {
+    padding: 18px 16px;
+  }
+}
