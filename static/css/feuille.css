@@ -1,0 +1,710 @@
+/*
+  Feuille de temps de la semaine (carte J3 du Sprint 4), maquette v3, écrans 30 à 34, 38 et 39.
+  Chargé par templates/temps/feuille.html et templates/temps/feuille_detail.html (bandeaux d'état).
+  Réutilise les composants de lag.css (cartes, boutons, statuts, points de projet, dialogue).
+*/
+
+/* Changer de semaine (bandeau du titre) */
+.lag-semaines {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.lag-semaines__fleche {
+  gap: 6px;
+}
+
+.lag-semaines__fleche > span[aria-hidden] {
+  font-size: 18px;
+  line-height: 1;
+}
+
+/* Bandeaux d'état d'une feuille : soumise, refusée, approuvée (verrouillée) */
+.lag-etat-feuille {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+  padding: 16px;
+  border: 1px solid;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px -20px rgba(0, 0, 0, .4);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.lag-etat-feuille strong {
+  font-weight: 600;
+}
+
+.lag-etat-feuille__icone {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  font: 700 16px var(--lag-police-texte);
+  color: #fff;
+}
+
+.lag-etat-feuille--refusee {
+  border-color: var(--lag-alerte-bord);
+  background: var(--lag-alerte-fond);
+  color: var(--lag-alerte-texte);
+}
+
+.lag-etat-feuille--refusee .lag-etat-feuille__icone {
+  background: var(--lag-danger);
+}
+
+.lag-etat-feuille--soumise {
+  border-color: #BFDBFE;
+  background: #EFF6FF;
+  color: #1E3A8A;
+}
+
+.lag-etat-feuille--soumise .lag-etat-feuille__icone {
+  background: #1D4ED8;
+}
+
+.lag-etat-feuille--approuvee {
+  border-color: #CDE8D3;
+  background: var(--lag-actif-fond);
+  color: var(--lag-actif-texte);
+}
+
+.lag-etat-feuille--approuvee .lag-etat-feuille__icone {
+  background: #2E7D32;
+}
+
+/* Mise en page : grille à gauche, résumé et soumission à droite */
+.lag-feuille {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.lag-feuille__grille {
+  flex: 999 1 720px;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.lag-feuille__cote {
+  display: flex;
+  flex: 1 1 280px;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.lag-feuille__entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 22px 24px 8px;
+}
+
+.lag-feuille__titre {
+  margin: 0;
+  font: 600 16px/1.5 var(--lag-police-texte);
+}
+
+.lag-feuille__aide {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--lag-texte-2);
+}
+
+.lag-feuille__grille > .lag-vide {
+  padding: 24px;
+}
+
+.lag-feuille__vide {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 24px 24px;
+  padding: 32px 24px;
+  border: 1.5px dashed var(--lag-bordure);
+  border-radius: 12px;
+  text-align: center;
+}
+
+.lag-feuille__vide p {
+  max-width: 520px;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--lag-texte-2);
+}
+
+.lag-feuille__vide .lag-feuille__vide-titre {
+  font-weight: 600;
+  font-size: 16px;
+  color: var(--lag-texte);
+}
+
+.lag-feuille__vide a {
+  margin-top: 8px;
+}
+
+/* Grille de la semaine. La zone de défilement est positionnée : les textes réservés aux lecteurs d'écran
+   (visually-hidden, en position absolue) y restent, au lieu d'élargir la page sur un téléphone. */
+.lag-feuille__grille .lag-tableau-defilement {
+  position: relative;
+}
+
+.lag-grille {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.lag-grille th,
+.lag-grille td {
+  padding: 8px 4px;
+  vertical-align: middle;
+}
+
+.lag-grille thead th {
+  padding-top: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--lag-separateur);
+}
+
+.lag-grille .lag-grille__tache {
+  width: 34%;
+  padding-left: 24px;
+  text-align: left;
+}
+
+.lag-grille thead .lag-grille__tache,
+.lag-grille thead .lag-grille__total {
+  font: 600 12px var(--lag-police-texte);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--lag-etiquette);
+}
+
+.lag-grille__jour {
+  text-align: center;
+  line-height: 1.1;
+}
+
+.lag-grille__nom-jour {
+  display: block;
+  font: 600 12px var(--lag-police-texte);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--lag-etiquette);
+}
+
+.lag-grille__numero {
+  display: block;
+  margin-top: 4px;
+  font: 800 16px var(--lag-police-titre);
+  font-stretch: 75%;
+  color: var(--lag-texte);
+}
+
+.lag-grille__jour--aujourdhui .lag-grille__nom-jour,
+.lag-grille__jour--aujourdhui .lag-grille__numero {
+  color: var(--lag-primaire);
+}
+
+.lag-grille__jour--aujourdhui .lag-grille__numero::after {
+  content: "";
+  display: block;
+  width: 24px;
+  height: 4px;
+  margin: 4px auto 0;
+  border-radius: 999px;
+  background: var(--lag-orange);
+}
+
+.lag-grille .lag-grille__total {
+  padding-right: 24px;
+  text-align: right;
+}
+
+.lag-grille__ligne > * {
+  border-top: 1px solid var(--lag-separateur);
+}
+
+.lag-grille tbody .lag-grille__ligne:first-child > * {
+  border-top: 0;
+}
+
+.lag-grille__nom {
+  display: block;
+  font: 500 14px/1.4 var(--lag-police-texte);
+  color: var(--lag-texte);
+  overflow-wrap: anywhere;
+}
+
+.lag-grille__projet {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  font: 400 13px/1.4 var(--lag-police-mono);
+  color: var(--lag-etiquette);
+}
+
+.lag-grille__fermee {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--lag-inactif-fond);
+  font: 600 11px var(--lag-police-texte);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--lag-inactif-texte);
+}
+
+.lag-grille__notes-bouton {
+  margin-top: 6px;
+  padding: 2px 10px;
+  border: 1px solid var(--lag-bordure);
+  border-radius: 999px;
+  background: var(--lag-carte);
+  font: 600 12px var(--lag-police-texte);
+  color: var(--lag-primaire);
+  cursor: pointer;
+}
+
+.lag-grille__notes-bouton[aria-expanded="true"] {
+  border-color: var(--lag-primaire);
+  background: var(--lag-tache-active-fond);
+}
+
+/* Une case : champ d'heures, couleur selon les heures, point si la note manque */
+.lag-grille__case {
+  position: relative;
+  text-align: center;
+}
+
+.lag-grille__heures,
+.lag-grille__lecture {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 56px;
+  height: 44px;
+  padding: 0;
+  border: 1px dashed #A9C9C2;
+  border-radius: 8px;
+  background: #F7FBFA;
+  font: 600 14px var(--lag-police-texte);
+  text-align: center;
+  color: var(--lag-texte);
+}
+
+.lag-grille__heures:focus {
+  border-style: solid;
+  border-color: var(--lag-primaire);
+  outline: 3px solid var(--lag-focus);
+  outline-offset: 1px;
+}
+
+.lag-grille__case--faible .lag-grille__heures,
+.lag-grille__case--faible .lag-grille__lecture,
+.lag-legende__case.lag-grille__case--faible {
+  border: 1px solid #B5E6DB;
+  background: #D5F3EC;
+}
+
+.lag-grille__case--moyenne .lag-grille__heures,
+.lag-grille__case--moyenne .lag-grille__lecture,
+.lag-legende__case.lag-grille__case--moyenne {
+  border: 1px solid #8FDCCB;
+  background: #8FDCCB;
+}
+
+.lag-grille__case--forte .lag-grille__heures,
+.lag-grille__case--forte .lag-grille__lecture,
+.lag-legende__case.lag-grille__case--forte {
+  border: 1px solid var(--lag-primaire);
+  background: var(--lag-primaire);
+  color: #fff;
+}
+
+.lag-grille__case--invalide .lag-grille__heures {
+  border: 1.5px solid var(--lag-danger);
+  background: var(--lag-alerte-fond);
+  color: var(--lag-alerte-texte);
+}
+
+/* Ligne en lecture seule : feuille soumise ou approuvée, ou tâche terminée */
+.lag-grille__ligne--lecture .lag-grille__lecture {
+  border: 1px solid #E1ECEA;
+  background: repeating-linear-gradient(135deg, #EEF3F2 0 5px, #F8FBFA 5px 10px);
+  color: #5E7C78;
+}
+
+/* Heures déjà saisies d'une ligne en lecture seule : case pleine, sans hachures (maquette 39) */
+.lag-grille__ligne--lecture .lag-grille__lecture:not([data-heures=""]) {
+  border-color: var(--lag-lisere);
+  background: var(--lag-doux);
+  color: var(--lag-texte);
+}
+
+.lag-grille__ligne--lecture .lag-grille__nom {
+  color: var(--lag-texte-2);
+}
+
+.lag-grille__ligne--lecture .lag-grille__point-note {
+  display: none !important;
+}
+
+.lag-grille__point-note {
+  display: none;
+  position: absolute;
+  top: 2px;
+  right: calc(50% - 32px);
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--lag-danger);
+  box-shadow: 0 0 0 2px #fff;
+}
+
+.lag-grille__case--sans-note .lag-grille__point-note {
+  display: block;
+}
+
+/* Notes de la ligne (une par jour) */
+.lag-grille__notes td {
+  padding: 0 24px 14px;
+}
+
+.lag-grille__notes-champs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 8px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--lag-bandeau);
+}
+
+.lag-grille__note {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font: 600 12px var(--lag-police-texte);
+  color: var(--lag-etiquette);
+}
+
+.lag-grille__note input {
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--lag-bordure);
+  border-radius: 8px;
+  background: var(--lag-carte);
+  font: 400 13.5px var(--lag-police-texte);
+  color: var(--lag-texte);
+}
+
+.lag-grille__note input:focus {
+  border-color: var(--lag-primaire);
+  outline: 3px solid var(--lag-focus);
+  outline-offset: 1px;
+}
+
+/* Totaux */
+.lag-grille .lag-grille__total {
+  font: 800 16px var(--lag-police-titre);
+  font-stretch: 75%;
+  white-space: nowrap;
+  color: var(--lag-texte);
+}
+
+.lag-grille tfoot > tr > * {
+  padding-top: 14px;
+  padding-bottom: 14px;
+  background: var(--lag-bandeau);
+}
+
+.lag-grille tfoot .lag-grille__tache {
+  font: 600 14px/1.5 var(--lag-police-texte);
+}
+
+.lag-grille__repere {
+  display: block;
+  font-weight: 400;
+  font-size: 13px;
+  color: var(--lag-texte-2);
+}
+
+.lag-grille__jour-total {
+  text-align: center;
+}
+
+.lag-grille__jour-valeur {
+  display: block;
+  font: 600 13.5px var(--lag-police-texte);
+  white-space: nowrap;
+  color: var(--lag-texte);
+}
+
+.lag-grille__barre {
+  display: block;
+  width: 100%;
+  max-width: 52px;
+  height: 6px;
+  margin: 6px auto 0;
+  border-radius: 999px;
+  background: #DCEBE7;
+  overflow: hidden;
+}
+
+.lag-grille__barre span {
+  display: block;
+  max-width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--lag-primaire);
+}
+
+.lag-grille__jour-total--depasse .lag-grille__jour-valeur {
+  color: #C2410C;
+}
+
+.lag-grille__jour-total--depasse .lag-grille__jour-valeur::before {
+  content: "▲ ";
+}
+
+.lag-grille__jour-total--depasse .lag-grille__barre span {
+  background: var(--lag-orange);
+}
+
+.lag-grille .lag-grille__semaine {
+  padding-right: 24px;
+  font: 800 28px/1 var(--lag-police-titre);
+  font-stretch: 75%;
+  text-align: right;
+  white-space: nowrap;
+  color: var(--lag-texte);
+}
+
+/* Pied de la grille : légende et bouton Enregistrer */
+.lag-feuille__pied {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  padding: 14px 24px 18px;
+  border-top: 1px solid var(--lag-separateur);
+}
+
+.lag-legende {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  color: var(--lag-texte-2);
+}
+
+.lag-legende li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lag-legende__case {
+  width: 14px;
+  height: 14px;
+  border: 1px dashed #A9C9C2;
+  border-radius: 4px;
+  background: #F7FBFA;
+}
+
+.lag-legende__point {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--lag-danger);
+}
+
+.lag-feuille__modifie {
+  font: 600 13px var(--lag-police-texte);
+  color: #C2410C;
+}
+
+/* Résumé de la semaine */
+.lag-resume,
+.lag-soumettre {
+  padding: 22px 24px;
+}
+
+.lag-resume__titre,
+.lag-soumettre__titre {
+  margin: 0;
+  font: 600 12px var(--lag-police-texte);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--lag-etiquette);
+}
+
+.lag-resume__total {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin: 14px 0 12px;
+  font: 800 32px/1 var(--lag-police-titre);
+  font-stretch: 75%;
+  color: var(--lag-texte);
+}
+
+.lag-resume__sur {
+  font: 400 14px var(--lag-police-texte);
+  color: var(--lag-texte-2);
+}
+
+.lag-resume__feuilles {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 20px 0 0;
+  padding: 16px 0 0;
+  border-top: 1px solid var(--lag-separateur);
+  list-style: none;
+}
+
+.lag-resume__feuilles li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+}
+
+.lag-resume__projet {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  font: 600 13.5px var(--lag-police-mono);
+}
+
+.lag-resume__detail {
+  display: block;
+  font: 400 13px var(--lag-police-texte);
+  color: var(--lag-texte-2);
+}
+
+.lag-resume__lien {
+  flex-basis: 100%;
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--lag-primaire);
+}
+
+.lag-resume__note,
+.lag-soumettre__texte {
+  margin: 16px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--lag-texte-2);
+}
+
+.lag-soumettre__bouton {
+  width: 100%;
+  margin-top: 16px;
+}
+
+/* Confirmation de la soumission */
+.lag-dialogue__icone--envoi {
+  background: var(--lag-tache-active-fond);
+  color: var(--lag-primaire);
+}
+
+.lag-dialogue__alerte {
+  margin: 14px 0 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--lag-alerte-fond);
+  font: 500 14px/1.5 var(--lag-police-texte);
+  color: var(--lag-alerte-texte);
+}
+
+@media (max-width: 767.98px) {
+  .lag-semaines {
+    width: 100%;
+  }
+
+  .lag-semaines a {
+    flex: 1;
+    justify-content: center;
+    padding-right: 10px;
+    padding-left: 10px;
+  }
+
+  .lag-feuille__entete,
+  .lag-feuille__pied {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+
+  /* La colonne des tâches reste visible pendant que les jours défilent */
+  .lag-grille {
+    min-width: 640px;
+  }
+
+  .lag-grille .lag-grille__tache {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    width: 150px;
+    min-width: 150px;
+    padding-left: 16px;
+    background: var(--lag-carte);
+    box-shadow: 1px 0 0 var(--lag-separateur);
+  }
+
+  .lag-grille tfoot .lag-grille__tache {
+    background: var(--lag-bandeau);
+  }
+
+  .lag-grille__projet {
+    font-size: 12px;
+  }
+
+  .lag-semaines__mot {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .lag-feuille__pied .lag-bouton-orange {
+    width: 100%;
+  }
+}
+
+/* Ligne ouverte depuis « Saisir » dans « Mes tâches » (#ligne-t<id>) : elle est mise en évidence */
+.lag-grille__ligne:target > * {
+  background: var(--lag-tache-active-fond);
+}
+
+.lag-grille__ligne:target .lag-grille__tache {
+  box-shadow: inset 4px 0 0 var(--lag-primaire);
+}

@@ -492,3 +492,15 @@
     padding: 18px 16px;
   }
 }
+
+/* « Mes tâches » : « Saisir » est un lien vers la feuille de temps (carte J3 du Sprint 4) */
+a.lag-bouton-saisir {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+a.lag-bouton-saisir:hover {
+  background: var(--lag-doux);
+  color: var(--lag-tache-active-texte);
+}
