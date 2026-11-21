@@ -1,5 +1,5 @@
 
-from django.core.exceptions import PermissionDenied
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 
 from .models import Tache
@@ -48,5 +48,41 @@ def creer_tache(
 
     # Enregistrer dans la base de données
     tache.save()
+
+    return tache
+
+
+@transaction.atomic
+def changer_statut(*, acteur, tache, nouveau_statut):
+    """
+    Modifie le statut d'une tâche.
+    Seul le gestionnaire du projet ou l'administrateur
+    peut effectuer cette opération.
+    """
+
+    # Vérifier les droits
+    if (
+        not acteur.is_authenticated
+        or not acteur.is_active
+        or not peut_modifier_projet(acteur, tache.projet)
+    ):
+        raise PermissionDenied(
+            "Vous n'avez pas le droit de modifier cette tâche."
+        )
+
+    # Vérifier que le statut demandé est valide
+    if nouveau_statut not in Tache.Statut.values:
+        raise ValidationError({
+            "statut_tache": "Le statut demandé est invalide."
+        })
+
+    # Modifier le statut
+    tache.statut_tache = nouveau_statut
+
+    # Vérifier les contraintes du modèle
+    tache.full_clean()
+
+    # Enregistrer uniquement le statut
+    tache.save(update_fields=["statut_tache"])
 
     return tache
