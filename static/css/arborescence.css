@@ -1,0 +1,192 @@
+/*
+  Arborescence des tâches d'un projet (carte J2 du Sprint 4), maquette v3, écran 26.
+  Chargé par templates/projets/arborescence.html (bloc head). Réutilise les composants de lag.css.
+*/
+
+/* Résumé du projet */
+.lag-arbre-resume {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) auto minmax(0, 1.2fr);
+  align-items: start;
+  gap: 24px;
+  padding: 20px 24px;
+}
+
+.lag-arbre-resume__etiquette {
+  margin: 0 0 6px;
+  font: 500 11px var(--lag-police-mono);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--lag-etiquette);
+}
+
+.lag-arbre-resume__texte {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--lag-texte-info);
+}
+
+.lag-arbre-resume__budget {
+  margin: 0 0 8px;
+  font-size: 13px;
+  color: var(--lag-texte-2);
+}
+
+.lag-arbre-resume__budget strong {
+  margin-right: 4px;
+  font: 700 20px var(--lag-police-titre);
+  color: var(--lag-texte);
+}
+
+.lag-barre-progres--depasse > span {
+  background: var(--lag-texte);
+}
+
+/* Boutons Tout déplier / Tout replier */
+.lag-arbre__boutons {
+  display: flex;
+  gap: 6px;
+}
+
+.lag-arbre__bouton {
+  height: 34px;
+  padding: 0 14px;
+  border: 1.5px solid var(--lag-bordure);
+  border-radius: 999px;
+  background: var(--lag-carte);
+  font: 600 13px var(--lag-police-texte);
+  color: var(--lag-texte);
+  cursor: pointer;
+}
+
+.lag-arbre__bouton:hover {
+  background: var(--lag-bandeau);
+}
+
+/* Tableau de l'arbre */
+.lag-arbre {
+  min-width: 760px;
+}
+
+.lag-arbre tbody tr {
+  height: 52px;
+}
+
+.lag-arbre__tache {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-left: calc(var(--niveau, 0) * 26px);
+}
+
+.lag-arbre__basculer {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: var(--lag-doux);
+  color: var(--lag-sapin);
+  cursor: pointer;
+}
+
+.lag-arbre__basculer svg {
+  transition: transform .15s ease;
+}
+
+.lag-arbre__basculer[aria-expanded="false"] svg {
+  transform: rotate(-90deg);
+}
+
+.lag-arbre__basculer:hover {
+  background: var(--lag-tache-active-fond);
+}
+
+.lag-arbre__puce {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  background: radial-gradient(circle, var(--lag-bordure) 3px, transparent 4px);
+}
+
+.lag-arbre__nom {
+  font: 500 14px var(--lag-police-texte);
+  color: var(--lag-texte);
+  text-decoration: none;
+}
+
+.lag-arbre__nom:hover {
+  color: var(--lag-primaire);
+  text-decoration: underline;
+}
+
+/* Tâches parentes en gras (maquette : estimé et réel des parentes en gras) */
+.lag-arbre__ligne--parente .lag-arbre__nom,
+.lag-arbre__ligne--parente .lag-tableau__nombre {
+  font-weight: 700;
+}
+
+.lag-arbre__ligne--fermee .lag-arbre__nom {
+  color: var(--lag-texte-2);
+}
+
+.lag-arbre__fermee {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--lag-inactif-fond);
+  font: 600 11px var(--lag-police-texte);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--lag-inactif-texte);
+}
+
+.lag-tableau .lag-arbre__depasse {
+  font-weight: 700;
+  color: var(--lag-texte);
+}
+
+.lag-arbre__actions {
+  white-space: nowrap;
+  text-align: right;
+}
+
+.lag-arbre__actions a {
+  margin-left: 12px;
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--lag-primaire);
+  text-decoration: none;
+}
+
+.lag-arbre__actions a:hover {
+  text-decoration: underline;
+}
+
+.lag-arbre__legende {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  margin: 0;
+  padding: 14px 24px 18px;
+  border-top: 1px solid var(--lag-separateur);
+  list-style: none;
+  font-size: 12.5px;
+  color: var(--lag-texte-2);
+}
+
+@media (max-width: 767.98px) {
+  .lag-arbre-resume {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    padding: 18px 16px;
+  }
+
+  .lag-arbre__legende {
+    padding: 12px 16px 16px;
+  }
+}

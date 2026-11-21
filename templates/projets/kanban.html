@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% load static dates %}
+{% comment %}
+  Tableau Kanban d'un projet (carte J2 du Sprint 4), d'après la maquette v3, écran 41. US-15, US-16, US-25.
+  Contrat : docs/sprint4/contrat_ecrans.md, sections « Kanban » et « Changer le statut ».
+    A1 : projet, peut_modifier (sinon tableau en lecture seule).
+    A2 : colonnes, dans l'ordre En attente, Active, En révision, Terminée :
+         colonne.code, colonne.libelle, colonne.taches (triées par échéance, puis par nom).
+  Changer le statut : chaque carte a un formulaire POST vers tache_statut (champs statut et next) ; il marche sans
+  JavaScript. Le glisser-déposer (SortableJS, static/js/kanban.js) remplit et envoie ce même formulaire.
+  Tant que A2 n'envoie pas « colonnes », la page l'indique.
+{% endcomment %}
+
+{% block titre_onglet %}Kanban · {{ projet.code_projet }}{% endblock %}
+{% block head %}<link href="{% static 'css/kanban.css' %}" rel="stylesheet">{% endblock %}
+{% block surtitre %}{{ projet.code_projet }} · Kanban{% endblock %}
+{% block titre %}{{ projet.titre }}{% endblock %}
+{% block sous_titre %}Avancement des tâches par statut{% if not peut_modifier %} · lecture seule{% endif %}{% endblock %}
+{% block actions %}
+  <a class="lag-bouton-secondaire" href="{% url 'projet_arborescence' projet.pk %}">Voir l'arborescence</a>
+  {% if peut_modifier %}<a class="lag-bouton-orange" href="{% url 'tache_creer' projet.pk %}">+ Nouvelle tâche</a>{% endif %}
+{% endblock %}
+
+{% block contenu %}
+{% if colonnes %}
+  {% if peut_modifier %}
+    <p class="lag-kanban__aide">
+      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5h.01M9 12h.01M9 19h.01M15 5h.01M15 12h.01M15 19h.01" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"></path></svg>
+      Glissez une carte dans une autre colonne, ou choisissez son nouveau statut sous la carte. Une tâche terminée n'accepte plus de saisie d'heures.
+    </p>
+  {% endif %}
+  <div class="lag-kanban" data-kanban="{{ peut_modifier|yesno:'modifiable,lecture' }}">
+    {% for colonne in colonnes %}
+      <section class="lag-kanban__colonne lag-kanban__colonne--{{ colonne.code|lower }}" aria-labelledby="colonne-{{ colonne.code }}">
+        <header class="lag-kanban__entete">
+          <h2 class="lag-kanban__titre" id="colonne-{{ colonne.code }}">
+            <span class="lag-statut lag-statut--{{ colonne.code|lower }}">{{ colonne.libelle }}</span>
+          </h2>
+          <span class="lag-kanban__nombre">{{ colonne.taches|length }}<span class="visually-hidden"> tâche{{ colonne.taches|length|pluralize }}</span></span>
+        </header>
+
+        <ul class="lag-kanban__cartes" data-colonne="{{ colonne.code }}">
+          {% for tache in colonne.taches %}
+            <li class="lag-kanban__carte{% if tache.statut_tache == 'TERMINEE' %} lag-kanban__carte--fermee{% endif %}" data-tache="{{ tache.pk }}">
+              {% if tache.tache_parente %}<p class="lag-kanban__lot">{{ tache.tache_parente.nom_tache }}</p>{% endif %}
+              <a class="lag-kanban__nom" href="{% url 'tache_detail' tache.pk %}">{{ tache.nom_tache }}</a>
+              <p class="lag-kanban__details">
+                <span>{{ tache.heures_estimees|floatformat:"-1" }}&nbsp;h estimées</span>
+                {% if tache.date_echeance %}
+                  <span>· {{ tache.date_echeance|date:"j F"|premier }}{% if tache.statut_tache != "TERMINEE" %}{% with d=tache.date_echeance|delai %}{% if d|slice:':10' == 'En retard ' %} <strong class="lag-kanban__retard">{{ d }}</strong>{% endif %}{% endwith %}{% endif %}</span>
+                {% endif %}
+              </p>
+              {% if tache.statut_tache == "TERMINEE" %}<span class="lag-kanban__fermee">Fermée</span>{% endif %}
+
+              {% if peut_modifier %}
+                <form class="lag-kanban__deplacer" method="post" action="{% url 'tache_statut' tache.pk %}">
+                  {% csrf_token %}
+                  <input type="hidden" name="next" value="{{ request.path }}">
+                  <label class="visually-hidden" for="statut-{{ tache.pk }}">Nouveau statut de « {{ tache.nom_tache }} »</label>
+                  <select class="lag-kanban__choix" id="statut-{{ tache.pk }}" name="statut">
+                    {% for autre in colonnes %}
+                      <option value="{{ autre.code }}"{% if autre.code == tache.statut_tache %} selected{% endif %}>{{ autre.libelle }}</option>
+                    {% endfor %}
+                  </select>
+                  <button class="lag-kanban__ok" type="submit">Déplacer<span class="visually-hidden"> « {{ tache.nom_tache }} »</span></button>
+                </form>
+              {% endif %}
+            </li>
+          {% empty %}
+            <li class="lag-kanban__vide">Aucune tâche {{ colonne.libelle|lower }}.</li>
+          {% endfor %}
+        </ul>
+
+        {% if peut_modifier and forloop.first %}
+          <a class="lag-kanban__ajouter" href="{% url 'tache_creer' projet.pk %}"><span aria-hidden="true">+</span> Ajouter une tâche</a>
+        {% endif %}
+      </section>
+    {% endfor %}
+  </div>
+{% else %}
+  <section class="lag-carte">
+    <p class="lag-vide">Le tableau Kanban s'affichera ici dès que l'écran sera relié aux tâches du projet.</p>
+  </section>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+  {% if colonnes and peut_modifier %}
+    {# Glisser-déposer : SortableJS, version figée ; sans lui, les formulaires des cartes suffisent. #}
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js" defer></script>
+    <script src="{% static 'js/kanban.js' %}" defer></script>
+  {% endif %}
+{% endblock %}
