@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% load static %}
+{% comment %}
+  Nouvelle tâche ou sous-tâche (carte J1 du Sprint 4), d'après la maquette v3, écran 27. US-09, US-10, US-14.
+  Contrat : docs/sprint4/contrat_ecrans.md, section « Nouvelle tâche ».
+    projet : le projet (A1) ; parent : la tâche parente ou None (A1) ;
+    form   : champs nom_tache, description, heures_estimees, date_echeance, statut_tache (A2).
+  Tant que form n'existe pas (avant A2), les champs s'affichent vides avec les mêmes noms :
+  le gabarit fonctionne avant et après le branchement.
+  Envoi en POST à la même adresse : action="" garde le ?parent= de la sous-tâche.
+  L'affectation des développeurs se fait ensuite sur la fiche (écran Affectation), pas ici.
+{% endcomment %}
+
+{% block titre_onglet %}{% if parent %}Nouvelle sous-tâche{% else %}Nouvelle tâche{% endif %}{% endblock %}
+{% block head %}<link href="{% static 'css/taches.css' %}" rel="stylesheet">{% endblock %}
+{% block surtitre %}{{ projet.code_projet }} · {{ projet.titre }}{% endblock %}
+{% block titre %}{% if parent %}Nouvelle sous-tâche{% else %}Nouvelle tâche{% endif %}{% endblock %}
+{% block sous_titre %}{% if parent %}Sous « {{ parent.nom_tache }} »{% else %}Tâche de premier niveau du projet{% endif %}{% endblock %}
+
+{% block contenu %}
+<div class="lag-tache-creer">
+  <form class="lag-formulaire lag-projet" method="post" action="" novalidate aria-labelledby="titre-formulaire-tache">
+    {% csrf_token %}
+    <h2 class="visually-hidden" id="titre-formulaire-tache">Formulaire de création de tâche</h2>
+
+    {% if form.errors %}
+      {# Résumé des erreurs : chaque lien mène au champ à corriger. #}
+      <div class="lag-formulaire__alerte" role="alert">
+        <span class="lag-message__icone" aria-hidden="true">!</span>
+        <div>
+          <strong>La tâche n'a pas été créée.</strong> Corrigez les champs indiqués en rouge.
+          <ul class="lag-projet__resume">
+            {% for erreur in form.non_field_errors %}<li>{{ erreur }}</li>{% endfor %}
+            {% for champ in form %}
+              {% if champ.errors %}<li><a href="#{{ champ.id_for_label }}">{{ champ.label }} : {{ champ.errors.0 }}</a></li>{% endif %}
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    {% endif %}
+
+    {# 1. Identification #}
+    <fieldset class="lag-projet__section">
+      <legend class="lag-projet__legende"><span class="lag-projet__numero" aria-hidden="true">1</span>Identification</legend>
+
+      <div class="lag-groupe lag-tache-creer__rattachement">
+        <span class="lag-libelle" id="libelle-rattachement">Rattachement</span>
+        <div class="lag-tache-creer__lien" role="group" aria-labelledby="libelle-rattachement">
+          <span class="lag-tache-creer__icone" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" focusable="false"><path d="M5 4v9a3 3 0 0 0 3 3h11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path><path d="M15 12l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          </span>
+          <span>
+            {% if parent %}
+              <strong>Sous-tâche de « {{ parent.nom_tache }} »</strong>
+              <span class="lag-projet__aide">Même projet que sa tâche parente.</span>
+            {% else %}
+              <strong>Premier niveau de {{ projet.code_projet }}</strong>
+              <span class="lag-projet__aide">Pour une sous-tâche, partez de la fiche de la tâche parente.</span>
+            {% endif %}
+          </span>
+        </div>
+      </div>
+
+      <div class="lag-groupe lag-projet__large">
+        <label class="lag-libelle" for="id_nom_tache">Nom de la tâche <span aria-hidden="true">*</span></label>
+        <input class="lag-champ{% if form.nom_tache.errors %} lag-champ--erreur{% endif %}" id="id_nom_tache" name="nom_tache" type="text"
+               maxlength="100" required autocomplete="off" placeholder="Maquettes de l'intranet"
+               value="{{ form.nom_tache.value|default_if_none:'' }}"
+               {% if form.nom_tache.errors %}aria-invalid="true" aria-describedby="erreur-nom_tache" autofocus{% endif %}>
+        {% for erreur in form.nom_tache.errors %}<p class="lag-erreur-champ" id="erreur-nom_tache">{{ erreur }}</p>{% endfor %}
+      </div>
+
+      <div class="lag-groupe lag-projet__large">
+        <label class="lag-libelle" for="id_description">Description <span class="lag-projet__facultatif">(facultatif)</span></label>
+        <textarea class="lag-champ lag-champ--zone{% if form.description.errors %} lag-champ--erreur{% endif %}" id="id_description" name="description" rows="3"
+                  {% if form.description.errors %}aria-invalid="true" aria-describedby="erreur-description"{% endif %}>{{ form.description.value|default_if_none:'' }}</textarea>
+        {% for erreur in form.description.errors %}<p class="lag-erreur-champ" id="erreur-description">{{ erreur }}</p>{% endfor %}
+      </div>
+    </fieldset>
+
+    {# 2. Planification #}
+    <fieldset class="lag-projet__section">
+      <legend class="lag-projet__legende"><span class="lag-projet__numero" aria-hidden="true">2</span>Planification</legend>
+      <div class="lag-formulaire__grille">
+        <div class="lag-groupe">
+          <label class="lag-libelle" for="id_heures_estimees">Heures estimées</label>
+          <div class="lag-projet__unite{% if form.heures_estimees.errors %} lag-projet__unite--erreur{% endif %}">
+            <input class="lag-champ" id="id_heures_estimees" name="heures_estimees" type="number" min="0" step="any" inputmode="decimal"
+                   value="{{ form.heures_estimees.value|default_if_none:'' }}" placeholder="0" aria-describedby="{% if form.heures_estimees.errors %}erreur-heures_estimees {% endif %}aide-heures"
+                   {% if form.heures_estimees.errors %}aria-invalid="true"{% endif %}>
+            <span class="lag-projet__suffixe" aria-hidden="true">h</span>
+          </div>
+          {% for erreur in form.heures_estimees.errors %}<p class="lag-erreur-champ" id="erreur-heures_estimees">{{ erreur }}</p>{% endfor %}
+          <p class="lag-projet__aide" id="aide-heures">Zéro ou plus. Les heures saisies seront comparées à cette estimation.</p>
+        </div>
+
+        <div class="lag-groupe">
+          <label class="lag-libelle" for="id_date_echeance">Échéance <span class="lag-projet__facultatif">(facultatif)</span></label>
+          <input class="lag-champ{% if form.date_echeance.errors %} lag-champ--erreur{% endif %}" id="id_date_echeance" name="date_echeance" type="date"
+                 value="{{ form.date_echeance.value|default_if_none:'' }}"
+                 {% if form.date_echeance.errors %}aria-invalid="true" aria-describedby="erreur-date_echeance"{% endif %}>
+          {% for erreur in form.date_echeance.errors %}<p class="lag-erreur-champ" id="erreur-date_echeance">{{ erreur }}</p>{% endfor %}
+        </div>
+      </div>
+
+      {# Statut initial (US-14) : En attente proposé ; les quatre statuts du contrat, section 3. #}
+      {% with choisi=form.statut_tache.value|default:"EN_ATTENTE" %}
+      <fieldset class="lag-tache-statuts">
+        <legend class="lag-libelle">Statut initial</legend>
+        <div class="lag-tache-statuts__choix">
+          <label class="lag-tache-statut"><input type="radio" name="statut_tache" value="EN_ATTENTE"{% if choisi == "EN_ATTENTE" %} checked{% endif %}><span class="lag-statut lag-statut--en_attente">En attente</span></label>
+          <label class="lag-tache-statut"><input type="radio" name="statut_tache" value="ACTIVE"{% if choisi == "ACTIVE" %} checked{% endif %}><span class="lag-statut lag-statut--active">Active</span></label>
+          <label class="lag-tache-statut"><input type="radio" name="statut_tache" value="EN_REVISION"{% if choisi == "EN_REVISION" %} checked{% endif %}><span class="lag-statut lag-statut--en_revision">En révision</span></label>
+          <label class="lag-tache-statut"><input type="radio" name="statut_tache" value="TERMINEE"{% if choisi == "TERMINEE" %} checked{% endif %}><span class="lag-statut lag-statut--terminee">Terminée</span></label>
+        </div>
+        {% for erreur in form.statut_tache.errors %}<p class="lag-erreur-champ">{{ erreur }}</p>{% endfor %}
+      </fieldset>
+      {% endwith %}
+    </fieldset>
+
+    <div class="lag-formulaire__pied">
+      <p class="lag-formulaire__note lag-projet__note">
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3.4" fill="none" stroke="currentColor" stroke-width="1.7"></circle><path d="M3 19.5c.7-3.2 3.2-5 6-5s5.3 1.8 6 5M17 8.5v6M14 11.5h6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"></path></svg>
+        <span>Après la création, affectez des développeurs depuis la fiche de la tâche.</span>
+      </p>
+      <div class="lag-formulaire__boutons">
+        {% if parent %}
+          <a class="lag-bouton-secondaire" href="{% url 'tache_detail' parent.pk %}">Annuler</a>
+        {% else %}
+          <a class="lag-bouton-secondaire" href="{% url 'tableau_de_bord' %}">Annuler</a>
+        {% endif %}
+        <button class="lag-bouton-orange" type="submit">{% if parent %}Créer la sous-tâche{% else %}Créer la tâche{% endif %}</button>
+      </div>
+    </div>
+  </form>
+
+  {# Colonne de droite : le projet et l'aperçu (maquette 27, « Impact sur le lot »). #}
+  <aside class="lag-tache-creer__cote" aria-label="Projet de la tâche">
+    <section class="lag-carte lag-tache-carte">
+      <h2 class="lag-tache-carte__titre">Projet</h2>
+      <p class="lag-tache-carte__projet">
+        <span class="lag-point lag-point--grand lag-point--{{ projet.pk|stringformat:'d'|slice:'-1:' }}" aria-hidden="true"></span>
+        <span><span class="lag-projets__code">{{ projet.code_projet }}</span><span class="lag-projets__titre">{{ projet.titre }}</span></span>
+      </p>
+      <dl class="lag-tache-infos">
+        <dt>Budget d'heures</dt><dd>{{ projet.heures_estimees_totales|floatformat:"-1" }} h</dd>
+        <dt>État</dt><dd>{{ projet.get_statut_display }}</dd>
+        {% if parent %}<dt>Tâche parente</dt><dd><a href="{% url 'tache_detail' parent.pk %}">{{ parent.nom_tache }}</a></dd>{% endif %}
+      </dl>
+    </section>
+    <section class="lag-carte lag-tache-carte lag-tache-carte--note">
+      <span class="lag-tache-carte__icone" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" focusable="false"><rect x="3" y="4" width="5" height="16" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"></rect><rect x="10" y="4" width="5" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"></rect><rect x="17" y="4" width="4" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"></rect></svg>
+      </span>
+      <p>La tâche apparaîtra dans la colonne de son statut sur le Kanban du projet. Les développeurs y saisissent leurs heures tant qu'elle n'est pas terminée.</p>
+    </section>
+  </aside>
+</div>
+{% endblock %}

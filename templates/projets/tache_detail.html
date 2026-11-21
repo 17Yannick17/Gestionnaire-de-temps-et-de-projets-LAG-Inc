@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% load static dates %}
+{% comment %}
+  Fiche d'une tâche (carte J1 du Sprint 4), d'après la maquette v3, écran 28. US-12, US-15, US-18, US-46.
+  Contrat : docs/sprint4/contrat_ecrans.md, section « Fiche d'une tâche ».
+    A1 : tache, projet, peut_modifier.
+    A2 : chemin (tâches parentes, de la plus haute à la parente directe), sous_taches, affectations,
+         heures_saisies, statuts.
+  Avant A2, les blocs qui dépendent de ces données affichent un état vide ; le gabarit fonctionne avant et après.
+  Changer le statut : formulaire POST vers tache_statut, champs statut et next (retour sur cette fiche).
+  Les boutons de modification ne s'affichent que si peut_modifier (le droit est aussi vérifié par la vue).
+{% endcomment %}
+
+{% block titre_onglet %}{{ tache.nom_tache }}{% endblock %}
+{% block head %}<link href="{% static 'css/taches.css' %}" rel="stylesheet">{% endblock %}
+{% block surtitre %}{{ projet.code_projet }} · Fiche de tâche{% endblock %}
+{% block titre %}{{ tache.nom_tache }}{% endblock %}
+{% block sous_titre %}
+  {# Fil d'Ariane : projet, puis les tâches parentes. Le bloc est dans un <p> de base.html : liens et texte seulement. #}
+  <span class="lag-ariane">{{ projet.titre }}{% if chemin %}{% for ancetre in chemin %}<span class="lag-ariane__sep" aria-hidden="true">›</span><span class="visually-hidden">, sous </span><a href="{% url 'tache_detail' ancetre.pk %}">{{ ancetre.nom_tache }}</a>{% endfor %}{% elif tache.tache_parente %}<span class="lag-ariane__sep" aria-hidden="true">›</span><span class="visually-hidden">, sous </span><a href="{% url 'tache_detail' tache.tache_parente.pk %}">{{ tache.tache_parente.nom_tache }}</a>{% endif %}</span>
+{% endblock %}
+{% block actions %}
+  {% if peut_modifier %}
+    <a class="lag-bouton-secondaire" href="{% url 'tache_affectations' tache.pk %}">Affecter des développeurs</a>
+    <a class="lag-bouton-orange" href="{% url 'tache_creer' projet.pk %}?parent={{ tache.pk }}">+ Sous-tâche</a>
+  {% endif %}
+{% endblock %}
+
+{% block contenu %}
+<div class="lag-tache-fiche">
+  <div class="lag-tache-fiche__principal">
+
+    {# Informations de la tâche #}
+    <section class="lag-carte lag-tache-carte" aria-labelledby="titre-infos">
+      <div class="lag-tache-carte__entete">
+        <h2 class="lag-tache-carte__titre" id="titre-infos">Informations</h2>
+        <span class="lag-statut lag-statut--{{ tache.statut_tache|lower }}">{{ tache.get_statut_tache_display }}</span>
+      </div>
+      {% if tache.description %}
+        <p class="lag-tache-fiche__description">{{ tache.description|linebreaksbr }}</p>
+      {% else %}
+        <p class="lag-tache-fiche__description lag-tache-fiche__description--vide">Aucune description.</p>
+      {% endif %}
+
+      <dl class="lag-tache-chiffres">
+        <div>
+          <dt>Estimation</dt>
+          <dd>{{ tache.heures_estimees|floatformat:"-1" }} h</dd>
+        </div>
+        <div>
+          <dt>Heures saisies</dt>
+          <dd>{% if heures_saisies is not None %}{{ heures_saisies|floatformat:"-1" }} h{% else %}<span class="lag-tache-chiffres__attente">À venir</span>{% endif %}</dd>
+        </div>
+        <div>
+          <dt>Échéance</dt>
+          <dd>
+            {% if tache.date_echeance %}
+              {{ tache.date_echeance|date:"j F Y"|premier }}
+              {% if tache.statut_tache != "TERMINEE" %}{% with d=tache.date_echeance|delai %}<span class="lag-taches__delai{% if d|slice:':10' == 'En retard ' %} lag-taches__delai--retard{% endif %}">{{ d }}</span>{% endwith %}{% endif %}
+            {% else %}
+              Non définie
+            {% endif %}
+          </dd>
+        </div>
+      </dl>
+
+      {% if heures_saisies is not None and tache.heures_estimees %}
+        {% widthratio heures_saisies tache.heures_estimees 100 as avancement %}
+        <div class="lag-avancement lag-tache-fiche__avancement{% if heures_saisies > tache.heures_estimees %} lag-avancement--depasse{% endif %}">
+          <span class="lag-barre-progres" aria-hidden="true"><span style="width: {{ avancement }}%"></span></span>
+          <span class="lag-avancement__valeur">{{ avancement }}&nbsp;%</span>
+        </div>
+      {% endif %}
+
+      {% if not peut_modifier %}
+        <p class="lag-tache-fiche__note">Seul le gestionnaire du projet peut modifier cette tâche.</p>
+      {% endif %}
+    </section>
+
+    {# Sous-tâches directes #}
+    <section class="lag-carte lag-tache-carte" aria-labelledby="titre-sous-taches">
+      <div class="lag-tache-carte__entete">
+        <h2 class="lag-tache-carte__titre" id="titre-sous-taches">Sous-tâches</h2>
+        {% if sous_taches %}<span class="lag-carte__compte">{{ sous_taches|length }}</span>{% endif %}
+      </div>
+      {% if sous_taches %}
+        <ul class="lag-tache-liste">
+          {% for sous in sous_taches %}
+            <li>
+              <a class="lag-tache-liste__lien" href="{% url 'tache_detail' sous.pk %}">
+                <span class="lag-tache-liste__nom">{{ sous.nom_tache }}</span>
+                <span class="lag-tache-liste__heures">{{ sous.heures_estimees|floatformat:"-1" }}&nbsp;h</span>
+                <span class="lag-statut lag-statut--{{ sous.statut_tache|lower }}">{{ sous.get_statut_tache_display }}</span>
+              </a>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="lag-tache-vide">Aucune sous-tâche. Cette tâche reçoit directement les heures des développeurs affectés.</p>
+      {% endif %}
+      {% if peut_modifier %}
+        <a class="lag-tache-ajout" href="{% url 'tache_creer' projet.pk %}?parent={{ tache.pk }}">
+          <span aria-hidden="true">+</span> Ajouter une sous-tâche
+        </a>
+      {% endif %}
+    </section>
+  </div>
+
+  <aside class="lag-tache-fiche__cote" aria-label="Équipe et statut">
+    {# Développeurs affectés (US-18) #}
+    <section class="lag-carte lag-tache-carte" aria-labelledby="titre-affectes">
+      <div class="lag-tache-carte__entete">
+        <h2 class="lag-tache-carte__titre" id="titre-affectes">Développeurs affectés</h2>
+        {% if affectations %}<span class="lag-carte__compte">{{ affectations|length }}</span>{% endif %}
+      </div>
+      {% if affectations %}
+        <ul class="lag-tache-personnes">
+          {% for a in affectations %}
+            <li>
+              <span class="lag-avatar lag-avatar--{{ a.utilisateur.pk|stringformat:'d'|slice:'-1:' }}" aria-hidden="true">{{ a.utilisateur.first_name|slice:":1"|upper }}{{ a.utilisateur.last_name|slice:":1"|upper }}</span>
+              <span>
+                <strong>{{ a.utilisateur.first_name }} {{ a.utilisateur.last_name }}</strong>
+                <span class="lag-projet__aide">Affecté le {{ a.date_affectation|date:"j F Y"|premier }}</span>
+              </span>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="lag-tache-vide">Personne n'est affecté : la tâche n'apparaît dans aucune feuille de temps.</p>
+      {% endif %}
+      {% if peut_modifier %}
+        <a class="lag-bouton-secondaire lag-tache-carte__bouton" href="{% url 'tache_affectations' tache.pk %}">Gérer les affectations</a>
+      {% endif %}
+    </section>
+
+    {# Changer le statut (US-15) : réservé au gestionnaire du projet. #}
+    {% if peut_modifier %}
+      <section class="lag-carte lag-tache-carte" aria-labelledby="titre-statut">
+        <h2 class="lag-tache-carte__titre" id="titre-statut">Changer le statut</h2>
+        <form method="post" action="{% url 'tache_statut' tache.pk %}">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.path }}">
+          <fieldset class="lag-tache-statuts">
+            <legend class="visually-hidden">Nouveau statut</legend>
+            <div class="lag-tache-statuts__choix lag-tache-statuts__choix--colonne">
+              <label class="lag-tache-statut"><input type="radio" name="statut" value="EN_ATTENTE"{% if tache.statut_tache == "EN_ATTENTE" %} checked{% endif %}><span class="lag-statut lag-statut--en_attente">En attente</span></label>
+              <label class="lag-tache-statut"><input type="radio" name="statut" value="ACTIVE"{% if tache.statut_tache == "ACTIVE" %} checked{% endif %}><span class="lag-statut lag-statut--active">Active</span></label>
+              <label class="lag-tache-statut"><input type="radio" name="statut" value="EN_REVISION"{% if tache.statut_tache == "EN_REVISION" %} checked{% endif %}><span class="lag-statut lag-statut--en_revision">En révision</span></label>
+              <label class="lag-tache-statut"><input type="radio" name="statut" value="TERMINEE"{% if tache.statut_tache == "TERMINEE" %} checked{% endif %}><span class="lag-statut lag-statut--terminee">Terminée</span></label>
+            </div>
+          </fieldset>
+          <p class="lag-projet__aide">Une tâche terminée n'accepte plus de saisie d'heures.</p>
+          <button class="lag-bouton lag-tache-carte__bouton" type="submit">Enregistrer le statut</button>
+        </form>
+      </section>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

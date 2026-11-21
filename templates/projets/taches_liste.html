@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load dates %}
+{% load static dates %}
 {% comment %}
   Vue des tâches du développeur (cartes J4a et J4b, adaptée par les cartes J2 et J3 du Sprint 3), d'après la maquette v3, écran 29.
   Vue projets.views.taches_liste :
@@ -12,6 +12,7 @@
   Le code de tâche de la maquette (« 2.1.2 ») demandera un champ en base.
 {% endcomment %}
 
+{% block head %}<link href="{% static 'css/taches.css' %}" rel="stylesheet">{% endblock %}
 {% block titre_onglet %}Mes tâches{% endblock %}
 {# En français, 0 et 1 restent au singulier. #}
 {% block surtitre %}Temps · {{ taches|length }} {% if taches|length > 1 %}tâches affectées{% else %}tâche affectée{% endif %}{% endblock %}
@@ -76,7 +77,7 @@
           <tbody>
             {% for tache in taches_actives %}
               <tr>
-                <th scope="row" class="lag-taches__nom">{{ tache.nom_tache }}</th>
+                <th scope="row" class="lag-taches__nom"><a class="lag-taches__lien" href="{% url 'tache_detail' tache.pk %}">{{ tache.nom_tache }}</a></th>
                 <td class="lag-taches__date">
                   {% if tache.date_echeance %}
                     <span class="lag-taches__jour">{{ tache.date_echeance|date:"j F Y"|premier }}</span>
@@ -143,7 +144,7 @@
           <tbody>
             {% for tache in taches_fermees %}
               <tr>
-                <th scope="row" class="lag-taches__nom">{{ tache.nom_tache }}</th>
+                <th scope="row" class="lag-taches__nom"><a class="lag-taches__lien" href="{% url 'tache_detail' tache.pk %}">{{ tache.nom_tache }}</a></th>
                 <td class="lag-taches__date"><span class="lag-taches__jour">{{ tache.date_echeance|date:"j F Y"|premier|default:"Non définie" }}</span></td>
                 <td>
                   <span class="lag-taches__projet">

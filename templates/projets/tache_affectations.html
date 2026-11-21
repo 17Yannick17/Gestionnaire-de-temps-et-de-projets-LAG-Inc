@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% load static dates %}
+{% comment %}
+  Affectation des développeurs à une tâche (carte J1 du Sprint 4), d'après la maquette v3, écran 28 (bloc « Développeurs affectés »).
+  US-17, US-18. Réservé au gestionnaire du projet (vérifié par la vue).
+  Contrat : docs/sprint4/contrat_ecrans.md, section « Affectation des développeurs ».
+    A1 : tache, projet.
+    A2 : affectations (actives : a.utilisateur, a.date_affectation), developpeurs_disponibles (triés par nom).
+  Formulaires POST à la même adresse : champs action (affecter ou retirer) et utilisateur (identifiant du compte).
+{% endcomment %}
+
+{% block titre_onglet %}Affectation · {{ tache.nom_tache }}{% endblock %}
+{% block head %}<link href="{% static 'css/taches.css' %}" rel="stylesheet">{% endblock %}
+{% block surtitre %}{{ projet.code_projet }} · Affectation{% endblock %}
+{% block titre %}Développeurs affectés{% endblock %}
+{% block sous_titre %}Tâche <a class="lag-ariane__lien" href="{% url 'tache_detail' tache.pk %}">« {{ tache.nom_tache }} »</a>{% endblock %}
+{% block actions %}<a class="lag-bouton-secondaire" href="{% url 'tache_detail' tache.pk %}">Retour à la fiche</a>{% endblock %}
+
+{% block contenu %}
+<div class="lag-tache-affectation">
+  <section class="lag-carte lag-tache-carte" aria-labelledby="titre-affectes">
+    <div class="lag-tache-carte__entete">
+      <h2 class="lag-tache-carte__titre" id="titre-affectes">Affectés à cette tâche</h2>
+      <span class="lag-carte__compte">{{ affectations|length }} développeur{{ affectations|length|pluralize }}</span>
+    </div>
+
+    {% if affectations %}
+      <ul class="lag-tache-personnes lag-tache-personnes--actions">
+        {% for a in affectations %}
+          <li>
+            <span class="lag-avatar lag-avatar--{{ a.utilisateur.pk|stringformat:'d'|slice:'-1:' }}" aria-hidden="true">{{ a.utilisateur.first_name|slice:":1"|upper }}{{ a.utilisateur.last_name|slice:":1"|upper }}</span>
+            <span class="lag-tache-personnes__texte">
+              <strong>{{ a.utilisateur.first_name }} {{ a.utilisateur.last_name }}</strong>
+              <span class="lag-projet__aide">Développeur · affecté le {{ a.date_affectation|date:"j F Y"|premier }}</span>
+            </span>
+            <form method="post" action="">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="retirer">
+              <input type="hidden" name="utilisateur" value="{{ a.utilisateur.pk }}">
+              <button class="lag-bouton-danger lag-bouton--petit" type="submit">Retirer<span class="visually-hidden"> {{ a.utilisateur.first_name }} {{ a.utilisateur.last_name }}</span></button>
+            </form>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <div class="lag-etat-vide lag-etat-vide--dans-carte">
+        <span class="lag-etat-vide__icone" aria-hidden="true">
+          <svg width="44" height="44" viewBox="0 0 24 24" focusable="false"><circle cx="9" cy="8" r="3.4" fill="none" stroke="currentColor" stroke-width="1.6"></circle><path d="M3 19.5c.7-3.2 3.2-5 6-5s5.3 1.8 6 5M17 8.5v6M14 11.5h6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg>
+        </span>
+        <p class="lag-etat-vide__titre">Personne n'est affecté</p>
+        <p class="lag-etat-vide__texte">La tâche n'apparaît dans aucune feuille de temps tant qu'aucun développeur n'y est affecté.</p>
+      </div>
+    {% endif %}
+  </section>
+
+  <section class="lag-carte lag-tache-carte" aria-labelledby="titre-ajouter">
+    <h2 class="lag-tache-carte__titre" id="titre-ajouter">Ajouter un développeur</h2>
+    {% if tache.statut_tache == "TERMINEE" %}
+      <p class="lag-tache-vide">Cette tâche est terminée : elle ne peut plus recevoir de nouvelle affectation.</p>
+    {% elif developpeurs_disponibles %}
+      <form class="lag-tache-ajout-form" method="post" action="">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="affecter">
+        <div class="lag-groupe">
+          <label class="lag-libelle" for="id_utilisateur">Développeur</label>
+          <select class="lag-champ" id="id_utilisateur" name="utilisateur" required>
+            {% for d in developpeurs_disponibles %}
+              <option value="{{ d.pk }}">{{ d.first_name }} {{ d.last_name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <button class="lag-bouton-orange" type="submit">Affecter</button>
+      </form>
+    {% else %}
+      <p class="lag-tache-vide">Aucun développeur disponible : tous les développeurs actifs sont déjà affectés à cette tâche.</p>
+    {% endif %}
+
+    <ul class="lag-tache-regles">
+      <li>Le développeur affecté voit la tâche dans « Mes tâches » et dans sa feuille de temps.</li>
+      <li>Un développeur retiré ne peut plus saisir d'heures sur cette tâche ; ses heures déjà déclarées sont conservées.</li>
+    </ul>
+  </section>
+</div>
+{% endblock %}
