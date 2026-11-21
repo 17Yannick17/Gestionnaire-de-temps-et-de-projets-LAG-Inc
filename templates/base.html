@@ -58,11 +58,13 @@
               {% include "partials/onglet.html" with libelle="Tableau de bord" lien=u_tableau nom_route="tableau_de_bord" %}
               {% include "partials/onglet.html" with libelle="Projets" lien="" nom_route="" %}
               {% include "partials/onglet.html" with libelle="Modèles" lien="" nom_route="" %}
-              {% include "partials/onglet.html" with libelle="Approbations" lien="" nom_route="" %}
+              {% url "approbations" as u_approbations %}
+              {% include "partials/onglet.html" with libelle="Approbations" lien=u_approbations nom_route="approbations" %}
             {% else %}
               {% url "taches_liste" as u_taches %}
               {% include "partials/onglet.html" with libelle="Mes tâches" lien=u_taches nom_route="taches_liste" %}
-              {% include "partials/onglet.html" with libelle="Feuille de temps" lien="" nom_route="" %}
+              {% url "feuille_temps" as u_feuille %}
+              {% include "partials/onglet.html" with libelle="Feuille de temps" lien=u_feuille nom_route="feuille_semaine" %}
             {% endif %}
           </nav>
           {% endwith %}
