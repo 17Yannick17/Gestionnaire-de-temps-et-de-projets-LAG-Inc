@@ -1,0 +1,30 @@
+{% load dates heures %}
+{% comment %}
+  Une feuille dans la file des approbations (carte J3). Reçoit : feuille.
+  Toute la ligne mène au détail de la feuille ; le statut et la date changent selon qu'elle est à vérifier ou traitée.
+{% endcomment %}
+{% with employe=feuille.employe %}
+<li>
+  <a class="lag-file__lien" href="{% url 'feuille_detail' feuille.pk %}">
+    <span class="lag-avatar lag-avatar--{{ employe.pk|stringformat:'d'|slice:'-1:' }}" aria-hidden="true">{{ employe.first_name|slice:":1"|upper }}{{ employe.last_name|slice:":1"|upper }}</span>
+    <span class="lag-file__texte">
+      <span class="lag-file__nom">{{ employe.get_full_name|default:employe.email }}</span>
+      <span class="lag-file__detail">
+        <span class="lag-file__projet"><span class="lag-point lag-point--{{ feuille.projet.pk|stringformat:'d'|slice:'-1:' }}" aria-hidden="true"></span>{{ feuille.projet.code_projet }}</span>
+        · Semaine {{ feuille.semaine_numero }}, {{ feuille|periode_semaine }}
+      </span>
+      <span class="lag-file__quand">
+        {% if feuille.statut == "SOUMISE" %}
+          {% if feuille.date_soumission %}Soumise le {{ feuille.date_soumission|date:"j F à G \h i" }}{% endif %}
+        {% elif feuille.date_decision %}
+          {{ feuille.get_statut_display }} le {{ feuille.date_decision|date:"j F à G \h i" }}{% if feuille.approbateur %} par {{ feuille.approbateur.get_full_name|default:feuille.approbateur }}{% endif %}
+        {% endif %}
+      </span>
+    </span>
+    <span class="lag-file__fin">
+      {% if feuille.total_heures is not None %}<span class="lag-file__heures">{{ feuille.total_heures|heures|default:"0" }}&nbsp;h</span>{% endif %}
+      <span class="lag-statut lag-statut--feuille-{{ feuille.statut|lower }}">{{ feuille.get_statut_display }}</span>
+    </span>
+  </a>
+</li>
+{% endwith %}

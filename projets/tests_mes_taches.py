@@ -78,7 +78,7 @@ class MesTachesTests(TestCase):
         self.assertContains(self.reponse, f"Ma semaine {semaine['numero']}")
         self.assertContains(self.reponse, "saisies sur 40 h")
 
-    def test_boutons_de_saisie_desactives(self):
-        # L'écran de feuille de temps n'existe pas encore : les boutons ne mènent nulle part.
-        self.assertContains(self.reponse, "Continuer ma feuille")
-        self.assertContains(self.reponse, 'class="lag-bouton-saisir" type="button" disabled', count=2)
+    def test_boutons_de_saisie_menent_a_la_feuille(self):
+        # Sprint 4 (carte J3) : « Continuer ma feuille » et « Saisir » ouvrent la feuille de la semaine.
+        self.assertContains(self.reponse, f'href="{reverse("feuille_temps")}">Continuer ma feuille</a>')
+        self.assertContains(self.reponse, f'class="lag-bouton-saisir" href="{reverse("feuille_temps")}#ligne-t', count=2)

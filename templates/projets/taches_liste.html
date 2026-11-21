@@ -7,8 +7,8 @@
     taches_actives  : celles qui ne sont pas terminées ; taches_fermees : les terminées (consultation seulement) ;
     semaine         : carte « Ma semaine » (numéro, dates, statut des feuilles, heures saisies sur 40 h, jours vides).
   Chaque tâche porte heures_reelles (somme de ses saisies), avancement (en %) et depasse (au-delà de 100 %).
-  Les heures sont lues dans les feuilles de temps ; l'écran de saisie viendra au prochain sprint :
-  d'ici là, « Continuer ma feuille » et « Saisir » restent désactivés.
+  Les heures sont lues dans les feuilles de temps. « Continuer ma feuille » ouvre la feuille de la semaine en cours
+  (route feuille_temps, Sprint 4) ; « Saisir » l'ouvre sur la ligne de la tâche (#ligne-t<id>).
   Le code de tâche de la maquette (« 2.1.2 ») demandera un champ en base.
 {% endcomment %}
 
@@ -48,7 +48,7 @@
       {% endif %}
     </div>
 
-    <button class="lag-bouton-orange lag-semaine__action" type="button" disabled aria-describedby="note-saisie">Continuer ma feuille</button>
+    <a class="lag-bouton-orange lag-semaine__action" href="{% url 'feuille_temps' %}">Continuer ma feuille</a>
   </section>
 
   {# Tâches ouvertes à la saisie (maquette 29, « Tâches actives »). #}
@@ -108,7 +108,7 @@
                     <span class="lag-taches__secondaire">Sans estimation</span>
                   {% endif %}
                 </td>
-                <td><button class="lag-bouton-saisir" type="button" disabled aria-describedby="note-saisie">Saisir<span class="visually-hidden"> des heures sur {{ tache.nom_tache }}</span></button></td>
+                <td><a class="lag-bouton-saisir" href="{% url 'feuille_temps' %}#ligne-t{{ tache.pk }}">Saisir<span class="visually-hidden"> des heures sur {{ tache.nom_tache }}</span></a></td>
               </tr>
             {% endfor %}
           </tbody>
@@ -117,7 +117,7 @@
     {% else %}
       <p class="lag-vide">Aucune tâche active : toutes vos tâches affectées sont terminées.</p>
     {% endif %}
-    <p class="lag-taches__pied" id="note-saisie">Les heures affichées viennent de vos feuilles de temps. La saisie (« Continuer ma feuille », « Saisir ») arrive avec l'écran de feuille de temps.</p>
+    <p class="lag-taches__pied">Les heures affichées viennent de vos feuilles de temps. « Saisir » ouvre la feuille de la semaine sur la ligne de la tâche.</p>
   </section>
 
   {% if taches_fermees %}
