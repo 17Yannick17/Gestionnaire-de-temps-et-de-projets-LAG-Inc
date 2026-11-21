@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% comment %}
+  Page provisoire des écrans du Sprint 4 (carte A1). Les vues affichent le gabarit de Julien
+  dès qu'il existe (render reçoit une liste de gabarits) ; sinon, cette page.
+  Variables : titre_ecran, cartes (les cartes qui livreront l'écran).
+  Elle peut être supprimée quand tous les écrans du Sprint 4 sont fusionnés.
+{% endcomment %}
+
+{% block titre_onglet %}{{ titre_ecran }}{% endblock %}
+{% block surtitre %}Sprint 4{% endblock %}
+{% block titre %}{{ titre_ecran }}{% endblock %}
+{% block sous_titre %}Écran à venir (cartes {{ cartes }}).{% endblock %}
+
+{% block contenu %}
+<section class="lag-carte">
+  <p class="lag-vide">L'adresse et les droits d'accès de cet écran sont en place. Son contenu arrive avec les cartes {{ cartes }}.</p>
+</section>
+{% endblock %}
