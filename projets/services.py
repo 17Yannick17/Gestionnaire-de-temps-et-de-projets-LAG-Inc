@@ -1,6 +1,10 @@
 
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
+from dataclasses import dataclass, field
+from decimal import Decimal
+from django.db.models import Sum
+from temps.models import SaisieTemps
 
 from .models import Tache, Affectation
 from comptes.models import Role
@@ -166,3 +170,108 @@ def retirer(*, acteur, tache, developpeur):
     affectation.save(update_fields=["est_active"])
 
     return affectation
+
+
+@dataclass
+class NoeudTache:
+    """
+    Représente une tâche dans l'arborescence.
+    """
+    tache: Tache
+    niveau: int
+    heures_estimees: Decimal
+    heures_saisies: Decimal = Decimal("0")
+    enfants: list = field(default_factory=list)
+
+
+def arbre_du_projet(projet):
+    """
+    Construit l'arborescence des tâches d'un projet
+    et calcule les heures sans double comptage.
+
+    Retourne : (racines, total_saisi)
+    """
+
+    # Récupérer toutes les tâches du projet
+    taches = list(
+        Tache.objects.filter(projet=projet)
+        .order_by("nom_tache", "pk")
+    )
+
+    # Calculer les heures directement saisies par tâche
+    heures_directes = {
+        ligne["tache_id"]: ligne["total"]
+        for ligne in (
+            SaisieTemps.objects
+            .filter(tache__projet=projet)
+            .values("tache_id")
+            .annotate(total=Sum("heures_travaillees"))
+        )
+    }
+
+    # Construire les noeuds
+    noeuds = {}
+
+    for tache in taches:
+        noeuds[tache.pk] = NoeudTache(
+            tache=tache,
+            niveau=0,
+            heures_estimees=tache.heures_estimees,
+            heures_saisies=heures_directes.get(
+                tache.pk, Decimal("0")
+            )
+        )
+
+    # Relier les sous-tâches à leurs parents
+    racines = []
+
+    for tache in taches:
+        noeud = noeuds[tache.pk]
+        parent_id = tache.tache_parente_id
+
+        if parent_id in noeuds:
+            noeuds[parent_id].enfants.append(noeud)
+        else:
+            racines.append(noeud)
+
+    # Cumuler les heures des sous-tâches
+    visites = set()
+
+    def totaliser(noeud, niveau, ancetres):
+        identifiant = noeud.tache.pk
+
+        if identifiant in ancetres:
+            raise ValidationError(
+                "Cycle détecté dans l'arborescence."
+            )
+
+        noeud.niveau = niveau
+        visites.add(identifiant)
+
+        for enfant in noeud.enfants:
+            totaliser(
+                enfant,
+                niveau + 1,
+                ancetres | {identifiant}
+            )
+
+            noeud.heures_saisies += (
+                enfant.heures_saisies
+            )
+
+    for racine in racines:
+        totaliser(racine, 0, set())
+
+    if len(visites) != len(noeuds):
+        raise ValidationError(
+            "Hiérarchie des tâches invalide."
+        )
+
+    # Total global : chaque saisie est comptée une fois
+    total_saisi = sum(
+        heures_directes.values(),
+        Decimal("0")
+    )
+
+    return racines, total_saisi
+
