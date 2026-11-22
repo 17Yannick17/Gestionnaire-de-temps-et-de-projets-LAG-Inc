@@ -46,25 +46,26 @@ class EcransArbreKanbanTests(TestCase):
         requete.user = utilisateur
         return requete
 
-    # ---- Avec les vues actuelles (données de A1) ----
+    # ---- Avec les vues branchées par A2 ----
 
-    def test_arborescence_avant_A2(self):
+    def test_arborescence_reliee_aux_taches(self):
         self.client.force_login(self.gestionnaire)
         reponse = self.client.get(reverse("projet_arborescence", args=[self.projet.pk]))
         self.assertTemplateUsed(reponse, "projets/arborescence.html")
-        self.assertContains(reponse, "La structure du projet s'affichera ici")
+        self.assertContains(reponse, "1.1.1 Écran Demandes</a>")
         self.assertContains(reponse, reverse("tache_creer", args=[self.projet.pk]))
 
-    def test_kanban_avant_A2(self):
+    def test_kanban_relie_aux_taches(self):
         self.client.force_login(self.gestionnaire)
         reponse = self.client.get(reverse("projet_kanban", args=[self.projet.pk]))
         self.assertTemplateUsed(reponse, "projets/kanban.html")
-        self.assertContains(reponse, "Le tableau Kanban s'affichera ici")
+        self.assertContains(reponse, 'class="lag-kanban__colonne ', count=4)
+        self.assertContains(reponse, reverse("tache_statut", args=[self.ecran.pk]))
 
     def test_lecture_seule_pour_un_autre_gestionnaire(self):
         self.client.force_login(self.autre_gestionnaire)
         reponse = self.client.get(reverse("projet_kanban", args=[self.projet.pk]))
-        self.assertContains(reponse, "lecture seule")
+        self.assertContains(reponse, "Lecture seule")
         self.assertNotContains(reponse, "+ Créer une tâche")
 
     # ---- Avec les données de A2 (simulées, noms du contrat) ----

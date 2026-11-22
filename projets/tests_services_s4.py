@@ -267,6 +267,30 @@ class ServicesTachesTests(TestCase):
                 developpeur=self.dev
             )
 
+    # TEST 6 bis (carte A2) : statut initial et tâche terminée
+
+    def test_statut_initial_choisi(self):
+        tache = self.creer(statut_tache=Tache.Statut.ACTIVE)
+
+        self.assertEqual(tache.statut_tache, Tache.Statut.ACTIVE)
+
+        with self.assertRaises(ValidationError):
+            self.creer(statut_tache="FINIE")
+
+    def test_tache_terminee_sans_nouvelle_affectation(self):
+        tache = self.creer(statut_tache=Tache.Statut.TERMINEE)
+
+        with self.assertRaises(ValidationError):
+            affecter(
+                acteur=self.gestionnaire,
+                tache=tache,
+                developpeur=self.dev
+            )
+
+        self.assertFalse(
+            Affectation.objects.filter(tache=tache).exists()
+        )
+
     # TEST 7 : Arborescence et heures
 
     def test_arborescence_sans_double_comptage(self):

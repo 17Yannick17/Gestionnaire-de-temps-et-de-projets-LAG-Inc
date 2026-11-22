@@ -2,7 +2,7 @@
 
 Ce document complète le contrat C0. Il fixe, pour chaque écran du Sprint 4, l'adresse, le nom de la route, le gabarit, les droits d'accès et les données envoyées au gabarit. Pour changer un nom ci-dessous, on modifie d'abord ce fichier, dans la même PR que le code.
 
-Légende : les données marquées **A1** sont déjà envoyées ; les autres arrivent avec la carte indiquée. En attendant, les gabarits peuvent utiliser des données fictives portant exactement ces noms.
+Légende : les données marquées **A1** et **A2** sont envoyées ; les autres arrivent avec la carte indiquée. En attendant, les gabarits peuvent utiliser des données fictives portant exactement ces noms.
 
 ---
 
@@ -52,7 +52,7 @@ Légende : les données marquées **A1** sont déjà envoyées ; les autres arri
 | Tâche (`tache.statut_tache`) | `EN_ATTENTE`, `ACTIVE`, `EN_REVISION`, `TERMINEE` | `{{ tache.get_statut_tache_display }}` |
 | Feuille (`feuille.statut`) | `BROUILLON`, `SOUMISE`, `APPROUVEE`, `REFUSEE` | `{{ feuille.get_statut_display }}` |
 
-Une nouvelle tâche est `EN_ATTENTE` (US-14). Une tâche `TERMINEE` n'accepte plus d'heures (US-16). Une feuille `APPROUVEE` est verrouillée (US-44) ; une feuille `REFUSEE` redevient modifiable (US-43).
+Une nouvelle tâche est `EN_ATTENTE` si aucun autre statut n'est choisi (US-14). Une tâche `TERMINEE` n'accepte plus d'heures (US-16). Une feuille `APPROUVEE` est verrouillée (US-44) ; une feuille `REFUSEE` redevient modifiable (US-43).
 
 ---
 
@@ -68,7 +68,9 @@ Une nouvelle tâche est `EN_ATTENTE` (US-14). Une tâche `TERMINEE` n'accepte pl
 
 - Le formulaire est envoyé en POST à la même adresse (`action=""` garde le `?parent=`).
 - Une parente d'un autre projet donne une page introuvable (404).
-- Après l'enregistrement : redirection vers `tache_detail` de la nouvelle tâche, avec le message « Tâche <nom> créée. ».
+- Après l'enregistrement : redirection vers `tache_detail` de la nouvelle tâche, avec le message « Tâche « <nom> » créée. ».
+- La tâche est créée par `creer_tache` (Y1) avec le statut choisi (paramètre `statut_tache`, `EN_ATTENTE` par défaut).
+- Laissés vides, `heures_estimees` vaut 0 et `statut_tache` vaut `EN_ATTENTE`.
 
 ### Fiche d'une tâche — `tache_detail` (US-12, US-18, US-46)
 
@@ -80,7 +82,7 @@ Une nouvelle tâche est `EN_ATTENTE` (US-14). Une tâche `TERMINEE` n'accepte pl
 | `chemin` | les tâches parentes, de la plus haute à la parente directe (fil d'Ariane) | A2 |
 | `sous_taches` | les sous-tâches directes | A2 |
 | `affectations` | les affectations actives : `a.utilisateur`, `a.date_affectation` | A2 |
-| `heures_saisies` | total des heures saisies sur cette tâche | A2 |
+| `heures_saisies` | heures saisies sur cette tâche et toutes ses sous-tâches, chaque saisie comptée une fois (même total que l'arborescence) | A2 |
 | `statuts` | liste `(code, libellé)` des quatre statuts, pour le changement de statut | A2 |
 
 Boutons (si `peut_modifier`) : ajouter une sous-tâche, affecter (`tache_affectations`), changer le statut (formulaire POST vers `tache_statut`).
@@ -101,6 +103,7 @@ Boutons (si `peut_modifier`) : ajouter une sous-tâche, affecter (`tache_affecta
 
 - Formulaire POST à la même adresse, champs `action` (`affecter` ou `retirer`) et `utilisateur` (identifiant du compte).
 - Retirer une affectation la désactive sans supprimer les heures déjà saisies.
+- Une tâche `TERMINEE` ne reçoit plus de nouvelle affectation : `affecter` (Y1) refuse et la vue affiche son message.
 - Après : retour sur la même page, avec un message.
 
 ### Arborescence — `projet_arborescence` (US-11, US-28)
@@ -121,6 +124,8 @@ Un nœud contient : `noeud.tache`, `noeud.niveau` (0 pour le premier niveau), `n
 | `projet` | le projet | A1 |
 | `peut_modifier` | vrai pour le gestionnaire du projet et l'admin ; sinon tableau en lecture seule | A1 |
 | `colonnes` | quatre colonnes dans l'ordre En attente, Active, En révision, Terminée : `colonne.code`, `colonne.libelle`, `colonne.taches` (triées par échéance, puis par nom) | A2 |
+
+- Chaque tâche porte aussi `tache.heures_saisies` (heures saisies sur la tâche elle-même) et ses affectations préchargées : les filtres de `projets/templatetags/projet_vues.py` les reprennent sans relire la base.
 
 ### Feuille de temps — `feuille_semaine` (US-30 à 37, 43, 44)
 
