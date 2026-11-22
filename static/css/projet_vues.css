@@ -110,6 +110,33 @@
   color: var(--lag-sapin);
 }
 
+/* Bouton clair sur le bandeau (« Modifier le projet », « Enregistrer comme modèle ») : contour blanc, maquette 26 */
+.lag-bouton-clair {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  padding: 0 24px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .4);
+  font: 600 14px/1 var(--lag-police-texte);
+  white-space: nowrap;
+  color: #fff;
+  text-decoration: none;
+}
+
+a.lag-bouton-clair:hover {
+  background: rgba(255, 255, 255, .08);
+  color: #fff;
+}
+
+/* Écran pas encore disponible : style inactif de la maquette */
+.lag-bouton-clair[aria-disabled="true"] {
+  background: rgba(255, 255, 255, .1);
+  color: var(--lag-role);
+  cursor: not-allowed;
+}
+
 /* Icônes des statuts de tâche (lecture, pause, œil, drapeau), dessinées en masque pour prendre la couleur du texte */
 .lag-icone-statut {
   display: inline-block;

@@ -107,6 +107,33 @@ def kanban_maquette(colonnes):
     return resultat
 
 
+@register.filter
+def numeroter(arbre, projet):
+    """
+    Arborescence comme la maquette 26 : chaque nœud reçoit code_wbs (« 2.1.2 »), estime_total (son estimé, ou pour
+    une tâche parente la somme de ses sous-tâches) et depasse (réel supérieur à l'estimé) ; les nœuds sont triés
+    par numéro WBS, comme sur le Kanban.
+    """
+    codes = codes_wbs(projet)
+
+    def cle(noeud):
+        return [int(n) for n in codes.get(noeud.tache.pk, "0").split(".")]
+
+    def parcourir(noeuds):
+        noeuds = sorted(noeuds, key=cle)
+        for noeud in noeuds:
+            noeud.code_wbs = codes.get(noeud.tache.pk, "")
+            noeud.enfants = parcourir(noeud.enfants)
+            if noeud.enfants:
+                noeud.estime_total = sum((e.estime_total for e in noeud.enfants), Decimal(0))
+            else:
+                noeud.estime_total = noeud.heures_estimees or Decimal(0)
+            noeud.depasse = (noeud.heures_saisies or 0) > noeud.estime_total
+        return noeuds
+
+    return parcourir(list(arbre))
+
+
 def _rang(code):
     return ORDRE_MAQUETTE.index(code) if code in ORDRE_MAQUETTE else len(ORDRE_MAQUETTE)
 

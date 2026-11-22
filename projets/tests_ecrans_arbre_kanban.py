@@ -84,6 +84,13 @@ class EcransArbreKanbanTests(TestCase):
         self.assertIn("Dépassement", html)  # 92,5 h saisies sur 80 h estimées
         self.assertIn("Fermée", html)       # la tâche terminée
         self.assertIn("39 %", html)         # 92,5 h sur un budget de 240 h
+        # Maquette 26 : numéros WBS, estimé des parentes = somme des sous-tâches, colonne Affectés, boutons du projet.
+        self.assertIn("1 · Développement</a>", html)
+        self.assertIn("1.1.1 Écran Demandes</a>", html)
+        self.assertIn("Voir les sous-tâches", html)
+        self.assertIn('<td class="lag-arbre__nombre">6&nbsp;h</td>', html)  # « Gestion des rôles » : 6 h de sa sous-tâche
+        self.assertIn("Modifier le projet", html)
+        self.assertIn("Enregistrer comme modèle", html)
         # Pas de « + Sous-tâche » sur une tâche terminée.
         self.assertNotIn(f"?parent={self.ecran.pk}", html)
         self.assertIn(f"?parent={self.roles.pk}", html)

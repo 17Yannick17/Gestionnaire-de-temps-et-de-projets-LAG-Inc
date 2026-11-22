@@ -1,9 +1,16 @@
 {% comment %}
   Boutons de l'en-tête des vues d'un projet (maquette v3, écrans 26 et 41) : bascule Arborescence / Kanban,
-  puis « + Créer une tâche » pour le gestionnaire du projet. Reçoit : projet, vue (« arborescence » ou « kanban »), peut_modifier.
+  puis, pour le gestionnaire du projet, « Modifier le projet » et « Enregistrer comme modèle » (arborescence seulement) et « + Créer une tâche ». Reçoit : projet, vue (« arborescence » ou « kanban »), peut_modifier.
 {% endcomment %}
 <nav class="lag-bascule-vue" aria-label="Vue du projet">
   <a class="lag-bascule-vue__lien{% if vue == 'arborescence' %} lag-bascule-vue__lien--actif{% endif %}" href="{% url 'projet_arborescence' projet.pk %}"{% if vue == 'arborescence' %} aria-current="page"{% endif %}>Arborescence</a>
   <a class="lag-bascule-vue__lien{% if vue == 'kanban' %} lag-bascule-vue__lien--actif{% endif %}" href="{% url 'projet_kanban' projet.pk %}"{% if vue == 'kanban' %} aria-current="page"{% endif %}>Kanban</a>
 </nav>
+{% if peut_modifier and vue == "arborescence" %}
+  {# Maquette 26 : boutons du projet. Leurs écrans n'existent pas encore : boutons inactifs tant que la route manque. #}
+  {% url "projet_modifier" projet.pk as u_modifier %}
+  {% url "projet_modele" projet.pk as u_modele %}
+  {% if u_modifier %}<a class="lag-bouton-clair" href="{{ u_modifier }}">Modifier le projet</a>{% else %}<span class="lag-bouton-clair" aria-disabled="true" title="Écran à venir">Modifier le projet</span>{% endif %}
+  {% if u_modele %}<a class="lag-bouton-clair" href="{{ u_modele }}">Enregistrer comme modèle</a>{% else %}<span class="lag-bouton-clair" aria-disabled="true" title="Écran à venir">Enregistrer comme modèle</span>{% endif %}
+{% endif %}
 {% if peut_modifier %}<a class="lag-bouton-orange" href="{% url 'tache_creer' projet.pk %}">+ Créer une tâche</a>{% endif %}

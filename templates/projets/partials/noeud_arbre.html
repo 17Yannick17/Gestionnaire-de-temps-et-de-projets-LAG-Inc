@@ -1,39 +1,55 @@
+{% load heures projet_vues %}
 {% comment %}
-  Une ligne de l'arborescence (carte J2), puis, récursivement, les lignes de ses sous-tâches.
-  Reçoit : noeud (tache, niveau, enfants, heures_estimees, heures_saisies), ancetres (identifiants des tâches
-  parentes, séparés par des espaces, pour replier une branche), peut_modifier, projet.
-  Le nom du gabarit passe par une variable : Django charge alors l'inclusion récursive au moment du rendu.
+  Une ligne de l'arborescence (maquette v3, écran 26), puis, récursivement, les lignes de ses sous-tâches.
+  Reçoit : noeud (tache, niveau, enfants, heures_saisies, et code_wbs, estime_total, depasse posés par le filtre
+  numeroter), ancetres (identifiants des tâches parentes, séparés par des espaces, pour replier une branche),
+  peut_modifier, projet. Le nom du gabarit passe par une variable : Django charge alors l'inclusion récursive au rendu.
 {% endcomment %}
 {% with tache=noeud.tache pk=noeud.tache.pk|stringformat:"d" %}
 {# Identifiants préfixés par « t » : sans lettre, le filtre add additionnerait les nombres au lieu de les mettre bout à bout. #}
 {% with cle="t"|add:pk %}
-<tr class="lag-arbre__ligne{% if noeud.enfants %} lag-arbre__ligne--parente{% endif %}{% if tache.statut_tache == 'TERMINEE' %} lag-arbre__ligne--fermee{% endif %}"
+<tr class="lag-arbre__ligne{% if noeud.enfants %} lag-arbre__ligne--parente{% endif %}{% if noeud.niveau == 0 %} lag-arbre__ligne--lot{% endif %}"
     data-noeud="{{ cle }}" data-ancetres="{{ ancetres }}">
   <th scope="row">
     <div class="lag-arbre__tache" style="--niveau: {{ noeud.niveau }}">
       {% if noeud.enfants %}
         <button class="lag-arbre__basculer" type="button" aria-expanded="true" data-basculer="{{ cle }}">
-          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>
-          <span class="visually-hidden">Replier ou déplier « {{ tache.nom_tache }} »</span>
+          <svg width="8" height="12" viewBox="0 0 8 12" aria-hidden="true" focusable="false"><path d="M2 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          <span class="visually-hidden">Afficher ou masquer les sous-tâches de {{ tache.nom_tache }}</span>
         </button>
       {% else %}
-        <span class="lag-arbre__puce" aria-hidden="true"></span>
+        <span class="lag-arbre__puce" aria-hidden="true"><span></span></span>
       {% endif %}
-      <a class="lag-arbre__nom" href="{% url 'tache_detail' tache.pk %}">{{ tache.nom_tache }}</a>
-      {% if tache.statut_tache == "TERMINEE" %}<span class="lag-arbre__fermee">Fermée</span>{% endif %}
+      <a class="lag-arbre__nom" href="{% url 'tache_detail' tache.pk %}">{% if noeud.code_wbs %}{{ noeud.code_wbs }}{% if noeud.niveau == 0 %} · {% else %} {% endif %}{% endif %}{{ tache.nom_tache }}</a>
     </div>
   </th>
   <td><span class="lag-statut lag-statut--{{ tache.statut_tache|lower }}">{{ tache.get_statut_tache_display }}</span></td>
-  <td class="lag-tableau__nombre">{{ noeud.heures_estimees|floatformat:"-1" }}&nbsp;h</td>
-  <td class="lag-tableau__nombre{% if noeud.heures_saisies > noeud.heures_estimees %} lag-arbre__depasse{% endif %}">
-    {% if noeud.heures_saisies > noeud.heures_estimees %}<span aria-hidden="true">▲ </span><span class="visually-hidden">Dépassement : </span>{% endif %}{{ noeud.heures_saisies|floatformat:"-1" }}&nbsp;h
+  <td>
+    {% if noeud.enfants %}
+      <span class="lag-arbre__discret">Voir les sous-tâches</span>
+    {% else %}
+      {% with gens=tache|affectes %}
+        {% if gens %}
+          <span class="lag-arbre__gens">
+            <span class="lag-arbre__avatars" aria-hidden="true">{% for compte in gens|slice:":3" %}<span class="lag-avatar lag-avatar--{{ compte.pk|stringformat:'d'|slice:'-1:' }}">{{ compte|initiales }}</span>{% endfor %}</span>
+            <span class="lag-arbre__noms">{% for compte in gens %}{{ compte|nom_court }}{% if not forloop.last %}, {% endif %}{% endfor %}</span>
+          </span>
+        {% else %}
+          <span class="lag-arbre__discret">Non affectée</span>
+        {% endif %}
+      {% endwith %}
+    {% endif %}
+  </td>
+  <td class="lag-arbre__nombre">{{ noeud.estime_total|heures|default:"0" }}&nbsp;h</td>
+  <td class="lag-arbre__nombre lag-arbre__reel">
+    {% if noeud.depasse %}<span class="lag-arbre__triangle" role="img" aria-label="Dépassement"></span>{% endif %}{{ noeud.heures_saisies|heures|default:"0" }}&nbsp;h
   </td>
   <td class="lag-arbre__actions">
-    {% if peut_modifier %}
-      {% if tache.statut_tache != "TERMINEE" %}
-        <a href="{% url 'tache_creer' projet.pk %}?parent={{ tache.pk }}">+ Sous-tâche<span class="visually-hidden"> de {{ tache.nom_tache }}</span></a>
-      {% endif %}
-      <a href="{% url 'tache_affectations' tache.pk %}">Affecter<span class="visually-hidden"> des développeurs à {{ tache.nom_tache }}</span></a>
+    {% if tache.statut_tache == "TERMINEE" %}
+      <span class="lag-arbre__fermee">Fermée</span>
+    {% elif peut_modifier %}
+      <a class="lag-arbre__ajouter" href="{% url 'tache_creer' projet.pk %}?parent={{ tache.pk }}">+ Ajouter<span class="visually-hidden"> une sous-tâche à {{ noeud.code_wbs }} {{ tache.nom_tache }}</span></a>
+      <a class="lag-arbre__affecter" href="{% url 'tache_affectations' tache.pk %}">Affecter<span class="visually-hidden"> des développeurs à {{ noeud.code_wbs }} {{ tache.nom_tache }}</span></a>
     {% endif %}
   </td>
 </tr>

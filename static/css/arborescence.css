@@ -1,61 +1,139 @@
 /*
-  Arborescence des tâches d'un projet (carte J2 du Sprint 4), maquette v3, écran 26.
-  Chargé par templates/projets/arborescence.html (bloc head). Réutilise les composants de lag.css.
+  Arborescence des tâches d'un projet (cartes J2 et J3 du Sprint 4), maquette v3, écran 26.
+  Chargé par templates/projets/arborescence.html, avec projet_vues.css (en-tête commun avec le Kanban).
 */
 
-/* Résumé du projet */
+/* ===== Résumé du projet : description, état, budget d'heures ===== */
 .lag-arbre-resume {
-  display: grid;
-  grid-template-columns: minmax(0, 1.4fr) auto minmax(0, 1.2fr);
-  align-items: start;
-  gap: 24px;
-  padding: 20px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  padding: 0;
+  overflow: hidden;
+}
+
+.lag-arbre-resume__bloc {
+  min-width: 0;
+  padding: 24px;
+}
+
+.lag-arbre-resume__bloc--description {
+  flex: 2 1 380px;
+}
+
+.lag-arbre-resume__bloc--etat {
+  flex: 1 1 160px;
+  border-left: 1px solid var(--lag-separateur);
+}
+
+.lag-arbre-resume__bloc--budget {
+  flex: 1.5 1 280px;
+  border-left: 1px solid var(--lag-separateur);
 }
 
 .lag-arbre-resume__etiquette {
-  margin: 0 0 6px;
-  font: 500 11px var(--lag-police-mono);
-  letter-spacing: .1em;
+  margin: 0;
+  font: 600 12px var(--lag-police-texte);
+  letter-spacing: .06em;
   text-transform: uppercase;
   color: var(--lag-etiquette);
 }
 
+.lag-arbre-resume__bloc--etat .lag-statut {
+  margin-top: 12px;
+}
+
 .lag-arbre-resume__texte {
-  margin: 0;
+  margin: 8px 0 0;
   font-size: 14px;
   line-height: 1.5;
-  color: var(--lag-texte-info);
+  color: var(--lag-texte);
+}
+
+.lag-arbre-resume__ligne {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.lag-arbre-resume__part {
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: var(--lag-doux);
+  font: 600 14px/1.5 var(--lag-police-texte);
+  color: var(--lag-primaire);
 }
 
 .lag-arbre-resume__budget {
-  margin: 0 0 8px;
-  font-size: 13px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  margin: 8px 0 0;
+  font-size: 14px;
   color: var(--lag-texte-2);
 }
 
 .lag-arbre-resume__budget strong {
-  margin-right: 4px;
-  font: 700 20px var(--lag-police-titre);
+  font: 800 32px/1 var(--lag-police-titre);
+  font-stretch: 75%;
+  letter-spacing: .005em;
   color: var(--lag-texte);
 }
 
-.lag-barre-progres--depasse > span {
-  background: var(--lag-texte);
+.lag-arbre-resume__barre {
+  display: block;
+  height: 8px;
+  margin-top: 12px;
+  border-radius: 999px;
+  background: #E3F0ED;
+  overflow: hidden;
 }
 
-/* Boutons Tout déplier / Tout replier */
+.lag-arbre-resume__barre span {
+  display: block;
+  max-width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #5FC9B5, var(--lag-primaire));
+}
+
+/* ===== Structure du projet ===== */
+.lag-arbre-carte {
+  padding: 0;
+  border: 1px solid var(--lag-lisere);
+  box-shadow: none;
+  overflow: hidden;
+}
+
+.lag-arbre-carte__entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 24px;
+}
+
+.lag-arbre-carte__titre {
+  margin: 0;
+  font: 600 16px var(--lag-police-texte);
+  letter-spacing: -.01em;
+  color: var(--lag-texte);
+}
+
 .lag-arbre__boutons {
   display: flex;
-  gap: 6px;
+  gap: 8px;
 }
 
 .lag-arbre__bouton {
-  height: 34px;
-  padding: 0 14px;
-  border: 1.5px solid var(--lag-bordure);
+  height: 36px;
+  padding: 0 16px;
+  border: 1px solid var(--lag-lisere);
   border-radius: 999px;
-  background: var(--lag-carte);
-  font: 600 13px var(--lag-police-texte);
+  background: #fff;
+  font: 600 14px var(--lag-police-texte);
   color: var(--lag-texte);
   cursor: pointer;
 }
@@ -64,26 +142,88 @@
   background: var(--lag-bandeau);
 }
 
-/* Tableau de l'arbre */
 /* Zone de défilement positionnée : les textes réservés aux lecteurs d'écran (position absolue)
    y restent, au lieu d'élargir la page sur un téléphone. */
 .lag-tableau-defilement:has(> .lag-arbre) {
   position: relative;
 }
 
+/* Tableau : colonnes Tâche, Statut, Affectés, Estimé, Réel, Actions */
 .lag-arbre {
-  min-width: 760px;
+  width: 100%;
+  min-width: 900px;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font: 500 14px/1.5 var(--lag-police-texte);
+  color: var(--lag-texte);
+}
+
+/* Grille de la maquette : Tâche 2,4 fr, Statut 128 px, Affectés 1,3 fr, Estimé et Réel 76 px, Actions 224 px,
+   12 px entre les colonnes (6 px de chaque côté). La colonne Tâche prend le reste. */
+.lag-arbre__col-statut { width: 140px; }
+.lag-arbre__col-affectes { width: 19.3%; }
+.lag-arbre__col-nombre { width: 88px; }
+.lag-arbre__col-actions { width: 254px; }
+
+.lag-arbre th,
+.lag-arbre td {
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.lag-arbre th:first-child,
+.lag-arbre td:first-child {
+  padding-left: 24px;
+}
+
+.lag-arbre th:last-child,
+.lag-arbre td:last-child {
+  padding-right: 24px;
+}
+
+.lag-arbre thead th {
+  padding-top: 12px;
+  padding-bottom: 12px;
+  border-top: 1px solid var(--lag-bandeau-bord);
+  border-bottom: 1px solid var(--lag-bandeau-bord);
+  background: var(--lag-bandeau);
+  font: 500 14px/1.5 var(--lag-police-texte);
+  color: var(--lag-etiquette);
 }
 
 .lag-arbre tbody tr {
-  height: 52px;
+  height: 54px;
+  border-bottom: 1px solid var(--lag-separateur);
 }
 
+.lag-arbre tbody tr[hidden] {
+  display: none;
+}
+
+/* Tâches de premier niveau (lots) : fond teinté */
+.lag-arbre__ligne--lot {
+  background: #F7FBFA;
+}
+
+.lag-arbre .lag-arbre__nombre {
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Tâches parentes en gras : nom, estimé et réel */
+.lag-arbre__ligne--parente .lag-arbre__nom,
+.lag-arbre__ligne--parente .lag-arbre__nombre {
+  font-weight: 700;
+}
+
+/* Colonne Tâche : retrait par niveau, chevron ou puce, puis numéro WBS et nom */
 .lag-arbre__tache {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding-left: calc(var(--niveau, 0) * 26px);
+  min-width: 0;
+  padding-left: calc(var(--niveau, 0) * 24px);
 }
 
 .lag-arbre__basculer {
@@ -95,104 +235,209 @@
   height: 28px;
   padding: 0;
   border: 0;
-  border-radius: 8px;
-  background: var(--lag-doux);
-  color: var(--lag-sapin);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--lag-primaire);
   cursor: pointer;
 }
 
-.lag-arbre__basculer svg {
-  transition: transform .15s ease;
-}
-
-.lag-arbre__basculer[aria-expanded="false"] svg {
-  transform: rotate(-90deg);
-}
-
 .lag-arbre__basculer:hover {
-  background: var(--lag-tache-active-fond);
+  background: var(--lag-doux);
+}
+
+.lag-arbre__basculer svg {
+  transition: transform .15s;
+}
+
+.lag-arbre__basculer[aria-expanded="true"] svg {
+  transform: rotate(90deg);
 }
 
 .lag-arbre__puce {
+  display: flex;
   flex: none;
+  justify-content: center;
   width: 28px;
-  height: 28px;
-  background: radial-gradient(circle, var(--lag-bordure) 3px, transparent 4px);
+}
+
+.lag-arbre__puce span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #B9D8D2;
 }
 
 .lag-arbre__nom {
-  font: 500 14px var(--lag-police-texte);
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   color: var(--lag-texte);
   text-decoration: none;
 }
 
-.lag-arbre__nom:hover {
+.lag-arbre__nom:hover,
+.lag-arbre__nom:focus-visible {
   color: var(--lag-primaire);
   text-decoration: underline;
+  text-decoration-color: #9FD3C8;
+  text-underline-offset: 4px;
 }
 
-/* Tâches parentes en gras (maquette : estimé et réel des parentes en gras) */
-.lag-arbre__ligne--parente .lag-arbre__nom,
-.lag-arbre__ligne--parente .lag-tableau__nombre {
-  font-weight: 700;
+/* Colonne Affectés */
+.lag-arbre__discret {
+  color: var(--lag-etiquette);
 }
 
-.lag-arbre__ligne--fermee .lag-arbre__nom {
-  color: var(--lag-texte-2);
+.lag-arbre__gens {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.lag-arbre__avatars {
+  display: flex;
+  flex: none;
+}
+
+.lag-arbre__avatars .lag-avatar {
+  width: 28px;
+  height: 28px;
+  border: 2px solid #fff;
+  font-size: 12px;
+  box-shadow: none;
+}
+
+.lag-arbre__avatars .lag-avatar + .lag-avatar {
+  margin-left: -4px;
+}
+
+.lag-arbre__noms {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Réel au-delà de l'estimé : triangle sapin devant le nombre */
+.lag-arbre__reel {
+  color: var(--lag-texte);
+}
+
+.lag-arbre__triangle {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 4px;
+  vertical-align: -1px;
+  background: var(--lag-texte);
+  -webkit-mask: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='black' d='M6 1.8l4.6 8H1.4z'/%3E%3C/svg%3E") center / 12px 12px no-repeat;
+  mask: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='black' d='M6 1.8l4.6 8H1.4z'/%3E%3C/svg%3E") center / 12px 12px no-repeat;
+}
+
+/* Colonne Actions : « + Ajouter » et « Affecter », ou « Fermée » */
+.lag-arbre__actions {
+  white-space: nowrap;
+}
+
+.lag-arbre__ajouter,
+.lag-arbre__affecter {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font: 600 14px var(--lag-police-texte);
+  text-decoration: none;
+}
+
+.lag-arbre__ajouter {
+  color: var(--lag-texte);
+}
+
+.lag-arbre__ajouter:hover {
+  background: var(--lag-tache-active-fond);
+  color: var(--lag-texte);
+}
+
+.lag-arbre__affecter {
+  color: var(--lag-primaire);
+}
+
+.lag-arbre__affecter:hover {
+  background: var(--lag-doux);
+  color: var(--lag-primaire);
 }
 
 .lag-arbre__fermee {
-  padding: 2px 8px;
-  border-radius: 6px;
-  background: var(--lag-inactif-fond);
-  font: 600 11px var(--lag-police-texte);
-  letter-spacing: .04em;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px #B9CCC8;
+  font: 600 12px/1 var(--lag-police-texte);
+  letter-spacing: .06em;
   text-transform: uppercase;
-  color: var(--lag-inactif-texte);
+  color: #3E5E5A;
 }
 
-.lag-tableau .lag-arbre__depasse {
-  font-weight: 700;
-  color: var(--lag-texte);
+.lag-arbre__fermee::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Crect fill='none' stroke='black' stroke-width='1.6' x='2.4' y='5.4' width='7.2' height='5.2' rx='1'/%3E%3Cpath fill='none' stroke='black' stroke-width='1.6' d='M4 5.4V4a2 2 0 0 1 4 0v1.4'/%3E%3C/svg%3E") center / 12px 12px no-repeat;
+  mask: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Crect fill='none' stroke='black' stroke-width='1.6' x='2.4' y='5.4' width='7.2' height='5.2' rx='1'/%3E%3Cpath fill='none' stroke='black' stroke-width='1.6' d='M4 5.4V4a2 2 0 0 1 4 0v1.4'/%3E%3C/svg%3E") center / 12px 12px no-repeat;
 }
 
-.lag-arbre__actions {
-  white-space: nowrap;
-  text-align: right;
-}
-
-.lag-arbre__actions a {
-  margin-left: 12px;
-  font-weight: 600;
-  font-size: 13px;
-  color: var(--lag-primaire);
-  text-decoration: none;
-}
-
-.lag-arbre__actions a:hover {
-  text-decoration: underline;
-}
-
+/* Légende sous le tableau */
 .lag-arbre__legende {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 20px;
+  gap: 8px 24px;
   margin: 0;
-  padding: 14px 24px 18px;
-  border-top: 1px solid var(--lag-separateur);
+  padding: 16px 24px;
   list-style: none;
-  font-size: 12.5px;
+  font-size: 14px;
   color: var(--lag-texte-2);
 }
 
+.lag-arbre__legende li {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.lag-arbre__legende strong {
+  font-weight: 600;
+  color: var(--lag-texte);
+}
+
+.lag-arbre__legende .lag-arbre__triangle {
+  margin-right: 0;
+}
+
 @media (max-width: 767.98px) {
-  .lag-arbre-resume {
-    grid-template-columns: 1fr;
-    gap: 14px;
-    padding: 18px 16px;
+  .lag-arbre-resume__bloc--etat,
+  .lag-arbre-resume__bloc--budget {
+    border-top: 1px solid var(--lag-separateur);
+    border-left: 0;
   }
 
+  .lag-arbre-resume__bloc,
+  .lag-arbre-carte__entete,
   .lag-arbre__legende {
-    padding: 12px 16px 16px;
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+
+  .lag-arbre th:first-child,
+  .lag-arbre td:first-child {
+    padding-left: 16px;
   }
 }
