@@ -66,17 +66,17 @@ class EcransTempsTests(TestCase):
         requete.user = utilisateur
         return requete
 
-    # ---- Avec les vues actuelles (données de A1) ----
+    # ---- Avec les vues branchées par A3 ----
 
-    def test_feuille_avant_A3(self):
+    def test_feuille_reliee_aux_saisies(self):
         self.client.force_login(self.developpeur)
         reponse = self.client.get(reverse("feuille_semaine", args=[ANNEE, SEMAINE]))
         self.assertTemplateUsed(reponse, "temps/feuille.html")
-        self.assertContains(reponse, "La grille de la semaine s'affichera ici")
+        self.assertContains(reponse, "Aucune tâche dans cette feuille")
         self.assertContains(reponse, "Du lundi 16 novembre au dimanche 22 novembre 2026")
         self.assertContains(reponse, reverse("feuille_semaine", args=[ANNEE, 46]))
         self.assertContains(reponse, reverse("feuille_semaine", args=[ANNEE, 48]))
-        self.assertNotContains(reponse, "dialogue-soumettre")
+        self.assertContains(reponse, "dialogue-soumettre")  # la feuille Intranet est encore en brouillon
 
     def test_mes_taches_mene_a_la_feuille(self):
         Affectation.objects.create(utilisateur=self.developpeur, tache=self.roles, est_active=True)
@@ -86,17 +86,17 @@ class EcransTempsTests(TestCase):
         self.assertContains(reponse, f'href="{reverse("feuille_temps")}#ligne-t{self.roles.pk}"')
         self.assertNotContains(reponse, "disabled")
 
-    def test_approbations_avant_A3(self):
+    def test_approbations_reliees_aux_feuilles(self):
         self.client.force_login(self.gestionnaire)
         reponse = self.client.get(reverse("approbations"))
         self.assertTemplateUsed(reponse, "temps/approbations.html")
-        self.assertContains(reponse, "La liste des feuilles s'affichera ici")
+        self.assertContains(reponse, "1 feuille à vérifier")
 
-    def test_detail_avant_A3_pour_le_gestionnaire(self):
+    def test_detail_pour_le_gestionnaire(self):
         self.client.force_login(self.gestionnaire)
         reponse = self.client.get(reverse("feuille_detail", args=[self.feuille.pk]))
         self.assertTemplateUsed(reponse, "temps/feuille_detail.html")
-        self.assertContains(reponse, "Les heures de cette feuille s'afficheront ici")
+        self.assertContains(reponse, "Aucune heure saisie dans cette feuille.")
         self.assertContains(reponse, reverse("feuille_approuver", args=[self.feuille.pk]))
         self.assertContains(reponse, reverse("feuille_refuser", args=[self.feuille.pk]))
         self.assertContains(reponse, 'name="motif"')
