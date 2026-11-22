@@ -1,0 +1,9 @@
+{% comment %}
+  Boutons de l'en-tête des vues d'un projet (maquette v3, écrans 26 et 41) : bascule Arborescence / Kanban,
+  puis « + Créer une tâche » pour le gestionnaire du projet. Reçoit : projet, vue (« arborescence » ou « kanban »), peut_modifier.
+{% endcomment %}
+<nav class="lag-bascule-vue" aria-label="Vue du projet">
+  <a class="lag-bascule-vue__lien{% if vue == 'arborescence' %} lag-bascule-vue__lien--actif{% endif %}" href="{% url 'projet_arborescence' projet.pk %}"{% if vue == 'arborescence' %} aria-current="page"{% endif %}>Arborescence</a>
+  <a class="lag-bascule-vue__lien{% if vue == 'kanban' %} lag-bascule-vue__lien--actif{% endif %}" href="{% url 'projet_kanban' projet.pk %}"{% if vue == 'kanban' %} aria-current="page"{% endif %}>Kanban</a>
+</nav>
+{% if peut_modifier %}<a class="lag-bouton-orange" href="{% url 'tache_creer' projet.pk %}">+ Créer une tâche</a>{% endif %}

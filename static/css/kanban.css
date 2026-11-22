@@ -1,48 +1,165 @@
 /*
-  Tableau Kanban d'un projet (carte J2 du Sprint 4), maquette v3, écran 41.
-  Chargé par templates/projets/kanban.html (bloc head). Réutilise les composants de lag.css.
+  Tableau Kanban d'un projet (cartes J2 et J3 du Sprint 4), maquette v3, écran 41.
+  Chargé par templates/projets/kanban.html (bloc head), avec projet_vues.css (en-tête et icônes des statuts).
 */
 
-.lag-kanban__aide {
+/* ===== Barre de filtres et résumé ===== */
+.lag-kanban-barre {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
-  margin: 0;
-  padding: 12px 16px;
-  border-radius: 14px;
+  gap: 12px;
+  min-height: 64px;
+  padding: 12px 16px 12px 24px;
+  border-radius: 12px;
   background: var(--lag-carte);
   box-shadow: var(--lag-ombre-carte);
-  font-size: 13px;
-  color: var(--lag-texte-info);
 }
 
-.lag-kanban__aide svg {
-  flex: none;
-  color: var(--lag-etiquette);
+.lag-kanban-filtres {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
 }
 
-/* Quatre colonnes ; sur un écran étroit, elles défilent horizontalement dans leur zone */
+.lag-kanban-filtres[hidden] {
+  display: none;
+}
+
+.lag-kanban-filtres__titre {
+  margin-right: 4px;
+  font: 600 12px var(--lag-police-texte);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: #4F6F6B;
+}
+
+.lag-kanban-filtre {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 8px 0 16px;
+  border: 1px solid #B9D8D2;
+  border-radius: 999px;
+  background: var(--lag-doux);
+  font: 600 14px var(--lag-police-texte);
+  color: var(--lag-texte);
+  cursor: pointer;
+}
+
+.lag-kanban-filtre__nombre {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 8px;
+  background: #fff;
+  font: 600 14px/1.5 var(--lag-police-texte);
+}
+
+.lag-kanban-filtre__nombre--active { color: #12403C; }
+.lag-kanban-filtre__nombre--en_attente { color: #475569; }
+.lag-kanban-filtre__nombre--en_revision { color: #6D28D9; }
+.lag-kanban-filtre__nombre--terminee { color: #2F6B47; }
+
+/* Filtre désactivé : contour pointillé, icône et nombre en gris */
+.lag-kanban-filtre[aria-pressed="false"] {
+  border: 1px dashed #C3D6D2;
+  background: #fff;
+  color: #4F6F6B;
+}
+
+.lag-kanban-filtre[aria-pressed="false"] .lag-icone-statut {
+  color: #4A6764;
+}
+
+.lag-kanban-filtre[aria-pressed="false"] .lag-kanban-filtre__nombre {
+  background: #F1F6F5;
+  color: #4F6F6B;
+}
+
+.lag-kanban-filtres__reinitialiser {
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  font: 600 14px var(--lag-police-texte);
+  color: var(--lag-primaire);
+  cursor: pointer;
+}
+
+.lag-kanban-filtres__reinitialiser:hover {
+  background: var(--lag-doux);
+}
+
+.lag-kanban-barre__lecture {
+  font-size: 14px;
+  color: var(--lag-texte-2);
+}
+
+.lag-kanban-barre__resume {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-left: auto;
+  padding-left: 8px;
+  font: 500 14px/1.5 var(--lag-police-texte);
+  white-space: nowrap;
+  color: #4F6F6B;
+}
+
+.lag-kanban-barre__jauge {
+  width: 120px;
+  height: 6px;
+  border-radius: 999px;
+  background: #E3F0ED;
+  overflow: hidden;
+}
+
+.lag-kanban-barre__jauge span {
+  display: block;
+  max-width: 100%;
+  height: 100%;
+  background: var(--lag-primaire);
+}
+
+/* ===== Colonnes ===== */
+/* Zone positionnée : les textes réservés aux lecteurs d'écran (position absolue) y restent,
+   au lieu d'élargir la page sur un téléphone. */
+.lag-kanban-defilement {
+  position: relative;
+  margin: 0 -4px;
+  padding: 0 4px 4px;
+  overflow-x: auto;
+}
+
 .lag-kanban {
   display: grid;
-  grid-template-columns: repeat(4, minmax(240px, 1fr));
-  align-items: start;
-  gap: 14px;
-  overflow-x: auto;
-  padding-bottom: 6px;
+  grid-template-columns: repeat(4, minmax(232px, 1fr));
+  align-items: stretch;
+  gap: 16px;
 }
 
 .lag-kanban__colonne {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
   min-width: 0;
-  padding: 14px;
-  border: 1px solid var(--lag-lisere);
-  border-radius: 20px;
-  background: var(--lag-bandeau);
+  min-height: 520px;
+  padding: 8px;
+  border-radius: 12px;
+  background: #E7F2EF;
 }
 
 .lag-kanban__entete {
+  padding: 12px;
+}
+
+.lag-kanban__ligne-titre {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -50,43 +167,87 @@
 }
 
 .lag-kanban__titre {
-  margin: 0;
-  font-size: inherit;
-}
-
-.lag-kanban__nombre {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  justify-content: center;
-  min-width: 28px;
-  height: 28px;
-  padding: 0 8px;
-  border-radius: 999px;
-  background: var(--lag-carte);
-  box-shadow: inset 0 0 0 1px var(--lag-lisere);
-  font: 700 13px var(--lag-police-texte);
+  gap: 8px;
+  margin: 0;
+  font: 600 16px var(--lag-police-texte);
+  letter-spacing: -.01em;
   color: var(--lag-texte);
 }
 
+.lag-kanban__nombre {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 8px;
+  background: #fff;
+  font: 700 14px/1.5 var(--lag-police-texte);
+}
+
+.lag-kanban__jauge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.lag-kanban__barre {
+  display: block;
+  flex: 1;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(14, 79, 75, .1);
+  overflow: hidden;
+}
+
+.lag-kanban__barre > span {
+  display: block;
+  max-width: 100%;
+  height: 100%;
+  border-radius: 999px;
+}
+
+.lag-kanban__heures {
+  font: 500 12px var(--lag-police-texte);
+  white-space: nowrap;
+  color: #4F6F6B;
+}
+
+/* Couleur de chaque colonne : nombre et jauge */
+.lag-kanban__colonne--active .lag-kanban__nombre { color: #12403C; }
+.lag-kanban__colonne--active .lag-kanban__entete .lag-kanban__barre > span { background: #12403C; }
+.lag-kanban__colonne--en_attente .lag-kanban__nombre { color: #475569; }
+.lag-kanban__colonne--en_attente .lag-kanban__entete .lag-kanban__barre > span { background: #475569; }
+.lag-kanban__colonne--en_revision .lag-kanban__nombre { color: #6D28D9; }
+.lag-kanban__colonne--en_revision .lag-kanban__entete .lag-kanban__barre > span { background: #6D28D9; }
+.lag-kanban__colonne--terminee .lag-kanban__nombre { color: #2F6B47; }
+.lag-kanban__colonne--terminee .lag-kanban__entete .lag-kanban__barre > span { background: #2F6B47; }
+
+/* ===== Cartes ===== */
 .lag-kanban__cartes {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
   min-height: 60px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+.lag-kanban__cartes[hidden] {
+  display: none;
+}
+
 .lag-kanban__carte {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 14px;
-  border: 1px solid var(--lag-lisere);
-  border-radius: 14px;
+  position: relative;
+  padding: 16px 16px 12px;
+  border-radius: 12px;
   background: var(--lag-carte);
-  box-shadow: 0 6px 16px -12px rgba(14, 79, 75, .45);
+  box-shadow: 0 1px 0 var(--lag-lisere), 0 6px 14px -10px rgba(14, 79, 75, .35);
 }
 
 .lag-kanban--glisser .lag-kanban__carte {
@@ -101,21 +262,67 @@
   opacity: .6;
 }
 
-.lag-kanban__carte--fermee {
-  background: var(--lag-survol-ligne);
+.lag-kanban__haut {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 24px;
+}
+
+.lag-kanban__repere {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+/* Numéro WBS : pastille en Geist Mono (maquette 41) */
+.lag-kanban__code {
+  flex: none;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: var(--lag-doux);
+  font: 600 14px/1.5 var(--lag-police-mono);
+  color: var(--lag-primaire);
 }
 
 .lag-kanban__lot {
-  margin: 0;
-  font: 500 11px var(--lag-police-mono);
-  letter-spacing: .06em;
-  text-transform: uppercase;
-  color: var(--lag-etiquette);
+  min-width: 0;
+  font: 500 14px/1.5 var(--lag-police-texte);
+  color: #4F6F6B;
   overflow-wrap: anywhere;
 }
 
+.lag-kanban__fermee {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px #B9CCC8;
+  font: 600 12px/1 var(--lag-police-texte);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: #3E5E5A;
+}
+
+.lag-kanban__fermee::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Crect fill='none' stroke='black' stroke-width='1.6' x='2.4' y='5.4' width='7.2' height='5.2' rx='1'/%3E%3Cpath fill='none' stroke='black' stroke-width='1.6' d='M4 5.4V4a2 2 0 0 1 4 0v1.4'/%3E%3C/svg%3E") center / 12px 12px no-repeat;
+  mask: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Crect fill='none' stroke='black' stroke-width='1.6' x='2.4' y='5.4' width='7.2' height='5.2' rx='1'/%3E%3Cpath fill='none' stroke='black' stroke-width='1.6' d='M4 5.4V4a2 2 0 0 1 4 0v1.4'/%3E%3C/svg%3E") center / 12px 12px no-repeat;
+}
+
 .lag-kanban__nom {
-  font: 600 14.5px/1.35 var(--lag-police-texte);
+  display: block;
+  margin-top: 12px;
+  font: 600 16px/1.3 var(--lag-police-texte);
   color: var(--lag-texte);
   text-decoration: none;
   overflow-wrap: anywhere;
@@ -126,38 +333,118 @@
   text-decoration: underline;
 }
 
-.lag-kanban__details {
+.lag-kanban__gens {
   display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin: 0;
-  font-size: 12.5px;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0 0;
+  font-size: 14px;
   color: var(--lag-texte-2);
 }
 
-.lag-kanban__retard {
-  font-weight: 600;
-  color: var(--lag-danger-texte);
+.lag-kanban__avatars {
+  display: flex;
+  flex: none;
 }
 
-.lag-kanban__fermee {
-  align-self: flex-start;
-  padding: 2px 8px;
-  border-radius: 6px;
-  background: var(--lag-inactif-fond);
-  font: 600 11px var(--lag-police-texte);
-  letter-spacing: .04em;
-  text-transform: uppercase;
-  color: var(--lag-inactif-texte);
+.lag-kanban__avatars .lag-avatar {
+  width: 28px;
+  height: 28px;
+  border: 2px solid #fff;
+  font-size: 12px;
+  box-shadow: none;
 }
 
-/* Changer le statut sous la carte */
+.lag-kanban__avatars .lag-avatar + .lag-avatar {
+  margin-left: -4px;
+}
+
+.lag-kanban__personne {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border: 1.5px dashed #9DBDB7;
+  border-radius: 50%;
+}
+
+.lag-kanban__noms {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lag-kanban__pied {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--lag-separateur);
+}
+
+.lag-kanban__barre--carte {
+  height: 6px;
+  background: var(--lag-doux);
+}
+
+.lag-kanban__barre--carte > span {
+  background: var(--lag-primaire);
+}
+
+.lag-kanban__barre--terminee > span {
+  background: #2F6B47;
+}
+
+.lag-kanban__barre--depasse > span {
+  background: var(--lag-texte);
+}
+
+.lag-kanban__heures-carte {
+  font: 600 14px/1.5 var(--lag-police-texte);
+  white-space: nowrap;
+  color: var(--lag-texte);
+}
+
+/* Dépassement de l'estimation : « ▲ +5 h » sur fond sapin */
+.lag-kanban__depasse {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 8px;
+  background: var(--lag-texte);
+  font: 600 12px/1 var(--lag-police-texte);
+  white-space: nowrap;
+  color: #fff;
+}
+
+.lag-kanban__depasse::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='black' d='M6 1.8l4.6 8H1.4z'/%3E%3C/svg%3E") center / 12px 12px no-repeat;
+  mask: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='black' d='M6 1.8l4.6 8H1.4z'/%3E%3C/svg%3E") center / 12px 12px no-repeat;
+}
+
+/* Changer le statut sous la carte. Avec le glisser-déposer, le formulaire n'apparaît qu'au clavier (Tab). */
 .lag-kanban__deplacer {
   display: flex;
   gap: 6px;
-  margin-top: 4px;
-  padding-top: 8px;
-  border-top: 1px solid var(--lag-separateur);
+  margin-top: 10px;
+}
+
+.lag-kanban--glisser .lag-kanban__deplacer:not(:focus-within) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 
 .lag-kanban__choix {
@@ -187,46 +474,64 @@
   background: var(--lag-doux);
 }
 
+/* Colonne vide ou masquée par un filtre */
 .lag-kanban__vide {
-  padding: 18px 10px;
-  border: 1.5px dashed var(--lag-bordure);
-  border-radius: 14px;
-  font-size: 13px;
+  margin: 4px 4px 0;
+  padding: 16px 12px;
+  border: 1.5px dashed #C3DCD6;
+  border-radius: 12px;
+  font-size: 14px;
   text-align: center;
   color: var(--lag-texte-2);
 }
 
+.lag-kanban__vide[hidden] {
+  display: none;
+}
+
+/* « + Ajouter une tâche » en bas des colonnes Active et En attente */
 .lag-kanban__ajouter {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 8px;
-  font-weight: 600;
-  font-size: 13.5px;
+  justify-content: center;
+  height: 40px;
+  border: 1.5px dashed #B9D8D2;
+  border-radius: 999px;
+  font: 600 14px var(--lag-police-texte);
   color: var(--lag-primaire);
   text-decoration: none;
 }
 
-.lag-kanban__ajouter span {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  background: var(--lag-tache-active-fond);
+.lag-kanban__ajouter:hover {
+  background: var(--lag-bandeau);
+  color: var(--lag-primaire);
 }
 
-.lag-kanban__ajouter:hover {
-  text-decoration: underline;
+.lag-kanban__ajouter[hidden] {
+  display: none;
 }
 
 @media (max-width: 767.98px) {
+  .lag-kanban-barre {
+    padding: 12px 16px;
+  }
+
+  .lag-kanban-barre__resume {
+    margin-left: 0;
+    padding-left: 0;
+    white-space: normal;
+  }
+
   .lag-kanban {
     grid-template-columns: repeat(4, minmax(240px, 82vw));
+  }
+
+  .lag-kanban-defilement {
     scroll-snap-type: x mandatory;
   }
 
   .lag-kanban__colonne {
+    min-height: 0;
     scroll-snap-align: start;
   }
 }

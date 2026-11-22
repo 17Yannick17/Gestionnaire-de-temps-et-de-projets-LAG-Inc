@@ -1,10 +1,13 @@
 {% comment %}
-  Un onglet de la navigation principale. Reçoit libelle, lien et nom_route ; « page » vient de base.html.
+  Un onglet de la navigation principale. Reçoit libelle, lien et nom_route (et actif, facultatif) ; « page » vient de base.html.
   badge (facultatif) : nombre affiché dans une pastille, par exemple les demandes de compte en attente ;
   badge_aide : texte lu par les lecteurs d'écran après le nombre.
 {% endcomment %}
 {% if lien %}
   <a class="lag-onglet{% if page and page == nom_route %} lag-onglet--actif{% endif %}" href="{{ lien }}"{% if page and page == nom_route %} aria-current="page"{% endif %}>{{ libelle }}{% if badge %}<span class="lag-onglet__badge">{{ badge }}<span class="visually-hidden"> {{ badge_aide }}</span></span>{% endif %}</a>
+{% elif actif %}
+  {# Onglet sans écran propre, mais page courante dans sa rubrique (ex. « Projets » sur le Kanban). #}
+  <span class="lag-onglet lag-onglet--actif" aria-current="page">{{ libelle }}</span>
 {% else %}
   <span class="lag-onglet lag-onglet--a-venir" aria-disabled="true" title="Écran à venir">{{ libelle }}</span>
 {% endif %}

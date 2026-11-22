@@ -52,11 +52,12 @@
               {% with aide=nombre_demandes|pluralize:"demande de compte en attente,demandes de compte en attente" %}
               {% include "partials/onglet.html" with libelle="Utilisateurs" lien=u_comptes nom_route="compte_creer" badge=nombre_demandes badge_aide=aide %}
               {% endwith %}
-              {% include "partials/onglet.html" with libelle="Projets" lien="" nom_route="" %}
+              {% if page == "projet_kanban" or page == "projet_arborescence" or page == "tache_detail" or page == "tache_creer" or page == "tache_affectations" %}{% include "partials/onglet.html" with libelle="Projets" lien="" nom_route="" actif=True %}{% else %}{% include "partials/onglet.html" with libelle="Projets" lien="" nom_route="" %}{% endif %}
             {% elif code == "GESTIONNAIRE" %}
               {% url "tableau_de_bord" as u_tableau %}
               {% include "partials/onglet.html" with libelle="Tableau de bord" lien=u_tableau nom_route="tableau_de_bord" %}
-              {% include "partials/onglet.html" with libelle="Projets" lien="" nom_route="" %}
+              {# « Projets » est l'onglet courant sur les pages d'un projet (maquette 26, 27, 28 et 41). #}
+              {% if page == "projet_kanban" or page == "projet_arborescence" or page == "tache_detail" or page == "tache_creer" or page == "tache_affectations" %}{% include "partials/onglet.html" with libelle="Projets" lien="" nom_route="" actif=True %}{% else %}{% include "partials/onglet.html" with libelle="Projets" lien="" nom_route="" %}{% endif %}
               {% include "partials/onglet.html" with libelle="Modèles" lien="" nom_route="" %}
               {% url "approbations" as u_approbations %}
               {% include "partials/onglet.html" with libelle="Approbations" lien=u_approbations nom_route="approbations" %}

@@ -13,7 +13,7 @@ from django.urls import reverse
 
 from comptes.models import Role, Utilisateur
 
-from .models import Projet, Tache
+from .models import Affectation, Projet, Tache
 
 MOT_DE_PASSE_TEST = "motdepasse-test-J2"
 
@@ -65,7 +65,7 @@ class EcransArbreKanbanTests(TestCase):
         self.client.force_login(self.autre_gestionnaire)
         reponse = self.client.get(reverse("projet_kanban", args=[self.projet.pk]))
         self.assertContains(reponse, "lecture seule")
-        self.assertNotContains(reponse, "+ Nouvelle tâche")
+        self.assertNotContains(reponse, "+ Créer une tâche")
 
     # ---- Avec les données de A2 (simulées, noms du contrat) ----
 
@@ -94,6 +94,10 @@ class EcransArbreKanbanTests(TestCase):
         self.assertIn("Aucune tâche dans ce projet", html)
 
     def _colonnes(self):
+        # Pour le Kanban, « Écran Demandes » devient une sœur de « Gestion des rôles » sous le lot :
+        # le tableau montre alors deux tâches de dernier niveau (1.1 et 1.2) et cache le lot (1).
+        Tache.objects.filter(pk=self.ecran.pk).update(tache_parente=self.lot)
+        self.ecran.tache_parente = self.lot
         libelles = [("EN_ATTENTE", "En attente"), ("ACTIVE", "Active"), ("EN_REVISION", "En révision"), ("TERMINEE", "Terminée")]
         par_statut = {code: [t for t in (self.lot, self.roles, self.ecran) if t.statut_tache == code] for code, _ in libelles}
         return [SimpleNamespace(code=code, libelle=libelle, taches=par_statut[code]) for code, libelle in libelles]
@@ -103,7 +107,9 @@ class EcransArbreKanbanTests(TestCase):
         html = render_to_string("projets/kanban.html", {"projet": self.projet, "peut_modifier": True, "colonnes": self._colonnes()},
                                 request=self._requete(self.gestionnaire, chemin))
         self.assertEqual(html.count('class="lag-kanban__colonne '), 4)
-        self.assertIn("Aucune tâche en attente.", html)
+        self.assertIn("Aucune tâche dans cette colonne.", html)
+        # Ordre de la maquette 41 : Active d'abord, même si la vue envoie En attente en premier.
+        self.assertLess(html.index('id="colonne-ACTIVE"'), html.index('id="colonne-EN_ATTENTE"'))
         self.assertIn(reverse("tache_statut", args=[self.roles.pk]), html)
         self.assertIn('<option value="EN_REVISION" selected>En révision</option>', html)
         self.assertIn(f'name="next" value="{chemin}"', html)
@@ -115,3 +121,39 @@ class EcransArbreKanbanTests(TestCase):
         self.assertIn("Gestion des rôles", html)
         self.assertNotIn("lag-kanban__deplacer", html)
         self.assertNotIn("Sortable.min.js", html)
+
+    def test_kanban_comme_la_maquette(self):
+        """Écran 41 : bascule de vue, filtres, heures réelles sur estimées, personnes affectées, dépassement."""
+        developpeur = Utilisateur.objects.create_user(
+            "julien.zongo@lag.example", MOT_DE_PASSE_TEST, first_name="Julien", last_name="Zongo",
+            role=Role.objects.get(code_role=Role.Code.DEVELOPPEUR),
+        )
+        Affectation.objects.create(utilisateur=developpeur, tache=self.roles, est_active=True)
+        self.roles.heures_saisies = Decimal("33")  # comme une annotation de la vue A2
+        html = render_to_string("projets/kanban.html", {"projet": self.projet, "peut_modifier": True, "colonnes": self._colonnes()},
+                                request=self._requete(self.gestionnaire))
+        self.assertIn('aria-current="page">Kanban</a>', html)
+        self.assertIn(reverse("projet_arborescence", args=[self.projet.pk]), html)
+        self.assertIn('data-filtre="EN_REVISION"', html)
+        self.assertIn("Réinitialiser les filtres", html)
+        self.assertIn("2 tâches · 33 / 240 h", html)
+        # Numéros WBS et lots calculés depuis l'arborescence ; le lot lui-même n'est pas une carte.
+        self.assertIn('<span class="lag-kanban__code">1.1</span><span class="lag-kanban__lot">Lot 1</span>', html)
+        self.assertIn('<span class="lag-kanban__code">1.2</span>', html)
+        self.assertNotIn(f'data-tache="{self.lot.pk}"', html)
+        self.assertIn("33 / 28 h", html)
+        self.assertIn("+5 h", html)
+        self.assertIn("Julien Z.", html)
+        self.assertIn(">JZ<", html)
+        self.assertIn("Non affectée", html)
+        self.assertIn("Fermée", html)
+        # « Projets » est l'onglet courant (maquette 41).
+        self.client.force_login(self.gestionnaire)
+        reponse = self.client.get(reverse("projet_kanban", args=[self.projet.pk]))
+        self.assertContains(reponse, '<span class="lag-onglet lag-onglet--actif" aria-current="page">Projets</span>')
+
+    def test_kanban_lecture_seule_le_dit(self):
+        html = render_to_string("projets/kanban.html", {"projet": self.projet, "peut_modifier": False, "colonnes": self._colonnes()},
+                                request=self._requete(self.autre_gestionnaire))
+        self.assertIn("Lecture seule", html)
+        self.assertNotIn("+ Créer une tâche", html)

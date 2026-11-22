@@ -1,0 +1,150 @@
+/*
+  En-tête commun des vues d'un projet, Arborescence et Kanban (maquette v3, écrans 26 et 41) :
+  fil d'Ariane, équipe, bascule Arborescence / Kanban, et icônes des statuts de tâche.
+  Chargé par templates/projets/arborescence.html et templates/projets/kanban.html.
+*/
+
+/* Titre du projet : 24 px comme dans la maquette (écrans 26 et 41), au lieu du grand titre des autres pages */
+.lag-bandeau-titre .lag-titre {
+  font-size: 24px;
+}
+
+/* Bandeau plus court que sur les autres pages : la barre de filtres du Kanban le chevauche de 24 px (maquette 41) */
+@media (min-width: 768px) {
+  .lag-entete {
+    padding-bottom: 56px;
+  }
+
+  /* Soleil et anneaux décalés vers la droite, comme sur les écrans 26 et 41 de la maquette */
+  .lag-entete__soleil {
+    left: calc(50% + 42px);
+    bottom: -243px;
+  }
+
+  .lag-entete__anneau--1,
+  .lag-entete__anneau--2 {
+    left: calc(50% + 170px);
+  }
+
+  .lag-contenu {
+    margin-top: -24px;
+  }
+}
+
+/* Fil d'Ariane « Projets / PRJ-2026-014 » (à la place du surtitre en capitales) */
+.lag-fil-projet {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 500 14px/1.5 var(--lag-police-texte);
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--lag-surtitre);
+}
+
+.lag-fil-projet a {
+  color: var(--lag-surtitre);
+  text-decoration: none;
+}
+
+.lag-fil-projet a:hover {
+  color: #fff;
+  text-decoration: underline;
+}
+
+.lag-fil-projet__courant {
+  color: #fff;
+}
+
+/* Équipe du projet : avatars qui se chevauchent, gestionnaire et dates */
+.lag-projet-equipe {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.lag-projet-equipe__avatars {
+  display: inline-flex;
+}
+
+.lag-projet-equipe__avatars .lag-avatar {
+  width: 32px;
+  height: 32px;
+  border: 2px solid var(--lag-sapin);
+  font-size: 12px;
+  box-shadow: none;
+}
+
+.lag-projet-equipe__avatars .lag-avatar + .lag-avatar {
+  margin-left: -4px;
+}
+
+/* Bascule Arborescence / Kanban */
+.lag-bascule-vue {
+  display: flex;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .2);
+}
+
+.lag-bascule-vue__lien {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font: 500 14px var(--lag-police-texte);
+  color: var(--lag-onglet-inactif);
+  text-decoration: none;
+}
+
+.lag-bascule-vue__lien:hover {
+  color: #fff;
+}
+
+.lag-bascule-vue__lien--actif,
+.lag-bascule-vue__lien--actif:hover {
+  background: #fff;
+  font-weight: 600;
+  color: var(--lag-sapin);
+}
+
+/* Icônes des statuts de tâche (lecture, pause, œil, drapeau), dessinées en masque pour prendre la couleur du texte */
+.lag-icone-statut {
+  display: inline-block;
+  flex: none;
+  width: 12px;
+  height: 12px;
+  background: currentColor;
+  -webkit-mask: var(--lag-icone) center / 12px 12px no-repeat;
+  mask: var(--lag-icone) center / 12px 12px no-repeat;
+}
+
+.lag-icone-statut--active {
+  --lag-icone: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='black' d='M3.5 2.2v7.6L9.8 6z'/%3E%3C/svg%3E");
+  color: #12403C;
+}
+
+.lag-icone-statut--en_attente {
+  --lag-icone: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='black' stroke-width='2' stroke-linecap='round' d='M4.2 3v6M7.8 3v6'/%3E%3C/svg%3E");
+  color: #475569;
+}
+
+.lag-icone-statut--en_revision {
+  --lag-icone: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round' d='M1 6s1.8-3.6 5-3.6S11 6 11 6 9.2 9.6 6 9.6 1 6 1 6z'/%3E%3Ccircle fill='black' cx='6' cy='6' r='1.6'/%3E%3C/svg%3E");
+  color: #6D28D9;
+}
+
+.lag-icone-statut--terminee {
+  --lag-icone: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round' d='M3 10.6V1.8h6l-1.3 2.2L9 6.2H3'/%3E%3C/svg%3E");
+  color: #2F6B47;
+}
+
+.lag-icone-statut--fermee {
+  --lag-icone: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Crect fill='none' stroke='black' stroke-width='1.6' x='2.4' y='5.4' width='7.2' height='5.2' rx='1'/%3E%3Cpath fill='none' stroke='black' stroke-width='1.6' d='M4 5.4V4a2 2 0 0 1 4 0v1.4'/%3E%3C/svg%3E");
+}
+
+.lag-icone-statut--depasse {
+  --lag-icone: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='black' d='M6 1.8l4.6 8H1.4z'/%3E%3C/svg%3E");
+}

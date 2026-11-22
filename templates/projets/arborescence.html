@@ -13,14 +13,22 @@
 {% endcomment %}
 
 {% block titre_onglet %}Arborescence · {{ projet.code_projet }}{% endblock %}
-{% block head %}<link href="{% static 'css/arborescence.css' %}" rel="stylesheet">{% endblock %}
-{% block surtitre %}{{ projet.code_projet }} · Arborescence{% endblock %}
-{% block titre %}{{ projet.titre }}{% endblock %}
-{% block sous_titre %}Structure des tâches et sous-tâches du projet{% endblock %}
-{% block actions %}
-  <a class="lag-bouton-secondaire" href="{% url 'projet_kanban' projet.pk %}">Voir le Kanban</a>
-  {% if peut_modifier %}<a class="lag-bouton-orange" href="{% url 'tache_creer' projet.pk %}">+ Nouvelle tâche</a>{% endif %}
+{% block head %}
+  <link href="{% static 'css/projet_vues.css' %}" rel="stylesheet">
+  <link href="{% static 'css/arborescence.css' %}" rel="stylesheet">
 {% endblock %}
+{% block surtitre %}
+  {# En-tête commun avec le Kanban (maquette 26 et 41) : fil d'Ariane, équipe, bascule Arborescence / Kanban. #}
+  <nav class="lag-fil-projet" aria-label="Fil d'Ariane">
+    {% url "tableau_de_bord" as u_projets %}
+    {% if u_projets and peut_modifier %}<a href="{{ u_projets }}">Projets</a>{% else %}<span>Projets</span>{% endif %}
+    <span aria-hidden="true">/</span>
+    <span class="lag-fil-projet__courant" aria-current="page">{{ projet.code_projet }}</span>
+  </nav>
+{% endblock %}
+{% block titre %}{{ projet.titre }}{% endblock %}
+{% block sous_titre %}{% include "projets/partials/projet_equipe.html" %}{% endblock %}
+{% block actions %}{% include "projets/partials/projet_vues.html" with vue="arborescence" %}{% endblock %}
 
 {% block contenu %}
 {# Résumé du projet (maquette 26, en haut) #}

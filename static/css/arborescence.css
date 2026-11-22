@@ -65,6 +65,12 @@
 }
 
 /* Tableau de l'arbre */
+/* Zone de défilement positionnée : les textes réservés aux lecteurs d'écran (position absolue)
+   y restent, au lieu d'élargir la page sur un téléphone. */
+.lag-tableau-defilement:has(> .lag-arbre) {
+  position: relative;
+}
+
 .lag-arbre {
   min-width: 760px;
 }
