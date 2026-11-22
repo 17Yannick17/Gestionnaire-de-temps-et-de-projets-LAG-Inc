@@ -20,10 +20,12 @@ def creer_tache(
     description="",
     heures_estimees=0,
     date_echeance=None,
-    parent=None
+    parent=None,
+    statut_tache=Tache.Statut.EN_ATTENTE
 ):
     """
     Crée une tâche ou une sous-tâche dans un projet.
+    Statut initial : celui choisi par le gestionnaire, En attente par défaut (US-14).
     """
 
     # Vérifier les droits de l'utilisateur
@@ -45,7 +47,7 @@ def creer_tache(
         description=description,
         heures_estimees=heures_estimees,
         date_echeance=date_echeance,
-        statut_tache=Tache.Statut.EN_ATTENTE
+        statut_tache=statut_tache
     )
 
     # Vérifier les contraintes du modèle
@@ -108,6 +110,13 @@ def affecter(*, acteur, tache, developpeur):
         raise PermissionDenied(
             "Vous ne pouvez pas affecter de développeur "
             "à cette tâche."
+        )
+
+    # Une tâche terminée ne reçoit plus de nouvelle affectation (US-16 : on n'y saisit plus d'heures)
+    if tache.statut_tache == Tache.Statut.TERMINEE:
+        raise ValidationError(
+            "Cette tâche est terminée : elle ne peut plus "
+            "recevoir de nouvelle affectation."
         )
 
     # Vérifier le rôle et l'état du développeur
