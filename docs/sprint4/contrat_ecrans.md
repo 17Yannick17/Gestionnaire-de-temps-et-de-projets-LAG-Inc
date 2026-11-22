@@ -135,11 +135,12 @@ Un nœud contient : `noeud.tache`, `noeud.niveau` (0 pour le premier niveau), `n
 | `peut_soumettre` | vrai s'il reste une feuille en Brouillon ou Refusée | A3 |
 | `erreurs` | messages d'erreur de l'enregistrement (heures invalides, etc.) | A3 |
 
-Une ligne contient : `ligne.tache`, `ligne.modifiable` (faux si la feuille du projet est soumise ou approuvée, ou si la tâche est terminée), `ligne.total` et `ligne.cases` (sept cases : `case.date`, `case.heures`, `case.note`, `case.champ_heures`, `case.champ_note`).
+Une ligne contient : `ligne.tache`, `ligne.modifiable` (faux si la feuille du projet est soumise ou approuvée, si la tâche est terminée ou si l'affectation a été retirée ; la ligne reste affichée si elle a des heures cette semaine), `ligne.total` et `ligne.cases` (sept cases : `case.date`, `case.heures`, `case.note`, `case.champ_heures`, `case.champ_note`).
 
 - Enregistrer : POST à la même adresse ; chaque case envoie `h-<id_tache>-<AAAA-MM-JJ>` (heures, vide = aucune saisie) et `n-<id_tache>-<AAAA-MM-JJ>` (note). Ce sont les valeurs de `case.champ_heures` et `case.champ_note`.
 - Règles (Y2) : plus de 0 h et au plus 24 h par jour ; tâche affectée et non terminée.
-- Soumettre : formulaire POST vers `feuille_soumettre`, sans champ. **À confirmer par Yannick** : le bouton envoie toutes les feuilles de la semaine encore en Brouillon ou Refusée.
+- Si l'enregistrement échoue, rien n'est enregistré : la page réaffiche les valeurs tapées et le message dans `erreurs`. S'il réussit : retour à la même semaine, avec le message « Heures enregistrées. ».
+- Soumettre : formulaire POST vers `feuille_soumettre`, sans champ. Le bouton soumet toutes les feuilles de la semaine encore en Brouillon ou Refusée (`soumettre_semaine`, Y2), puis revient à la semaine avec un message.
 
 ### Approbations — `approbations` (US-39)
 
@@ -161,7 +162,7 @@ Pour chaque feuille : `feuille.employe`, `feuille.projet`, `feuille.annee`, `feu
 
 - Approuver : formulaire POST vers `feuille_approuver`, sans champ.
 - Refuser : formulaire POST vers `feuille_refuser`, champ `motif` obligatoire.
-- Après une décision : retour à `approbations`, avec un message.
+- Après une décision : retour à `approbations`, avec un message. En cas d'erreur (motif vide, feuille déjà traitée) : retour au détail de la feuille, avec le message.
 
 ---
 

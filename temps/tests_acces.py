@@ -109,6 +109,7 @@ class ApprobationsAccesTests(BaseTemps):
     def test_decisions_reservees_au_perimetre_et_en_post(self):
         for url in (self.url_approuver, self.url_refuser):
             with self.subTest(url=url):
+                FeuilleTemps.objects.filter(pk=self.feuille.pk).update(statut=FeuilleTemps.Statut.SOUMISE)
                 self.client.force_login(self.paul)
                 self.assertEqual(self.client.post(url, {"motif": "x"}).status_code, 403)
                 self.client.force_login(self.marie)
