@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static heures projet_vues %}
 {% comment %}
   Arborescence des tâches d'un projet (carte J2 du Sprint 4), d'après la maquette v3, écran 26. US-08, US-11, US-28.
   Contrat : docs/sprint4/contrat_ecrans.md, section « Arborescence ».
@@ -13,44 +13,54 @@
 {% endcomment %}
 
 {% block titre_onglet %}Arborescence · {{ projet.code_projet }}{% endblock %}
-{% block head %}<link href="{% static 'css/arborescence.css' %}" rel="stylesheet">{% endblock %}
-{% block surtitre %}{{ projet.code_projet }} · Arborescence{% endblock %}
-{% block titre %}{{ projet.titre }}{% endblock %}
-{% block sous_titre %}Structure des tâches et sous-tâches du projet{% endblock %}
-{% block actions %}
-  <a class="lag-bouton-secondaire" href="{% url 'projet_kanban' projet.pk %}">Voir le Kanban</a>
-  {% if peut_modifier %}<a class="lag-bouton-orange" href="{% url 'tache_creer' projet.pk %}">+ Nouvelle tâche</a>{% endif %}
+{% block head %}
+  <link href="{% static 'css/projet_vues.css' %}" rel="stylesheet">
+  <link href="{% static 'css/arborescence.css' %}" rel="stylesheet">
 {% endblock %}
+{% block surtitre %}
+  {# En-tête commun avec le Kanban (maquette 26 et 41) : fil d'Ariane, équipe, bascule Arborescence / Kanban. #}
+  <nav class="lag-fil-projet" aria-label="Fil d'Ariane">
+    {% url "tableau_de_bord" as u_projets %}
+    {% if u_projets and peut_modifier %}<a href="{{ u_projets }}">Projets</a>{% else %}<span>Projets</span>{% endif %}
+    <span aria-hidden="true">/</span>
+    <span class="lag-fil-projet__courant" aria-current="page">{{ projet.code_projet }}</span>
+  </nav>
+{% endblock %}
+{% block titre %}{{ projet.titre }}{% endblock %}
+{% block sous_titre %}{% include "projets/partials/projet_equipe.html" %}{% endblock %}
+{% block actions %}{% include "projets/partials/projet_vues.html" with vue="arborescence" %}{% endblock %}
 
 {% block contenu %}
-{# Résumé du projet (maquette 26, en haut) #}
+{# Résumé du projet (maquette 26, en haut) : description, état, budget d'heures #}
 <section class="lag-carte lag-arbre-resume" aria-label="Résumé du projet">
-  <div class="lag-arbre-resume__bloc lag-arbre-resume__bloc--large">
+  <div class="lag-arbre-resume__bloc lag-arbre-resume__bloc--description">
     <p class="lag-arbre-resume__etiquette">Description</p>
     <p class="lag-arbre-resume__texte">{{ projet.description|default:"Aucune description." }}</p>
   </div>
-  <div class="lag-arbre-resume__bloc">
+  <div class="lag-arbre-resume__bloc lag-arbre-resume__bloc--etat">
     <p class="lag-arbre-resume__etiquette">État du projet</p>
     <span class="lag-statut lag-statut--projet-{{ projet.statut|lower }}">{{ projet.get_statut_display }}</span>
   </div>
-  <div class="lag-arbre-resume__bloc lag-arbre-resume__bloc--large">
-    <p class="lag-arbre-resume__etiquette">Budget d'heures</p>
+  <div class="lag-arbre-resume__bloc lag-arbre-resume__bloc--budget">
     {% if total_saisi is not None and projet.heures_estimees_totales %}
       {% widthratio total_saisi projet.heures_estimees_totales 100 as part_budget %}
-      <p class="lag-arbre-resume__budget"><strong>{{ part_budget }} %</strong> {{ total_saisi|floatformat:"-1" }} h réelles sur {{ projet.heures_estimees_totales|floatformat:"-1" }} h estimées</p>
-      <span class="lag-barre-progres{% if total_saisi > projet.heures_estimees_totales %} lag-barre-progres--depasse{% endif %}" aria-hidden="true"><span style="width: {{ part_budget }}%"></span></span>
+      <div class="lag-arbre-resume__ligne">
+        <p class="lag-arbre-resume__etiquette">Budget d'heures</p>
+        <span class="lag-arbre-resume__part">{{ part_budget }} %</span>
+      </div>
+      <p class="lag-arbre-resume__budget"><strong>{{ total_saisi|heures|default:"0" }} h</strong> réelles sur {{ projet.heures_estimees_totales|heures }} h estimées</p>
+      <span class="lag-arbre-resume__barre" aria-hidden="true"><span style="width: {{ part_budget }}%"></span></span>
     {% else %}
-      <p class="lag-arbre-resume__budget"><strong>{{ projet.heures_estimees_totales|floatformat:"-1" }} h</strong> estimées</p>
+      <p class="lag-arbre-resume__etiquette">Budget d'heures</p>
+      <p class="lag-arbre-resume__budget"><strong>{{ projet.heures_estimees_totales|heures|default:"0" }} h</strong> estimées</p>
     {% endif %}
   </div>
 </section>
 
 {# Structure du projet #}
-<section class="lag-carte" aria-labelledby="titre-structure">
-  <div class="lag-carte__entete">
-    <div class="lag-carte__titres">
-      <h2 class="lag-carte__titre" id="titre-structure">Structure du projet</h2>
-    </div>
+<section class="lag-carte lag-arbre-carte" aria-labelledby="titre-structure">
+  <div class="lag-arbre-carte__entete">
+    <h2 class="lag-arbre-carte__titre" id="titre-structure">Structure du projet</h2>
     {% if arbre %}
       <div class="lag-arbre__boutons">
         <button class="lag-arbre__bouton" type="button" data-tout="deplier">Tout déplier</button>
@@ -61,19 +71,24 @@
 
   {% if arbre %}
     <div class="lag-tableau-defilement">
-      <table class="lag-tableau lag-tableau--entete-teinte lag-arbre" data-arbre="{{ projet.pk }}">
+      <table class="lag-arbre" data-arbre="{{ projet.pk }}">
+        <colgroup>
+          <col class="lag-arbre__col-tache"><col class="lag-arbre__col-statut"><col class="lag-arbre__col-affectes">
+          <col class="lag-arbre__col-nombre"><col class="lag-arbre__col-nombre"><col class="lag-arbre__col-actions">
+        </colgroup>
         <thead>
           <tr>
             <th scope="col">Tâche</th>
             <th scope="col">Statut</th>
-            <th scope="col" class="lag-tableau__nombre">Estimé</th>
-            <th scope="col" class="lag-tableau__nombre">Réel</th>
-            <th scope="col"><span class="visually-hidden">Actions</span></th>
+            <th scope="col">Affectés</th>
+            <th scope="col" class="lag-arbre__nombre">Estimé</th>
+            <th scope="col" class="lag-arbre__nombre">Réel</th>
+            <th scope="col">Actions</th>
           </tr>
         </thead>
         <tbody>
-          {% with gabarit_noeud="projets/partials/noeud_arbre.html" %}
-            {% for noeud in arbre %}
+          {% with gabarit_noeud="projets/partials/noeud_arbre.html" noeuds=arbre|numeroter:projet %}
+            {% for noeud in noeuds %}
               {% include gabarit_noeud with noeud=noeud ancetres="" %}
             {% endfor %}
           {% endwith %}
@@ -81,9 +96,9 @@
       </table>
     </div>
     <ul class="lag-arbre__legende">
-      <li><strong>En gras</strong> : les tâches qui ont des sous-tâches ; leur réel additionne celui de leurs sous-tâches.</li>
-      <li><span aria-hidden="true">▲</span> : réel supérieur à l'estimé.</li>
-      <li><strong>Fermée</strong> : tâche terminée, plus de sous-tâche ni de saisie d'heures.</li>
+      <li><strong>En gras</strong> : estimé et réel des tâches parentes, somme de leurs sous-tâches.</li>
+      <li><span class="lag-arbre__triangle" aria-hidden="true"></span><strong>Triangle</strong> : réel supérieur à l'estimé.</li>
+      <li><strong>Fermée</strong> : plus de sous-tâche ni de saisie d'heures.</li>
     </ul>
   {% elif arbre is None %}
     <p class="lag-vide">La structure du projet s'affichera ici dès que l'écran sera relié aux tâches du projet.</p>
@@ -94,7 +109,7 @@
       </span>
       <p class="lag-etat-vide__titre">Aucune tâche dans ce projet</p>
       <p class="lag-etat-vide__texte">Ajoutez une première tâche, puis ses sous-tâches : l'arborescence se construit à mesure.</p>
-      {% if peut_modifier %}<a class="lag-bouton-orange" href="{% url 'tache_creer' projet.pk %}">+ Nouvelle tâche</a>{% endif %}
+      {% if peut_modifier %}<a class="lag-bouton-orange" href="{% url 'tache_creer' projet.pk %}">+ Créer une tâche</a>{% endif %}
     </div>
   {% endif %}
 </section>

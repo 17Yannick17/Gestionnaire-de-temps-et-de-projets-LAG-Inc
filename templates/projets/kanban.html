@@ -1,93 +1,160 @@
 {% extends "base.html" %}
-{% load static dates %}
+{% load static heures projet_vues %}
 {% comment %}
-  Tableau Kanban d'un projet (carte J2 du Sprint 4), d'après la maquette v3, écran 41. US-15, US-16, US-25.
+  Tableau Kanban d'un projet (cartes J2 et J3 du Sprint 4), d'après la maquette v3, écran 41. US-15, US-16, US-25.
   Contrat : docs/sprint4/contrat_ecrans.md, sections « Kanban » et « Changer le statut ».
     A1 : projet, peut_modifier (sinon tableau en lecture seule).
-    A2 : colonnes, dans l'ordre En attente, Active, En révision, Terminée :
+    A2 : colonnes (affichées dans l'ordre de la maquette : Active, En attente, En révision, Terminée) :
          colonne.code, colonne.libelle, colonne.taches (triées par échéance, puis par nom).
+  Heures réelles, personnes affectées et équipe : filtres de projets/templatetags/projet_vues.py
+  (ils reprennent tache.heures_saisies et les affectations préchargées si la vue A2 les fournit).
   Changer le statut : chaque carte a un formulaire POST vers tache_statut (champs statut et next) ; il marche sans
-  JavaScript. Le glisser-déposer (SortableJS, static/js/kanban.js) remplit et envoie ce même formulaire.
-  Tant que A2 n'envoie pas « colonnes », la page l'indique.
+  JavaScript et reste accessible au clavier. Le glisser-déposer (SortableJS, static/js/kanban.js) remplit et envoie
+  ce même formulaire ; kanban.js gère aussi les filtres par statut.
+  Numéro WBS (« 2.2 ») et lot : calculés depuis l'arborescence par le filtre kanban_maquette (pas de champ en base).
+  Comme la maquette, le tableau ne montre que les tâches de dernier niveau ; les lots se gèrent dans l'arborescence.
 {% endcomment %}
 
 {% block titre_onglet %}Kanban · {{ projet.code_projet }}{% endblock %}
-{% block head %}<link href="{% static 'css/kanban.css' %}" rel="stylesheet">{% endblock %}
-{% block surtitre %}{{ projet.code_projet }} · Kanban{% endblock %}
-{% block titre %}{{ projet.titre }}{% endblock %}
-{% block sous_titre %}Avancement des tâches par statut{% if not peut_modifier %} · lecture seule{% endif %}{% endblock %}
-{% block actions %}
-  <a class="lag-bouton-secondaire" href="{% url 'projet_arborescence' projet.pk %}">Voir l'arborescence</a>
-  {% if peut_modifier %}<a class="lag-bouton-orange" href="{% url 'tache_creer' projet.pk %}">+ Nouvelle tâche</a>{% endif %}
+{% block head %}
+  <link href="{% static 'css/projet_vues.css' %}" rel="stylesheet">
+  <link href="{% static 'css/kanban.css' %}" rel="stylesheet">
 {% endblock %}
+{% block surtitre %}
+  <nav class="lag-fil-projet" aria-label="Fil d'Ariane">
+    {% url "tableau_de_bord" as u_projets %}
+    {% if u_projets and peut_modifier %}<a href="{{ u_projets }}">Projets</a>{% else %}<span>Projets</span>{% endif %}
+    <span aria-hidden="true">/</span>
+    <span class="lag-fil-projet__courant" aria-current="page">{{ projet.code_projet }}</span>
+  </nav>
+{% endblock %}
+{% block titre %}{{ projet.titre }}{% endblock %}
+{% block sous_titre %}{% include "projets/partials/projet_equipe.html" %}{% endblock %}
+{% block actions %}{% include "projets/partials/projet_vues.html" with vue="kanban" %}{% endblock %}
 
 {% block contenu %}
 {% if colonnes %}
-  {% if peut_modifier %}
-    <p class="lag-kanban__aide">
-      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5h.01M9 12h.01M9 19h.01M15 5h.01M15 12h.01M15 19h.01" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"></path></svg>
-      Glissez une carte dans une autre colonne, ou choisissez son nouveau statut sous la carte. Une tâche terminée n'accepte plus de saisie d'heures.
-    </p>
-  {% endif %}
-  <div class="lag-kanban" data-kanban="{{ peut_modifier|yesno:'modifiable,lecture' }}">
-    {% for colonne in colonnes %}
-      <section class="lag-kanban__colonne lag-kanban__colonne--{{ colonne.code|lower }}" aria-labelledby="colonne-{{ colonne.code }}">
-        <header class="lag-kanban__entete">
-          <h2 class="lag-kanban__titre" id="colonne-{{ colonne.code }}">
-            <span class="lag-statut lag-statut--{{ colonne.code|lower }}">{{ colonne.libelle }}</span>
-          </h2>
-          <span class="lag-kanban__nombre">{{ colonne.taches|length }}<span class="visually-hidden"> tâche{{ colonne.taches|length|pluralize }}</span></span>
-        </header>
-
-        <ul class="lag-kanban__cartes" data-colonne="{{ colonne.code }}">
-          {% for tache in colonne.taches %}
-            <li class="lag-kanban__carte{% if tache.statut_tache == 'TERMINEE' %} lag-kanban__carte--fermee{% endif %}" data-tache="{{ tache.pk }}">
-              {% if tache.tache_parente %}<p class="lag-kanban__lot">{{ tache.tache_parente.nom_tache }}</p>{% endif %}
-              <a class="lag-kanban__nom" href="{% url 'tache_detail' tache.pk %}">{{ tache.nom_tache }}</a>
-              <p class="lag-kanban__details">
-                <span>{{ tache.heures_estimees|floatformat:"-1" }}&nbsp;h estimées</span>
-                {% if tache.date_echeance %}
-                  <span>· {{ tache.date_echeance|date:"j F"|premier }}{% if tache.statut_tache != "TERMINEE" %}{% with d=tache.date_echeance|delai %}{% if d|slice:':10' == 'En retard ' %} <strong class="lag-kanban__retard">{{ d }}</strong>{% endif %}{% endwith %}{% endif %}</span>
-                {% endif %}
-              </p>
-              {% if tache.statut_tache == "TERMINEE" %}<span class="lag-kanban__fermee">Fermée</span>{% endif %}
-
-              {% if peut_modifier %}
-                <form class="lag-kanban__deplacer" method="post" action="{% url 'tache_statut' tache.pk %}">
-                  {% csrf_token %}
-                  <input type="hidden" name="next" value="{{ request.path }}">
-                  <label class="visually-hidden" for="statut-{{ tache.pk }}">Nouveau statut de « {{ tache.nom_tache }} »</label>
-                  <select class="lag-kanban__choix" id="statut-{{ tache.pk }}" name="statut">
-                    {% for autre in colonnes %}
-                      <option value="{{ autre.code }}"{% if autre.code == tache.statut_tache %} selected{% endif %}>{{ autre.libelle }}</option>
-                    {% endfor %}
-                  </select>
-                  <button class="lag-kanban__ok" type="submit">Déplacer<span class="visually-hidden"> « {{ tache.nom_tache }} »</span></button>
-                </form>
-              {% endif %}
-            </li>
-          {% empty %}
-            <li class="lag-kanban__vide">Aucune tâche {{ colonne.libelle|lower }}.</li>
-          {% endfor %}
-        </ul>
-
-        {% if peut_modifier and forloop.first %}
-          <a class="lag-kanban__ajouter" href="{% url 'tache_creer' projet.pk %}"><span aria-hidden="true">+</span> Ajouter une tâche</a>
-        {% endif %}
-      </section>
-    {% endfor %}
+{% comment %}Comme la maquette 41 : ordre Active, En attente, En révision, Terminée ; tâches de dernier niveau seulement,
+   avec leur numéro WBS (« 2.2 ») et leur lot (« Lot 2 »), calculés depuis l'arborescence.{% endcomment %}
+{% with colonnes=colonnes|kanban_maquette %}
+  {% with toutes=colonnes|toutes_taches %}{% with total=toutes|totaux %}
+  {# Barre de filtres et résumé du tableau (maquette 41, en haut) #}
+  <div class="lag-kanban-barre">
+    <div class="lag-kanban-filtres" role="group" aria-label="Afficher les colonnes par statut" data-filtres hidden>
+      <span class="lag-kanban-filtres__titre" aria-hidden="true">Statut</span>
+      {% for colonne in colonnes %}
+        <button class="lag-kanban-filtre" type="button" aria-pressed="true" data-filtre="{{ colonne.code }}">
+          <span class="lag-icone-statut lag-icone-statut--{{ colonne.code|lower }}" aria-hidden="true"></span>
+          {{ colonne.libelle }}
+          <span class="lag-kanban-filtre__nombre lag-kanban-filtre__nombre--{{ colonne.code|lower }}">{{ colonne.taches|length }}</span>
+        </button>
+      {% endfor %}
+      <button class="lag-kanban-filtres__reinitialiser" type="button" data-reinitialiser>Réinitialiser les filtres</button>
+    </div>
+    {% if not peut_modifier %}<span class="lag-kanban-barre__lecture">Lecture seule : seul le gestionnaire du projet déplace les tâches.</span>{% endif %}
+    <div class="lag-kanban-barre__resume">
+      {% if projet.heures_estimees_totales %}
+        <span>{{ toutes|length }} tâche{{ toutes|length|pluralize }} · {{ total.reel|heures|default:"0" }} / {{ projet.heures_estimees_totales|heures }} h</span>
+        <span class="lag-kanban-barre__jauge" aria-hidden="true"><span style="width: {% widthratio total.reel projet.heures_estimees_totales 100 %}%"></span></span>
+      {% else %}
+        <span>{{ toutes|length }} tâche{{ toutes|length|pluralize }} · {{ total.reel|heures|default:"0" }} / {{ total.estime|heures|default:"0" }} h</span>
+        <span class="lag-kanban-barre__jauge" aria-hidden="true"><span style="width: {{ total.pourcent }}%"></span></span>
+      {% endif %}
+    </div>
   </div>
+  {% endwith %}{% endwith %}
+
+  {% if peut_modifier %}
+    <p class="visually-hidden" id="aide-kanban">Pour changer le statut d'une tâche, glissez sa carte dans une autre colonne, ou choisissez le nouveau statut dans la liste de la carte puis validez avec « Déplacer ».</p>
+  {% endif %}
+
+  <div class="lag-kanban-defilement">
+    <div class="lag-kanban" data-kanban="{{ peut_modifier|yesno:'modifiable,lecture' }}">
+      {% for colonne in colonnes %}
+        {% with code=colonne.code|lower stats=colonne.taches|totaux %}
+        <section class="lag-kanban__colonne lag-kanban__colonne--{{ code }}" aria-labelledby="colonne-{{ colonne.code }}" data-colonne-statut="{{ colonne.code }}">
+          <header class="lag-kanban__entete">
+            <div class="lag-kanban__ligne-titre">
+              <h2 class="lag-kanban__titre" id="colonne-{{ colonne.code }}">
+                <span class="lag-icone-statut lag-icone-statut--{{ code }}" aria-hidden="true"></span>{{ colonne.libelle }}
+              </h2>
+              <span class="lag-kanban__nombre">{{ colonne.taches|length }}<span class="visually-hidden"> tâche{{ colonne.taches|length|pluralize }}</span></span>
+            </div>
+            <div class="lag-kanban__jauge">
+              <span class="lag-kanban__barre" aria-hidden="true"><span style="width: {{ stats.pourcent }}%"></span></span>
+              <span class="lag-kanban__heures">{{ stats.reel|heures|default:"0" }} / {{ stats.estime|heures|default:"0" }} h<span class="visually-hidden"> réelles sur estimées</span></span>
+            </div>
+          </header>
+
+          <ul class="lag-kanban__cartes" data-colonne="{{ colonne.code }}">
+            {% for tache in colonne.taches %}
+              {% with reel=tache|heures_reelles ecart=tache|depassement gens=tache|affectes %}
+              <li class="lag-kanban__carte{% if tache.statut_tache == 'TERMINEE' %} lag-kanban__carte--fermee{% endif %}" data-tache="{{ tache.pk }}">
+                <div class="lag-kanban__haut">
+                  <span class="lag-kanban__repere">{% if tache.code_wbs %}<span class="lag-kanban__code">{{ tache.code_wbs }}</span>{% endif %}<span class="lag-kanban__lot">{{ tache.lot }}</span></span>
+                  {% if tache.statut_tache == "TERMINEE" %}<span class="lag-kanban__fermee">Fermée</span>{% endif %}
+                </div>
+                <a class="lag-kanban__nom" href="{% url 'tache_detail' tache.pk %}">{{ tache.nom_tache }}</a>
+                <p class="lag-kanban__gens">
+                  {% if gens %}
+                    <span class="lag-kanban__avatars" aria-hidden="true">{% for compte in gens|slice:":3" %}<span class="lag-avatar lag-avatar--{{ compte.pk|stringformat:'d'|slice:'-1:' }}">{{ compte|initiales }}</span>{% endfor %}</span>
+                    <span class="lag-kanban__noms"><span class="visually-hidden">Affectée à </span>{% for compte in gens %}{{ compte|nom_court }}{% if not forloop.last %}, {% endif %}{% endfor %}</span>
+                  {% else %}
+                    <span class="lag-kanban__personne" aria-hidden="true"></span>
+                    <span class="lag-kanban__noms">Non affectée</span>
+                  {% endif %}
+                </p>
+                <div class="lag-kanban__pied">
+                  <span class="lag-kanban__barre lag-kanban__barre--carte{% if ecart %} lag-kanban__barre--depasse{% elif tache.statut_tache == 'TERMINEE' %} lag-kanban__barre--terminee{% endif %}" aria-hidden="true"><span style="width: {{ tache|avancement }}%"></span></span>
+                  <span class="lag-kanban__heures-carte">{{ reel|heures|default:"0" }} / {{ tache.heures_estimees|heures|default:"0" }} h<span class="visually-hidden"> réelles sur estimées</span></span>
+                  {% if ecart %}<span class="lag-kanban__depasse"><span class="visually-hidden">Dépassement de </span>+{{ ecart|heures }} h</span>{% endif %}
+                </div>
+
+                {% if peut_modifier %}
+                  {# Changer le statut sans glisser : visible sans JavaScript, et au clavier quand le glisser-déposer est actif. #}
+                  <form class="lag-kanban__deplacer" method="post" action="{% url 'tache_statut' tache.pk %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.path }}">
+                    <label class="visually-hidden" for="statut-{{ tache.pk }}">Nouveau statut de « {{ tache.nom_tache }} »</label>
+                    <select class="lag-kanban__choix" id="statut-{{ tache.pk }}" name="statut" aria-describedby="aide-kanban">
+                      {% for autre in colonnes %}
+                        <option value="{{ autre.code }}"{% if autre.code == tache.statut_tache %} selected{% endif %}>{{ autre.libelle }}</option>
+                      {% endfor %}
+                    </select>
+                    <button class="lag-kanban__ok" type="submit">Déplacer<span class="visually-hidden"> « {{ tache.nom_tache }} »</span></button>
+                  </form>
+                {% endif %}
+              </li>
+              {% endwith %}
+            {% empty %}
+              <li class="lag-kanban__vide">Aucune tâche dans cette colonne. Changez le statut d'une tâche pour l'y placer.</li>
+            {% endfor %}
+          </ul>
+          <p class="lag-kanban__vide" data-colonne-masquee hidden>Colonne masquée par le filtre. Réactivez-la avec « Réinitialiser les filtres ».</p>
+
+          {% if peut_modifier and colonne.code == "ACTIVE" or peut_modifier and colonne.code == "EN_ATTENTE" %}
+            <a class="lag-kanban__ajouter" href="{% url 'tache_creer' projet.pk %}" data-ajouter>+ Ajouter une tâche</a>
+          {% endif %}
+        </section>
+        {% endwith %}
+      {% endfor %}
+    </div>
+  </div>
+{% endwith %}
 {% else %}
   <section class="lag-carte">
     <p class="lag-vide">Le tableau Kanban s'affichera ici dès que l'écran sera relié aux tâches du projet.</p>
+    {% if not peut_modifier %}<p class="lag-vide">Vous consultez ce tableau en lecture seule : seul le gestionnaire du projet déplace les tâches.</p>{% endif %}
   </section>
 {% endif %}
 {% endblock %}
 
 {% block scripts %}
-  {% if colonnes and peut_modifier %}
-    {# Glisser-déposer : SortableJS, version figée ; sans lui, les formulaires des cartes suffisent. #}
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js" defer></script>
+  {% if colonnes %}
+    {% if peut_modifier %}
+      {# Glisser-déposer : SortableJS, version figée ; sans lui, les formulaires des cartes suffisent. #}
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js" defer></script>
+    {% endif %}
     <script src="{% static 'js/kanban.js' %}" defer></script>
   {% endif %}
 {% endblock %}

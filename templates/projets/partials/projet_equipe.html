@@ -1,0 +1,9 @@
+{% load projet_vues %}
+{% comment %}
+  Sous-titre des vues d'un projet (maquette v3, écrans 26 et 41) : avatars de l'équipe, gestionnaire et dates.
+  Reçoit : projet. Placé dans le <p> du sous-titre de base.html : seulement des éléments en ligne.
+{% endcomment %}
+<span class="lag-projet-equipe">
+  <span class="lag-projet-equipe__avatars" aria-hidden="true">{% for membre in projet|equipe|slice:":5" %}<span class="lag-avatar lag-avatar--{{ membre.pk|stringformat:'d'|slice:'-1:' }}" title="{{ membre.get_full_name }}">{{ membre|initiales }}</span>{% endfor %}</span>
+  <span>Gestionnaire : {{ projet.gestionnaire.get_full_name|default:"non attribué" }}{% if projet.date_debut and projet.date_echeance %} · du {{ projet.date_debut|date:"j N" }} au {{ projet.date_echeance|date:"j N Y" }}{% elif projet.date_echeance %} · jusqu'au {{ projet.date_echeance|date:"j N Y" }}{% endif %}</span>
+</span>
