@@ -69,10 +69,20 @@ def compte_creer(request):
         ).order_by("date_joined")
     )
 
-    comptes = list(
+    # Ordre de la maquette 12 : administrateur, gestionnaires, développeurs ; comptes inactifs en dernier.
+    rang_role = {Role.Code.ADMIN: 0, Role.Code.GESTIONNAIRE: 1}
+    comptes = sorted(
+        tous.filter(statut_demande=Utilisateur.StatutDemande.APPROUVEE),
+        key=lambda c: (not c.is_active, rang_role.get(c.role.code_role, 2), c.date_joined, c.pk),
+    )
+
+    # Onglet Historique (maquette 18) : demandes déjà décidées, la plus récente en premier.
+    # La date, l'auteur et le motif de la décision ne sont pas encore enregistrés en base.
+    historique = list(
         tous.filter(
-            statut_demande=Utilisateur.StatutDemande.APPROUVEE
-        ).order_by("last_name", "first_name")
+            statut_demande__in=[Utilisateur.StatutDemande.APPROUVEE, Utilisateur.StatutDemande.REFUSEE],
+            is_superuser=False,
+        ).order_by("-date_joined")
     )
 
     nombres = {"ADMIN": 0, "GESTIONNAIRE": 0, "AUTRE": 0}
@@ -81,11 +91,9 @@ def compte_creer(request):
         nombres[code if code in nombres else "AUTRE"] += 1
 
     # Onglet demandé par ?onglet=demandes ; l'onglet Comptes par défaut.
-    onglet = (
-        "demandes"
-        if request.GET.get("onglet") == "demandes"
-        else "comptes"
-    )
+    onglet = request.GET.get("onglet")
+    if onglet not in ("demandes", "historique"):
+        onglet = "comptes"
 
     # Demande affichée : celle choisie par ?demande=<id>, sinon la plus ancienne.
     demande_choisie = demandes[0] if demandes else None
@@ -102,6 +110,7 @@ def compte_creer(request):
             _compter(nombres["AUTRE"], "développeur", "développeurs"),
         ]),
         "onglet": onglet,
+        "historique": historique,
         "demandes": demandes,
         "nombre_demandes": len(demandes),
         "demande_choisie": demande_choisie,
@@ -160,6 +169,14 @@ def inscription(request):
 def _de(prenom):
     """Élision française : « d'Arda Guler », mais « de Kadiata Ba »."""
     return "d'" if prenom[:1].lower() in "aeiouàâäéèêëîïôöûü" and prenom else "de "
+
+
+def _suivante():
+    """Fin du message après une décision (maquette 16) : « Demande suivante : Kadiata Ba. », s'il en reste une."""
+    suivante = Utilisateur.objects.filter(
+        statut_demande=Utilisateur.StatutDemande.EN_ATTENTE, is_active=False
+    ).order_by("date_joined").first()
+    return f" Demande suivante : {suivante.first_name} {suivante.last_name}." if suivante else ""
 
 
 def _retour_demandes():
@@ -232,6 +249,7 @@ def demande_approuver(request, pk):
         request,
         f"Compte de {utilisateur.first_name} "
         f"{utilisateur.last_name} approuvé et activé."
+        f"{_suivante()}"
     )
 
     return _retour_demandes()
@@ -280,7 +298,8 @@ def demande_refuser(request, pk):
     messages.success(
         request,
         f"Demande {_de(utilisateur.first_name)}{utilisateur.first_name} "
-        f"{utilisateur.last_name} refusée."
+        f"{utilisateur.last_name} refusée. La personne verra le refus en essayant de se connecter."
+        f"{_suivante()}"
     )
 
     return _retour_demandes()

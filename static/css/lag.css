@@ -151,11 +151,11 @@ a:focus-visible {
   top: 12px;
 }
 
-/* En-tête vert avec le soleil */
+/* En-tête vert avec le soleil (maquette v3, PNG 12 à 44) : bandeau court, la carte du contenu le chevauche de 24 px */
 .lag-entete {
   position: relative;
   overflow: hidden;
-  padding: 0 32px 96px;
+  padding: 0 32px 56px;
   background: var(--lag-sapin);
   color: #fff;
 }
@@ -163,12 +163,13 @@ a:focus-visible {
 .lag-entete__soleil,
 .lag-entete__anneau {
   position: absolute;
-  left: max(calc(50% - 60px), 560px);
   border-radius: 50%;
 }
 
+/* Soleil un peu à droite du centre, anneaux encore plus à droite (mesurés sur les PNG 12, 26 et 41) */
 .lag-entete__soleil {
-  bottom: -196px;
+  left: max(calc(50% + 42px), 560px);
+  bottom: -243px;
   width: 300px;
   height: 300px;
   margin-left: -150px;
@@ -176,6 +177,7 @@ a:focus-visible {
 }
 
 .lag-entete__anneau--1 {
+  left: max(calc(50% + 170px), 690px);
   bottom: -256px;
   width: 420px;
   height: 420px;
@@ -184,6 +186,7 @@ a:focus-visible {
 }
 
 .lag-entete__anneau--2 {
+  left: max(calc(50% + 170px), 690px);
   bottom: -326px;
   width: 560px;
   height: 560px;
@@ -346,22 +349,21 @@ a.lag-onglet--actif:hover {
   padding-top: 34px;
 }
 
+/* Surtitre, titre et sous-titre de la maquette : « Administration · 8 comptes », « Utilisateurs » en 24 px */
 .lag-surtitre {
-  font: 500 11.5px var(--lag-police-mono);
-  letter-spacing: .1em;
-  text-transform: uppercase;
+  font: 500 14px/1.5 var(--lag-police-texte);
   color: var(--lag-surtitre);
 }
 
 .lag-titre {
   margin: 8px 0 0;
-  font: 700 46px/1 var(--lag-police-titre);
+  font: 700 24px/1 var(--lag-police-titre);
   letter-spacing: -.03em;
   color: #fff;
 }
 
 .lag-sous-titre {
-  margin: 10px 0 0;
+  margin: 12px 0 0;
   font-size: 14px;
   color: var(--lag-sous-titre);
 }
@@ -415,7 +417,7 @@ a.lag-onglet--actif:hover {
   gap: 16px;
   width: 100%;
   max-width: 1344px;
-  margin: -60px auto 0;
+  margin: -24px auto 0;
   padding: 0 32px 56px;
 }
 
@@ -423,9 +425,10 @@ a.lag-onglet--actif:hover {
   outline: none;
 }
 
+/* Cartes : rayon de 12 px, comme toutes les cartes des PNG de la maquette v3 */
 .lag-carte {
   overflow: hidden;
-  border-radius: 22px;
+  border-radius: 12px;
   background: var(--lag-carte);
   box-shadow: var(--lag-ombre-carte);
 }
@@ -2075,7 +2078,7 @@ select.lag-champ {
   }
 
   .lag-entete {
-    padding: 0 16px 88px;
+    padding: 0 16px 48px;
   }
 
   .lag-barre {
@@ -2092,10 +2095,6 @@ select.lag-champ {
   .lag-deconnexion {
     margin-left: 0;
     padding: 0 12px;
-  }
-
-  .lag-titre {
-    font-size: 34px;
   }
 
   .lag-contenu {

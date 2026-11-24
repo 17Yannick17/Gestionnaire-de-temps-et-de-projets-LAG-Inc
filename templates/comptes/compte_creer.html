@@ -1,243 +1,357 @@
 {% extends "base.html" %}
 {% load static roles dates %}
 {% comment %}
-  Écran Utilisateurs de l'administrateur (cartes J2, J3 et Y2 du Sprint 3), maquette v3 écrans 12, 13, 15 et 17.
-  Onglet Comptes : comptes approuvés (US-52), libellé « Développeur ». La création directe de comptes a été retirée (Y2) :
-  les comptes viennent de l'inscription publique.
-  Onglet Demandes : demandes au statut En attente. Approuver envoie le rôle choisi (champ « role ») à la route
-  demande_approuver ; Refuser passe par une confirmation (static/js/demandes.js) puis la route demande_refuser.
-  Après une décision, la vue revient sur l'onglet Demandes.
-  Les actions Modifier, Mot de passe, Désactiver et Supprimer (US-54 à US-58) viendront dans un prochain sprint.
+  Écran Utilisateurs de l'administrateur, d'après les PNG de la maquette v3 : écrans 12 (Comptes), 13 (Demandes),
+  14 (Confirmer l'approbation), 15 (Refuser la demande), 16 (Après une décision), 17 (Aucune demande), 18 (Historique).
+  Onglet Comptes : comptes approuvés (US-52), administrateur, gestionnaires puis développeurs, comptes inactifs en dernier.
+    Les actions Modifier, Réinitialiser, Désactiver ou Activer, Supprimer et le changement de rôle (US-54 à US-58)
+    s'affichent comme sur la maquette ; elles restent inactives tant que leurs routes n'existent pas
+    (compte_modifier, compte_mot_de_passe, compte_activer, compte_supprimer, compte_role).
+  Onglet Demandes : demandes au statut En attente. « Approuver et activer » ouvre une confirmation (écran 14), puis envoie
+    le rôle choisi (champ « role ») à demande_approuver ; « Refuser la demande… » ouvre la confirmation (écran 15), puis
+    demande_refuser. Après une décision, la vue revient ici avec un message sous les onglets (écran 16).
+  Onglet Historique : demandes déjà décidées. La date, l'auteur et le motif de la décision demandent des champs en base.
+  static/js/demandes.js : confirmations et parcours de la liste au clavier.
 {% endcomment %}
 
-{% block titre_onglet %}{% if onglet == "demandes" %}Demandes de compte{% else %}Utilisateurs{% endif %}{% endblock %}
+{% block titre_onglet %}{% if onglet == "demandes" %}Demandes de compte{% elif onglet == "historique" %}Historique des demandes{% else %}Utilisateurs{% endif %}{% endblock %}
+{% block head %}<link href="{% static 'css/admin.css' %}" rel="stylesheet">{% endblock %}
 {% block surtitre %}Administration · {{ total_comptes }}{% endblock %}
 {% block titre %}Utilisateurs{% endblock %}
-{% block sous_titre %}{% if onglet == "demandes" %}Demandes de compte à approuver ou refuser{% else %}Comptes, rôles et accès{% endif %}{% endblock %}
+{% block sous_titre %}{% if onglet == "demandes" %}Demandes de compte à approuver ou refuser{% elif onglet == "historique" %}Décisions prises sur les demandes de compte{% else %}Comptes, rôles et accès{% endif %}{% endblock %}
 {% block actions %}{% endblock %}
+
+{# Les messages s'affichent sous les onglets (maquette 16), et non en haut de la page. #}
+{% block messages %}{% endblock %}
 
 {% block contenu %}
 {% url "compte_creer" as u_comptes %}
-<nav class="lag-sous-onglets" aria-label="Sections de l'administration">
-  <a class="lag-sous-onglet{% if onglet != 'demandes' %} lag-sous-onglet--actif{% endif %}" href="{{ u_comptes }}"{% if onglet != "demandes" %} aria-current="page"{% endif %}>Comptes</a>
-  <a class="lag-sous-onglet{% if onglet == 'demandes' %} lag-sous-onglet--actif{% endif %}" href="{{ u_comptes }}?onglet=demandes"{% if onglet == "demandes" %} aria-current="page"{% endif %}>
-    Demandes <span class="lag-sous-onglet__nombre">{{ nombre_demandes }}<span class="visually-hidden"> en attente</span></span>
-  </a>
+<nav class="lag-adm-onglets" aria-label="Sections de l'administration">
+  <a class="lag-adm-onglet{% if onglet == 'comptes' %} lag-adm-onglet--actif{% endif %}" href="{{ u_comptes }}"{% if onglet == "comptes" %} aria-current="page"{% endif %}>Comptes</a>
+  <a class="lag-adm-onglet{% if onglet == 'demandes' %} lag-adm-onglet--actif{% endif %}" href="{{ u_comptes }}?onglet=demandes"{% if onglet == "demandes" %} aria-current="page"{% endif %}>Demandes ({{ nombre_demandes }})<span class="visually-hidden"> en attente</span></a>
+  <a class="lag-adm-onglet{% if onglet == 'historique' %} lag-adm-onglet--actif{% endif %}" href="{{ u_comptes }}?onglet=historique"{% if onglet == "historique" %} aria-current="page"{% endif %}>Historique</a>
 </nav>
+
+{% for message in messages %}
+  {% if message.level_tag == "error" %}
+    <div class="lag-adm-message lag-adm-message--erreur" role="alert">
+      <span class="lag-adm-message__icone" aria-hidden="true">!</span>
+      <span class="lag-adm-message__texte">{{ message }}</span>
+      <button class="lag-adm-message__fermer" type="button" data-fermer-message>Fermer</button>
+    </div>
+  {% else %}
+    <div class="lag-adm-message" role="status">
+      <svg class="lag-adm-message__coche" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2.3 6.3l2.4 2.4 5-5.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+      <span class="lag-adm-message__texte">{{ message }}</span>
+      <button class="lag-adm-message__fermer" type="button" data-fermer-message>Fermer</button>
+    </div>
+  {% endif %}
+{% endfor %}
 
 {% if onglet == "demandes" %}
 
   {% if demandes %}
-  <div class="lag-demandes">
-    {# Liste des demandes en attente (maquette 13, colonne de gauche). #}
-    <section class="lag-carte lag-demandes__liste" aria-labelledby="titre-attente">
-      <h2 class="lag-demandes__titre" id="titre-attente">Demandes en attente</h2>
-      <p class="lag-demandes__compte">{{ nombre_demandes }} demande{{ nombre_demandes|pluralize }} · la plus ancienne en premier</p>
+  <div class="lag-adm-demandes">
+    {# Liste des demandes en attente (maquette 13, à gauche) #}
+    <section class="lag-carte lag-adm-liste" aria-labelledby="titre-attente">
+      <div class="lag-adm-liste__entete">
+        <h2 class="lag-adm-liste__titre" id="titre-attente">Demandes en attente</h2>
+        <p class="lag-adm-liste__compte">{{ nombre_demandes }} demande{{ nombre_demandes|pluralize }} · la plus ancienne en premier</p>
+      </div>
       {% now "Ymd" as aujourdhui %}
-      <ul class="lag-demandes__items">
+      <ul class="lag-adm-liste__items" data-liste-demandes aria-describedby="aide-liste">
         {% for d in demandes %}
           <li>
-            <a class="lag-demandes__lien{% if d == demande_choisie %} lag-demandes__lien--choisi{% endif %}" href="{{ u_comptes }}?onglet=demandes&amp;demande={{ d.pk }}"{% if d == demande_choisie %} aria-current="true"{% endif %}>
+            <a class="lag-adm-liste__lien{% if d == demande_choisie %} lag-adm-liste__lien--choisi{% endif %}" href="{{ u_comptes }}?onglet=demandes&amp;demande={{ d.pk }}"{% if d == demande_choisie %} aria-current="true"{% endif %}>
               <span class="lag-avatar lag-avatar--{{ d.pk|stringformat:'d'|slice:'-1:' }}" aria-hidden="true">{{ d.first_name|slice:":1"|upper }}{{ d.last_name|slice:":1"|upper }}</span>
-              <span class="lag-demandes__texte">
-                <span class="lag-demandes__nom">{{ d.first_name }} {{ d.last_name }}</span>
-                <span class="lag-demandes__courriel">{{ d.email }}</span>
-                <span class="lag-demandes__quand">
-                  <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.3" fill="none" stroke="currentColor" stroke-width="1.5"></circle><path d="M8 4.6V8l2.4 1.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
-                  {% if d.date_joined|date:"Ymd" == aujourdhui %}Aujourd'hui à {{ d.date_joined|date:"G \h i" }}{% else %}Il y a {{ d.date_joined|timesince }}{% endif %}
+              <span class="lag-adm-liste__texte">
+                <span class="lag-adm-liste__nom">{{ d.first_name }} {{ d.last_name }}</span>
+                <span class="lag-adm-liste__courriel">{{ d.email }}</span>
+                <span class="lag-adm-liste__quand">
+                  <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><circle cx="6" cy="6" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6"></circle><path d="M6 3.4V6l1.8 1.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                  {% if d.date_joined|date:"Ymd" == aujourdhui %}Aujourd'hui à {{ d.date_joined|date:"G \h i" }}{% else %}Il y a {{ d.date_joined|depuis }}{% endif %}
                 </span>
               </span>
             </a>
           </li>
         {% endfor %}
       </ul>
+      <p class="lag-adm-liste__aide" id="aide-liste">Flèches haut et bas pour parcourir, Entrée pour ouvrir.</p>
     </section>
 
-    {# Détail de la demande choisie (maquette 13, colonne de droite). #}
+    {# Détail de la demande choisie (maquette 13, à droite) #}
     {% with d=demande_choisie %}
-    <section class="lag-carte lag-demande" aria-labelledby="titre-demande">
-      <div class="lag-demande__entete">
-        <span class="lag-avatar lag-avatar--grand lag-avatar--{{ d.pk|stringformat:'d'|slice:'-1:' }}" aria-hidden="true">{{ d.first_name|slice:":1"|upper }}{{ d.last_name|slice:":1"|upper }}</span>
-        <div>
-          <div class="lag-demande__ligne-titre">
-            <h2 class="lag-demande__titre" id="titre-demande">{{ d.first_name }} {{ d.last_name }}</h2>
+    {% url "demande_approuver" d.pk as u_approuver %}
+    {% url "demande_refuser" d.pk as u_refuser %}
+    <section class="lag-carte lag-adm-demande" aria-labelledby="titre-demande">
+      <div class="lag-adm-demande__entete">
+        <span class="lag-avatar lag-adm-demande__avatar lag-avatar--{{ d.pk|stringformat:'d'|slice:'-1:' }}" aria-hidden="true">{{ d.first_name|slice:":1"|upper }}{{ d.last_name|slice:":1"|upper }}</span>
+        <div class="lag-adm-demande__qui">
+          <div class="lag-adm-demande__ligne">
+            <h2 class="lag-adm-demande__nom" id="titre-demande">{{ d.first_name }} {{ d.last_name }}</h2>
             <span class="lag-statut lag-statut--en_attente">En attente</span>
           </div>
-          <p class="lag-demande__sous-titre">Demande de compte · envoyée le {{ d.date_joined|date:"j F Y à G \h i"|premier }}</p>
+          <p class="lag-adm-demande__envoi">Demande de compte · envoyée {% if d.date_joined|date:"Ymd" == aujourdhui %}aujourd'hui{% else %}le {{ d.date_joined|date:"j N Y"|premier }}{% endif %} à {{ d.date_joined|date:"G \h i" }}</p>
         </div>
       </div>
 
-      <ol class="lag-parcours" aria-label="Avancement de la demande">
-        <li class="lag-parcours__etape lag-parcours__etape--faite">
-          <span class="lag-parcours__pastille" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" focusable="false"><path d="M3.5 8.4l3 3 6-6.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
-          <span><strong>Demande envoyée</strong><span class="visually-hidden"> (fait)</span><span class="lag-parcours__detail">{{ d.date_joined|date:"j F à G \h i"|premier }}</span></span>
+      <ol class="lag-adm-etapes" aria-label="Avancement de la demande">
+        <li class="lag-adm-etape lag-adm-etape--faite">
+          <span class="lag-adm-etape__pastille" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12" focusable="false"><path d="M2.3 6.3l2.4 2.4 5-5.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+          <span class="lag-adm-etape__texte"><strong>Demande envoyée</strong><span class="visually-hidden"> (fait)</span><span>{% if d.date_joined|date:"Ymd" == aujourdhui %}Aujourd'hui{% else %}{{ d.date_joined|date:"j N"|premier }}{% endif %} à {{ d.date_joined|date:"G \h i" }}</span></span>
+          <span class="lag-adm-etape__trait" aria-hidden="true"></span>
         </li>
-        <li class="lag-parcours__etape lag-parcours__etape--courante" aria-current="step">
-          <span class="lag-parcours__pastille" aria-hidden="true">2</span>
-          <span><strong>Décision</strong><span class="lag-parcours__detail">En attente de votre décision</span></span>
+        <li class="lag-adm-etape lag-adm-etape--courante" aria-current="step">
+          <span class="lag-adm-etape__pastille" aria-hidden="true">2</span>
+          <span class="lag-adm-etape__texte"><strong>Décision</strong><span>En attente de votre décision</span></span>
+          <span class="lag-adm-etape__trait" aria-hidden="true"></span>
         </li>
-        <li class="lag-parcours__etape">
-          <span class="lag-parcours__pastille" aria-hidden="true">3</span>
-          <span><strong>Première connexion</strong><span class="lag-parcours__detail">Dès l'approbation</span></span>
+        <li class="lag-adm-etape">
+          <span class="lag-adm-etape__pastille" aria-hidden="true">3</span>
+          <span class="lag-adm-etape__texte"><strong>Première connexion</strong><span>Dès l'approbation</span></span>
         </li>
       </ol>
 
-      <div class="lag-demande__grille">
-        <div class="lag-demande__bloc">
-          <h3 class="lag-demande__sous-titre-bloc">Demande</h3>
-          <dl class="lag-demande__infos">
+      <div class="lag-adm-demande__grille">
+        <div class="lag-adm-demande__bloc">
+          <h3 class="lag-adm-demande__sous-titre">Demande</h3>
+          <dl class="lag-adm-demande__infos">
             <dt>Nom</dt><dd>{{ d.first_name }} {{ d.last_name }}</dd>
             <dt>Courriel</dt><dd>{{ d.email }}</dd>
-            <dt>Envoyée le</dt><dd>{{ d.date_joined|date:"j F Y à G \h i"|premier }}</dd>
+            <dt>Envoyée le</dt><dd>{{ d.date_joined|date:"j N Y"|premier }} à {{ d.date_joined|date:"G \h i" }}</dd>
           </dl>
         </div>
-
-        <div class="lag-demande__bloc lag-demande__bloc--verif">
-          <h3 class="lag-demande__sous-titre-bloc">Vérifications automatiques</h3>
-          <ul class="lag-verifs">
+        <div class="lag-adm-demande__bloc lag-adm-demande__bloc--verif">
+          <h3 class="lag-adm-demande__sous-titre">Vérifications automatiques</h3>
+          <ul class="lag-adm-verifs">
             {# Le courriel est unique en base : aucun autre compte ne peut l'utiliser. #}
-            <li class="lag-verif lag-verif--ok">
-              <svg class="lag-verif__icone" width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="11" fill="currentColor"></circle><path d="M7 12.4l3.2 3.2L17 8.8" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
-              <span><strong>Courriel non utilisé</strong><span class="visually-hidden"> : vérifié.</span><span class="lag-verif__detail">Aucun autre compte n'utilise {{ d.email }}.</span></span>
+            <li class="lag-adm-verif">
+              <span class="lag-adm-verif__icone" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12" focusable="false"><path d="M2.3 6.3l2.4 2.4 5-5.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+              <span><strong>Courriel non utilisé</strong><span class="visually-hidden"> : vérifié.</span><span class="lag-adm-verif__detail">Aucun compte n'utilise {{ d.email }}.</span></span>
             </li>
             {% if d.email|lower|slice:"-12:" == "@lag.example" %}
-              <li class="lag-verif lag-verif--ok">
-                <svg class="lag-verif__icone" width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="11" fill="currentColor"></circle><path d="M7 12.4l3.2 3.2L17 8.8" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
-                <span><strong>Domaine @lag.example</strong><span class="visually-hidden"> : vérifié.</span><span class="lag-verif__detail">Adresse interne de LAG Inc.</span></span>
+              <li class="lag-adm-verif">
+                <span class="lag-adm-verif__icone" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12" focusable="false"><path d="M2.3 6.3l2.4 2.4 5-5.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+                <span><strong>Domaine @lag.example</strong><span class="visually-hidden"> : vérifié.</span><span class="lag-adm-verif__detail">Adresse interne de LAG Inc.</span></span>
               </li>
             {% else %}
-              <li class="lag-verif lag-verif--alerte">
-                <svg class="lag-verif__icone" width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="11" fill="currentColor"></circle><path d="M12 6.8v6.4M12 16.6v.4" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"></path></svg>
-                <span><strong>Domaine externe</strong><span class="visually-hidden"> : à vérifier.</span><span class="lag-verif__detail">L'adresse n'est pas en @lag.example : vérifiez l'identité avant d'approuver.</span></span>
+              <li class="lag-adm-verif lag-adm-verif--alerte">
+                <span class="lag-adm-verif__icone" aria-hidden="true">!</span>
+                <span><strong>Domaine externe</strong><span class="visually-hidden"> : à vérifier.</span><span class="lag-adm-verif__detail">L'adresse n'est pas en @lag.example : vérifiez l'identité avant d'approuver.</span></span>
               </li>
             {% endif %}
           </ul>
         </div>
       </div>
 
-      {% url "demande_approuver" d.pk as u_approuver %}
-      {% url "demande_refuser" d.pk as u_refuser %}
-      <form class="lag-decision" method="post" action="{{ u_approuver }}">
+      <form class="lag-adm-decision" method="post" action="{{ u_approuver }}" data-approuver="dialogue-approuver">
         {% csrf_token %}
-        <fieldset class="lag-decision__roles">
-          <legend class="lag-demande__sous-titre-bloc">Rôle à attribuer</legend>
-          <p class="lag-decision__aide">Le rôle Développeur est proposé par défaut. Choisissez avec soin : le rôle ne peut pas encore être changé après l'approbation.</p>
-          <div class="lag-roles">
+        <fieldset class="lag-adm-roles">
+          <legend class="lag-adm-roles__titre">Rôle à attribuer</legend>
+          <p class="lag-adm-roles__aide">Le rôle Développeur est proposé par défaut. Le rôle se modifie ensuite dans l'onglet Comptes.</p>
+          <div class="lag-adm-roles__choix">
             {% for code, libelle, description in roles_demande %}
-              <label class="lag-role">
-                <input class="lag-role__choix" type="radio" name="role" value="{{ code }}"{% if forloop.first %} checked{% endif %}>
-                <span class="lag-role__icone" aria-hidden="true">
-                  {% if forloop.counter == 1 %}
-                    <svg width="30" height="30" viewBox="0 0 24 24" focusable="false"><path d="M8.5 7L3.5 12l5 5M15.5 7l5 5-5 5M13.5 4.5l-3 15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>
-                  {% elif forloop.counter == 2 %}
-                    <svg width="30" height="30" viewBox="0 0 24 24" focusable="false"><rect x="3" y="7" width="18" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"></rect><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 12.5h18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>
-                  {% else %}
-                    <svg width="30" height="30" viewBox="0 0 24 24" focusable="false"><path d="M12 3l7.5 3v5.6c0 4.5-3.1 8.2-7.5 9.4-4.4-1.2-7.5-4.9-7.5-9.4V6L12 3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path><path d="M8.8 12l2.2 2.2 4.2-4.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>
-                  {% endif %}
+              <label class="lag-adm-role">
+                <span class="lag-adm-role__ligne">
+                  <input type="radio" name="role" value="{{ code }}" data-libelle="{{ libelle }}"{% if forloop.first %} checked{% endif %}>
+                  <span class="lag-adm-role__nom">{{ libelle }}</span>
                 </span>
-                <span class="lag-role__nom">{{ libelle }}</span>
-                <span class="lag-role__description">{{ description }}{% if code == "ADMIN" %} <strong class="lag-role__avertissement">Accès complet, y compris à la gestion des comptes.</strong>{% endif %}</span>
+                <span class="lag-adm-role__description">{{ description }}</span>
+                {% if code == "ADMIN" %}<span class="lag-adm-role__avertissement"><span class="lag-adm-triangle" aria-hidden="true"></span>Accès complet, y compris à la gestion des comptes.</span>{% endif %}
               </label>
             {% endfor %}
           </div>
         </fieldset>
 
-        <div class="lag-decision__pied">
-          <p class="lag-decision__note">
-            <svg width="20" height="20" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="3" y="7" width="10" height="7" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.4"></rect><path d="M5.2 7V5.2a2.8 2.8 0 0 1 5.6 0V7" fill="none" stroke="currentColor" stroke-width="1.4"></path></svg>
-            <span>Le compte reste inactif tant que la demande n'est pas approuvée. La personne voit la décision en essayant de se connecter.{% if not u_approuver %} <strong>Approbation et refus disponibles prochainement.</strong>{% endif %}</span>
+        <div class="lag-adm-decision__pied">
+          <p class="lag-adm-decision__note">
+            <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><rect x="2.4" y="5.4" width="7.2" height="5.2" rx="1" fill="none" stroke="currentColor" stroke-width="1.6"></rect><path d="M4 5.4V4a2 2 0 0 1 4 0v1.4" fill="none" stroke="currentColor" stroke-width="1.6"></path></svg>
+            <span>Le compte reste inactif tant que la demande n'est pas approuvée. Le demandeur voit la décision en se connectant.</span>
           </p>
-          <div class="lag-formulaire__boutons">
+          <div class="lag-adm-decision__boutons">
             {# Sans JavaScript, ce bouton refuse directement ; avec demandes.js, il ouvre d'abord la confirmation (maquette 15). #}
-            <button class="lag-bouton-danger" type="submit" formaction="{{ u_refuser }}" data-ouvrir-refus="dialogue-refus"{% if not u_refuser %} disabled{% endif %}>Refuser la demande…</button>
-            <button class="lag-bouton-orange" type="submit"{% if not u_approuver %} disabled{% endif %}>Approuver et activer</button>
+            <button class="lag-adm-bouton-refus" type="submit" formaction="{{ u_refuser }}" data-ouvrir-refus="dialogue-refus">Refuser la demande…</button>
+            <button class="lag-bouton-orange" type="submit">Approuver et activer</button>
           </div>
         </div>
       </form>
 
-      {% if u_refuser %}
-      {# Confirmation du refus (maquette 15). Le motif écrit de la maquette demandera un champ en base (carte Y). #}
-      <dialog class="lag-dialogue" id="dialogue-refus" aria-labelledby="titre-refus-demande" aria-describedby="texte-refus-demande">
+      {% with de=d.first_name|slice:":1"|lower %}
+      {# Confirmer l'approbation (maquette 14). Le rôle et l'avertissement suivent le choix fait dans le formulaire. #}
+      <dialog class="lag-adm-dialogue" id="dialogue-approuver" aria-labelledby="titre-approuver" aria-describedby="texte-approuver">
+        <div class="lag-adm-dialogue__titre-ligne">
+          <span class="lag-adm-dialogue__icone" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 20 20" focusable="false"><path d="M4.5 10.5l3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+          <h2 class="lag-adm-dialogue__titre" id="titre-approuver">Approuver la demande {% if de in "aeiouàâäéèêëîïôöûü" %}d'{% else %}de {% endif %}{{ d.first_name }} {{ d.last_name }} ?</h2>
+        </div>
+        <div class="lag-adm-dialogue__personne">
+          <span class="lag-avatar lag-avatar--{{ d.pk|stringformat:'d'|slice:'-1:' }}" aria-hidden="true">{{ d.first_name|slice:":1"|upper }}{{ d.last_name|slice:":1"|upper }}</span>
+          <span><strong>{{ d.first_name }} {{ d.last_name }}</strong><span class="lag-adm-dialogue__detail">{{ d.email }}</span></span>
+        </div>
+        <p class="lag-adm-dialogue__ligne"><span>Rôle attribué</span><strong data-role-choisi>Développeur</strong></p>
+        <p class="lag-adm-dialogue__alerte" data-alerte-admin hidden>
+          <span class="lag-adm-dialogue__alerte-icone" aria-hidden="true"><span class="lag-adm-triangle"></span></span>
+          <span><strong>Attention : accès complet.</strong> {{ d.first_name }} pourra approuver ou refuser des demandes, changer les rôles et supprimer des comptes, y compris le vôtre.</span>
+        </p>
+        <p class="lag-adm-dialogue__texte" id="texte-approuver">Le compte devient actif : {{ d.first_name }} {{ d.last_name }} pourra se connecter immédiatement.</p>
+        <div class="lag-adm-dialogue__boutons">
+          <button class="lag-bouton-secondaire" type="button" data-fermer-dialogue autofocus>Annuler</button>
+          <button class="lag-bouton-orange" type="button" data-confirmer-approbation>Approuver et activer</button>
+        </div>
+      </dialog>
+
+      {# Confirmer le refus (maquette 15). Le motif écrit de la maquette demande un champ en base : pas encore enregistré. #}
+      <dialog class="lag-adm-dialogue" id="dialogue-refus" aria-labelledby="titre-refus-demande" aria-describedby="texte-refus-demande">
         <form method="post" action="{{ u_refuser }}">
           {% csrf_token %}
-          <span class="lag-dialogue__icone" aria-hidden="true">
-            <svg width="30" height="30" viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"></circle><path d="M8.5 8.5l7 7M15.5 8.5l-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>
-          </span>
-          {# Élision : « d'Arda Guler », mais « de Kadiata Ba ». #}
-          <h2 class="lag-dialogue__titre" id="titre-refus-demande">Refuser la demande {% if d.first_name|slice:":1"|lower in "aeiouàâäéèêëîïôöûü" %}d'{% else %}de {% endif %}{{ d.first_name }} {{ d.last_name }} ?</h2>
-          <div class="lag-dialogue__personne">
-            <span class="lag-avatar lag-avatar--{{ d.pk|stringformat:'d'|slice:'-1:' }}" aria-hidden="true">{{ d.first_name|slice:":1"|upper }}{{ d.last_name|slice:":1"|upper }}</span>
-            <span><strong>{{ d.first_name }} {{ d.last_name }}</strong><span class="lag-dialogue__detail">{{ d.email }} · envoyée le {{ d.date_joined|date:"j F Y"|premier }}</span></span>
+          <div class="lag-adm-dialogue__titre-ligne">
+            <span class="lag-adm-dialogue__icone lag-adm-dialogue__icone--refus" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12" focusable="false"><path d="M3 3l6 6M9 3L3 9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg></span>
+            <h2 class="lag-adm-dialogue__titre" id="titre-refus-demande">Refuser la demande {% if de in "aeiouàâäéèêëîïôöûü" %}d'{% else %}de {% endif %}{{ d.first_name }} {{ d.last_name }} ?</h2>
           </div>
-          <p class="lag-dialogue__texte" id="texte-refus-demande">Aucun compte ne sera activé. {{ d.first_name }} {{ d.last_name }} verra le refus en essayant de se connecter. Cette décision ne peut pas être annulée depuis cet écran.</p>
-          <div class="lag-dialogue__boutons">
+          <div class="lag-adm-dialogue__personne">
+            <span class="lag-avatar lag-avatar--{{ d.pk|stringformat:'d'|slice:'-1:' }}" aria-hidden="true">{{ d.first_name|slice:":1"|upper }}{{ d.last_name|slice:":1"|upper }}</span>
+            <span><strong>{{ d.first_name }} {{ d.last_name }}</strong><span class="lag-adm-dialogue__detail">{{ d.email }} · envoyée {% if d.date_joined|date:"Ymd" == aujourdhui %}aujourd'hui{% else %}le {{ d.date_joined|date:"j N Y"|premier }}{% endif %} à {{ d.date_joined|date:"G \h i" }}</span></span>
+          </div>
+          <p class="lag-adm-dialogue__texte" id="texte-refus-demande">Aucun compte ne sera créé. {{ d.first_name }} {{ d.last_name }} verra le refus en essayant de se connecter.</p>
+          <div class="lag-adm-dialogue__boutons">
             <button class="lag-bouton-secondaire" type="button" data-fermer-dialogue autofocus>Annuler</button>
             <button class="lag-bouton-rouge" type="submit">Refuser la demande</button>
           </div>
         </form>
       </dialog>
-      {% endif %}
+      {% endwith %}
     </section>
     {% endwith %}
   </div>
 
   {% else %}
-    {# Aucune demande (maquette 17). #}
-    <section class="lag-carte lag-etat-vide" aria-labelledby="titre-aucune-demande">
-      <span class="lag-etat-vide__icone" aria-hidden="true">
-        <svg width="44" height="44" viewBox="0 0 24 24" focusable="false"><path d="M3.5 13.5l2.6-7.2A2 2 0 0 1 8 5h8a2 2 0 0 1 1.9 1.3l2.6 7.2V18a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-4.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"></path><path d="M3.5 13.5H8l1.3 2.3h5.4L16 13.5h4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"></path></svg>
-      </span>
-      <h2 class="lag-etat-vide__titre" id="titre-aucune-demande">Aucune demande en attente</h2>
-      <p class="lag-etat-vide__texte">Les nouvelles demandes apparaîtront ici dès qu'une personne créera un compte depuis la page de connexion.</p>
-      <a class="lag-bouton-secondaire" href="{{ u_comptes }}">Voir les comptes</a>
+    {# Aucune demande (maquette 17) #}
+    <section class="lag-carte lag-adm-vide" aria-labelledby="titre-aucune-demande">
+      <span class="lag-adm-vide__icone" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" focusable="false"><path d="M4 13l3.5-7h9L20 13v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-5z M4 13h4.5l1.5 2.5h4l1.5-2.5H20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg></span>
+      <h2 class="lag-adm-vide__titre" id="titre-aucune-demande">Aucune demande en attente.</h2>
+      <p class="lag-adm-vide__texte">Les demandes de compte envoyées depuis l'écran de connexion s'affichent ici. Toutes ont reçu une décision. Les prochaines apparaîtront ici et dans le compteur du menu.</p>
+      <a class="lag-adm-vide__lien" href="{{ u_comptes }}?onglet=historique">Voir l'historique des demandes</a>
     </section>
   {% endif %}
 
+{% elif onglet == "historique" %}
+
+  {# Historique des demandes (maquette 18) #}
+  <section class="lag-carte lag-adm-carte" aria-labelledby="titre-historique">
+    <div class="lag-adm-carte__entete">
+      <div class="lag-adm-carte__titres">
+        <h2 class="lag-adm-carte__titre" id="titre-historique">Historique des demandes</h2>
+        <span class="lag-adm-carte__compte">{{ historique|length }} décision{{ historique|length|pluralize }}</span>
+      </div>
+      <span class="lag-adm-carte__note">La plus récente en premier</span>
+    </div>
+    {% if historique %}
+      <div class="lag-tableau-defilement lag-adm-defilement">
+        <table class="lag-adm-tableau lag-adm-historique">
+          <thead>
+            <tr>
+              <th scope="col">Date de la décision</th>
+              <th scope="col">Demandeur</th>
+              <th scope="col">Décision</th>
+              <th scope="col">Rôle attribué</th>
+              <th scope="col">Décidé par</th>
+              <th scope="col">Motif</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for h in historique %}
+              <tr>
+                <td class="lag-adm-discret">Non enregistrée</td>
+                <th scope="row">
+                  <span class="lag-adm-personne">
+                    <span class="lag-avatar lag-avatar--{{ h.pk|stringformat:'d'|slice:'-1:' }}" aria-hidden="true">{{ h.first_name|slice:":1"|upper }}{{ h.last_name|slice:":1"|upper }}</span>
+                    <span><span class="lag-adm-personne__nom">{{ h.first_name }} {{ h.last_name }}</span><span class="lag-adm-personne__courriel">{{ h.email }}</span></span>
+                  </span>
+                </th>
+                <td>
+                  {% if h.statut_demande == "REFUSEE" %}
+                    <span class="lag-statut lag-statut--feuille-refusee">Refusée</span>
+                  {% else %}
+                    <span class="lag-statut lag-statut--feuille-approuvee">Approuvée</span>
+                  {% endif %}
+                </td>
+                <td{% if h.statut_demande == "REFUSEE" %} class="lag-adm-discret"{% endif %}>{% if h.statut_demande == "REFUSEE" %}Aucun{% else %}{{ h.role|libelle_role }}{% endif %}</td>
+                <td class="lag-adm-discret">Non enregistré</td>
+                <td class="lag-adm-discret">{% if h.statut_demande == "REFUSEE" %}Non enregistré{% else %}Aucun{% endif %}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="lag-vide">Aucune demande n'a encore reçu de décision.</p>
+    {% endif %}
+  </section>
+
 {% else %}
 
-<section class="lag-carte" aria-labelledby="titre-comptes">
-  <div class="lag-carte__entete">
-    <div class="lag-carte__titres">
-      <h2 class="lag-carte__titre" id="titre-comptes">Comptes</h2>
-      <span class="lag-carte__compte">{{ repartition }}</span>
+  {# Comptes (maquette 12) #}
+  <section class="lag-carte lag-adm-carte" aria-labelledby="titre-comptes">
+    <div class="lag-adm-carte__entete">
+      <div class="lag-adm-carte__titres">
+        <h2 class="lag-adm-carte__titre" id="titre-comptes">Comptes</h2>
+        <span class="lag-adm-carte__compte">{{ repartition }}</span>
+      </div>
+      <span class="lag-adm-carte__note">Un compte inactif ne peut plus se connecter.</span>
     </div>
-    <span class="lag-carte__note">Un compte inactif ne peut plus se connecter.</span>
-  </div>
 
-  <div class="lag-tableau-defilement">
-    <table class="lag-tableau lag-tableau--entete-teinte lag-comptes">
-      <thead>
-        <tr>
-          <th scope="col">Nom</th>
-          <th scope="col">Courriel</th>
-          <th scope="col">Rôle</th>
-          <th scope="col">Statut</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for compte in comptes %}
-          <tr class="{% if not compte.is_active %}lag-comptes__inactif{% endif %}">
-            <th scope="row">
-              <span class="lag-comptes__nom">
-                <span class="lag-avatar lag-avatar--{{ compte.pk|stringformat:'d'|slice:'-1:' }}" aria-hidden="true">{{ compte.first_name|slice:":1"|upper }}{{ compte.last_name|slice:":1"|upper }}</span>
-                {{ compte.first_name }} {{ compte.last_name }}
-              </span>
-            </th>
-            <td class="lag-comptes__courriel">{{ compte.email }}</td>
-            <td class="lag-comptes__role">{{ compte.role|libelle_role }}</td>
-            <td>
-              {% if compte.is_active %}
-                <span class="lag-etat lag-etat--actif">Actif</span>
-              {% else %}
-                <span class="lag-etat lag-etat--inactif">Inactif</span>
-              {% endif %}
-            </td>
+    <div class="lag-tableau-defilement lag-adm-defilement">
+      <table class="lag-adm-tableau lag-adm-comptes">
+        <thead>
+          <tr>
+            <th scope="col">Nom</th>
+            <th scope="col">Courriel</th>
+            <th scope="col">Rôle</th>
+            <th scope="col">Statut</th>
+            <th scope="col">Actions</th>
           </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
-</section>
+        </thead>
+        <tbody>
+          {% for compte in comptes %}
+            {% url "compte_role" compte.pk as u_role %}
+            {% url "compte_modifier" compte.pk as u_modifier %}
+            {% url "compte_mot_de_passe" compte.pk as u_mot_de_passe %}
+            {% url "compte_activer" compte.pk as u_activer %}
+            {% url "compte_supprimer" compte.pk as u_supprimer %}
+            <tr class="{% if not compte.is_active %}lag-adm-comptes__inactif{% endif %}">
+              <th scope="row">
+                <span class="lag-adm-personne">
+                  <span class="lag-avatar lag-avatar--{{ compte.pk|stringformat:'d'|slice:'-1:' }}" aria-hidden="true">{{ compte.first_name|slice:":1"|upper }}{{ compte.last_name|slice:":1"|upper }}</span>
+                  <span class="lag-adm-personne__nom">{{ compte.first_name }} {{ compte.last_name }}</span>
+                </span>
+              </th>
+              <td class="lag-adm-comptes__courriel">{{ compte.email }}</td>
+              <td>
+                {# Rôle actuel. Le changement de rôle s'activera avec la route compte_role. #}
+                <select class="lag-adm-comptes__role" aria-label="Rôle de {{ compte.first_name }} {{ compte.last_name }}"{% if not u_role %} disabled title="Changement de rôle à venir"{% endif %}>
+                  {% for code, libelle, description in roles_demande %}
+                    <option value="{{ code }}"{% if compte.role.code_role == code %} selected{% endif %}>{{ libelle }}</option>
+                  {% endfor %}
+                </select>
+              </td>
+              <td>
+                {% if compte.is_active %}
+                  <span class="lag-etat lag-etat--actif">Actif</span>
+                {% else %}
+                  <span class="lag-etat lag-etat--inactif">Inactif</span>
+                {% endif %}
+              </td>
+              <td class="lag-adm-actions">
+                {% if u_modifier %}<a class="lag-adm-action" href="{{ u_modifier }}">Modifier</a>{% else %}<span class="lag-adm-action" aria-disabled="true" title="Écran à venir">Modifier</span>{% endif %}
+                {% if u_mot_de_passe %}<a class="lag-adm-action" href="{{ u_mot_de_passe }}" aria-label="Réinitialiser le mot de passe de {{ compte.first_name }} {{ compte.last_name }}">Réinitialiser</a>{% else %}<span class="lag-adm-action" aria-disabled="true" title="Écran à venir">Réinitialiser</span>{% endif %}
+                {% if u_activer %}<a class="lag-adm-action" href="{{ u_activer }}">{% if compte.is_active %}Désactiver{% else %}Activer{% endif %}</a>{% else %}<span class="lag-adm-action" aria-disabled="true" title="Écran à venir">{% if compte.is_active %}Désactiver{% else %}Activer{% endif %}</span>{% endif %}
+                {% if u_supprimer %}<a class="lag-adm-action lag-adm-action--danger" href="{{ u_supprimer }}">Supprimer</a>{% else %}<span class="lag-adm-action lag-adm-action--danger" aria-disabled="true" title="Écran à venir">Supprimer</span>{% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
 
 {% endif %}
 {% endblock %}
