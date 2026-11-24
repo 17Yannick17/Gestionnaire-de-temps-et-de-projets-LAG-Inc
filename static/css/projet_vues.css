@@ -98,7 +98,14 @@
   text-decoration: none;
 }
 
-a.lag-bouton-clair:hover {
+button.lag-bouton-clair {
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+a.lag-bouton-clair:hover,
+button.lag-bouton-clair:hover {
   background: rgba(255, 255, 255, .08);
   color: #fff;
 }

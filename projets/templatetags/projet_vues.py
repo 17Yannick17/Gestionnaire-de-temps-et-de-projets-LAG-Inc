@@ -73,6 +73,28 @@ def codes_wbs(projet):
 
 
 @register.filter
+def ordre_statuts(statuts):
+    """Statuts (code, libellé) dans l'ordre de la maquette 28 : En attente, Active, En révision, Terminée."""
+    if not statuts:
+        from projets.models import Tache
+
+        statuts = Tache.Statut.choices
+    rang = {"EN_ATTENTE": 0, "ACTIVE": 1, "EN_REVISION": 2, "TERMINEE": 3}
+    return sorted(statuts, key=lambda statut: rang.get(statut[0], 4))
+
+
+@register.filter
+def code_wbs(tache):
+    """Numéro WBS d'une tâche (« 2.1.2 »), pour les listes hors arborescence (maquette 29, Mes tâches)."""
+    projet = tache.projet
+    codes = getattr(projet, "_codes_wbs", None)
+    if codes is None:
+        codes = codes_wbs(projet)
+        projet._codes_wbs = codes  # gardé sur l'objet projet : un seul calcul par projet et par page
+    return codes.get(tache.pk, "")
+
+
+@register.filter
 def kanban_maquette(colonnes):
     """
     Colonnes du Kanban comme la maquette 41 :
