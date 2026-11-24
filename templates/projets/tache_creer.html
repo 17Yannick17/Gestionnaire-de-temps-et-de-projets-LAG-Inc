@@ -17,7 +17,7 @@
 {% endblock %}
 {% block surtitre %}
   <nav class="lag-fil-projet" aria-label="Fil d'Ariane">
-    {% url "tableau_de_bord" as u_projets %}
+    {% url "projets_liste" as u_projets %}
     {% if u_projets %}<a href="{{ u_projets }}">Projets</a>{% else %}<span>Projets</span>{% endif %}
     <span aria-hidden="true">/</span>
     <a href="{% url 'projet_arborescence' projet.pk %}">{{ projet.code_projet }}</a>

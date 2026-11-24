@@ -136,6 +136,39 @@ def tableau_de_bord(request):
     )
 
 
+@login_required
+def projets_liste(request):
+    """
+    Écran Projets (PNG 23 de la maquette v3) : tous les projets de LAG Inc., en cartes.
+    Gestionnaire : « Mes projets » (il en est le gestionnaire) puis « Autres gestionnaires » (lecture seule).
+    Administrateur : tous les projets, accès complet.
+    Chaque projet porte heures_reelles (somme des saisies de ses tâches) et pourcentage du budget d'heures.
+    """
+    from django.db.models import DecimalField, Value
+    from django.db.models.functions import Coalesce
+
+    from .acces import est_admin, est_gestionnaire, exiger
+
+    exiger(est_admin(request.user) or est_gestionnaire(request.user), "L'écran Projets est réservé aux gestionnaires et à l'administrateur.")
+    projets = list(
+        Projet.objects.filter(est_template=False)
+        .select_related("gestionnaire")
+        .annotate(heures_reelles=Coalesce(Sum("taches__saisies_temps__heures_travaillees"), Value(Decimal("0")),
+                                          output_field=DecimalField()))
+        .order_by("pk")
+    )
+    for projet in projets:
+        budget = projet.heures_estimees_totales or 0
+        projet.pourcentage = round(projet.heures_reelles * 100 / budget) if budget else 0
+    administrateur = est_admin(request.user)
+    return render(request, "projets/projets_liste.html", {
+        "administrateur": administrateur,
+        "mes_projets": projets if administrateur else [p for p in projets if p.gestionnaire_id == request.user.pk],
+        "autres_projets": [] if administrateur else [p for p in projets if p.gestionnaire_id != request.user.pk],
+        "nombre_projets": len(projets),
+    })
+
+
 @role_requis(Role.Code.GESTIONNAIRE, message="Seul un gestionnaire peut créer un projet.")
 def projet_creer(request):
     """

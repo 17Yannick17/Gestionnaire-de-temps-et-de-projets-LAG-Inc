@@ -1,30 +1,22 @@
-{% load dates heures %}
+{% load dates heures projet_vues %}
 {% comment %}
-  Une feuille dans la file des approbations (carte J3). Reçoit : feuille.
-  Toute la ligne mène au détail de la feuille ; le statut et la date changent selon qu'elle est à vérifier ou traitée.
+  Une feuille dans la file de révision (PNG 35, à gauche). Reçoit : feuille_ligne, et feuille (la feuille affichée à droite).
+  Pastille de couleur sur l'avatar : bleu à réviser, vert approuvée, rouge refusée.
 {% endcomment %}
-{% with employe=feuille.employe %}
+{% with f=feuille_ligne employe=feuille_ligne.employe %}
 <li>
-  <a class="lag-file__lien" href="{% url 'feuille_detail' feuille.pk %}">
-    <span class="lag-avatar lag-avatar--{{ employe.pk|stringformat:'d'|slice:'-1:' }}" aria-hidden="true">{{ employe.first_name|slice:":1"|upper }}{{ employe.last_name|slice:":1"|upper }}</span>
-    <span class="lag-file__texte">
-      <span class="lag-file__nom">{{ employe.get_full_name|default:employe.email }}</span>
-      <span class="lag-file__detail">
-        <span class="lag-file__projet"><span class="lag-point lag-point--{{ feuille.projet.pk|stringformat:'d'|slice:'-1:' }}" aria-hidden="true"></span>{{ feuille.projet.code_projet }}</span>
-        · Semaine {{ feuille.semaine_numero }}, {{ feuille|periode_semaine }}
-      </span>
-      <span class="lag-file__quand">
-        {% if feuille.statut == "SOUMISE" %}
-          {% if feuille.date_soumission %}Soumise le {{ feuille.date_soumission|date:"j F à G \h i" }}{% endif %}
-        {% elif feuille.date_decision %}
-          {{ feuille.get_statut_display }} le {{ feuille.date_decision|date:"j F à G \h i" }}{% if feuille.approbateur %} par {{ feuille.approbateur.get_full_name|default:feuille.approbateur }}{% endif %}
-        {% endif %}
+  <a class="lag-file-revision__lien{% if feuille and feuille.pk == f.pk %} lag-file-revision__lien--choisi{% endif %}" href="{% url 'feuille_detail' f.pk %}"{% if feuille and feuille.pk == f.pk %} aria-current="true"{% endif %}>
+    <span class="lag-file-revision__avatar">
+      <span class="lag-avatar lag-avatar--{{ employe.pk|stringformat:'d'|slice:'-1:' }}" aria-hidden="true">{{ employe|initiales }}</span>
+      <span class="lag-file-revision__etat lag-file-revision__etat--{{ f.statut|lower }}" aria-hidden="true"></span>
+    </span>
+    <span class="lag-file-revision__texte">
+      <span class="lag-file-revision__nom">{{ employe.get_full_name|default:employe.email }}</span>
+      <span class="lag-file-revision__meta">
+        <span class="visually-hidden">{{ f.projet.code_projet }}, </span>{% if f.statut == "SOUMISE" %}{% if f.date_soumission %}Soumise le {{ f.date_soumission|date:"j N"|premier }}{% else %}Soumise{% endif %}{% elif f.statut == "APPROUVEE" %}Verrouillée{% else %}Refusée{% endif %}
       </span>
     </span>
-    <span class="lag-file__fin">
-      {% if feuille.total_heures is not None %}<span class="lag-file__heures">{{ feuille.total_heures|heures|default:"0" }}&nbsp;h</span>{% endif %}
-      <span class="lag-statut lag-statut--feuille-{{ feuille.statut|lower }}">{{ feuille.get_statut_display }}</span>
-    </span>
+    <span class="lag-file-revision__heures">{{ f.total_heures|heures|default:"0" }} h</span>
   </a>
 </li>
 {% endwith %}

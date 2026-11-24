@@ -116,4 +116,5 @@ class ApprobationsAccesTests(BaseTemps):
                 self.assertEqual(self.client.post(url, {"motif": "x"}).status_code, 403)
                 self.client.force_login(self.gina)
                 self.assertEqual(self.client.get(url).status_code, 405)
-                self.assertRedirects(self.client.post(url, {"motif": "x"}), reverse("approbations"), fetch_redirect_response=False)
+                retour = f"{reverse('approbations')}?semaine={self.feuille.annee}-{self.feuille.semaine_numero}"
+                self.assertRedirects(self.client.post(url, {"motif": "x"}), retour, fetch_redirect_response=False)

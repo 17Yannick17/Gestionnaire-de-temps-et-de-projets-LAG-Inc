@@ -1,171 +1,195 @@
 /*
-  Approbations du gestionnaire et détail d'une feuille (carte J3 du Sprint 4), maquette v3, écrans 35 à 37 et 39.
-  Chargé par templates/temps/approbations.html et templates/temps/feuille_detail.html.
-  Les bandeaux d'état (refusée, approuvée) viennent de feuille.css.
+  Écran d'approbation (carte J3 du Sprint 4), maquette v3, PNG 35 à 37 et 39.
+  Chargé par templates/temps/approbations.html (et feuille_detail.html, qui l'étend).
+  File de révision à gauche, feuille choisie à droite. Valeurs reprises de la source de la maquette.
 */
 
-/* ===== File de révision ===== */
-.lag-file {
-  display: grid;
+.lag-approbation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
   gap: 16px;
 }
 
-.lag-file__groupe {
-  padding: 0 0 8px;
+/* Couleurs des tâches, dans l'ordre de leur première saisie de la semaine */
+.lag-couleur-tache--0 { background: #0F766E; }
+.lag-couleur-tache--1 { background: #5FC9B5; }
+.lag-couleur-tache--2 { background: #A7E3D8; }
+.lag-couleur-tache--3 { background: #115E59; }
+.lag-couleur-tache--4 { background: #8FD3C8; }
+
+/* ===== File de révision (à gauche) ===== */
+.lag-file-revision {
+  flex: 1 1 260px;
+  max-width: 310px;
+  padding: 24px 12px 12px;
 }
 
-.lag-file__entete {
+.lag-file-revision__entete {
   display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 20px 24px 10px;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  padding: 0 12px;
 }
 
-.lag-file__titre {
+.lag-file-revision__titre {
   margin: 0;
+  font: 600 16px var(--lag-police-texte);
+  letter-spacing: -.01em;
+  color: var(--lag-texte);
+}
+
+.lag-file-revision__semaine,
+.lag-file-revision__groupe {
   font: 600 12px var(--lag-police-texte);
   letter-spacing: .06em;
   text-transform: uppercase;
   color: var(--lag-etiquette);
 }
 
-.lag-file__nombre {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 26px;
-  height: 26px;
-  padding: 0 8px;
-  border-radius: 999px;
-  background: var(--lag-tache-active-fond);
-  font: 700 13px var(--lag-police-texte);
-  color: var(--lag-tache-active-texte);
+.lag-file-revision__progres {
+  display: flex;
+  gap: 4px;
+  height: 6px;
+  margin: 16px 12px 8px;
 }
 
-.lag-file__liste {
+.lag-file-revision__tic {
+  flex: 1;
+  border-radius: 999px;
+  background: #E3F0ED;
+}
+
+.lag-file-revision__tic--fait {
+  background: var(--lag-primaire);
+}
+
+.lag-file-revision__compte {
+  margin: 0;
+  padding: 0 12px;
+  font-size: 14px;
+  color: var(--lag-texte-2);
+}
+
+.lag-file-revision__groupe {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 16px 0 0;
+  padding: 0 12px 8px;
+}
+
+.lag-file-revision__groupe::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--lag-bandeau-bord);
+}
+
+.lag-file-revision__liste {
   display: flex;
   flex-direction: column;
   gap: 4px;
   margin: 0;
-  padding: 0 12px;
+  padding: 0;
   list-style: none;
 }
 
-.lag-file__lien {
+.lag-file-revision__lien {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
   padding: 12px;
   border-radius: 12px;
   color: var(--lag-texte);
   text-decoration: none;
 }
 
-.lag-file__lien:hover {
+.lag-file-revision__lien:hover {
   background: var(--lag-bandeau);
+  color: var(--lag-texte);
 }
 
-.lag-file__lien:hover .lag-file__nom {
-  color: var(--lag-primaire);
-  text-decoration: underline;
+.lag-file-revision__lien--choisi,
+.lag-file-revision__lien--choisi:hover {
+  background: #E1F3EF;
+  box-shadow: inset 0 0 0 1.5px var(--lag-primaire);
 }
 
-.lag-file__lien .lag-avatar {
-  width: 40px;
-  height: 40px;
-  font-size: 13px;
-  box-shadow: none;
+.lag-file-revision__avatar {
+  position: relative;
+  flex: none;
 }
 
-.lag-file__texte {
-  display: flex;
+.lag-file-revision__avatar .lag-avatar {
+  width: 38px;
+  height: 38px;
+  font: 600 14px/1.5 var(--lag-police-texte);
+}
+
+.lag-file-revision__etat {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 13px;
+  height: 13px;
+  border: 2.5px solid #fff;
+  border-radius: 999px;
+}
+
+.lag-file-revision__etat--soumise { background: #1D4ED8; }
+.lag-file-revision__etat--approuvee { background: #14532D; }
+.lag-file-revision__etat--refusee { background: var(--lag-danger); }
+
+.lag-file-revision__texte {
   flex: 1;
-  flex-direction: column;
-  gap: 2px;
   min-width: 0;
 }
 
-.lag-file__nom {
-  font: 600 14.5px/1.4 var(--lag-police-texte);
+.lag-file-revision__nom {
+  display: block;
+  font: 600 14px/1.5 var(--lag-police-texte);
 }
 
-.lag-file__detail,
-.lag-file__quand {
-  font-size: 13.5px;
-  color: var(--lag-texte-2);
-  overflow-wrap: anywhere;
-}
-
-.lag-file__projet {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font: 500 13px var(--lag-police-mono);
-  color: var(--lag-texte);
-}
-
-.lag-file__fin {
-  display: flex;
-  flex: none;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 6px;
-}
-
-.lag-file__heures {
-  font: 800 20px/1 var(--lag-police-titre);
-  font-stretch: 75%;
-  color: var(--lag-texte);
-}
-
-.lag-file__vide {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  margin: 4px 24px 16px;
-  padding: 28px 24px;
-  border: 1.5px dashed var(--lag-bordure);
-  border-radius: 12px;
-  text-align: center;
-}
-
-.lag-file__vide p {
-  max-width: 460px;
-  margin: 0;
+.lag-file-revision__meta {
+  display: block;
+  margin-top: 4px;
   font-size: 14px;
-  line-height: 1.5;
   color: var(--lag-texte-2);
 }
 
-.lag-file__vide .lag-file__vide-titre {
-  font: 700 18px var(--lag-police-titre);
+.lag-file-revision__heures {
+  flex: none;
+  font: 600 14px/1.5 var(--lag-police-texte);
   color: var(--lag-texte);
 }
 
-.lag-file__vide-icone {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 64px;
-  height: 64px;
-  margin-bottom: 6px;
-  border-radius: 20px;
-  background: var(--lag-tache-active-fond);
-  color: var(--lag-primaire);
+.lag-file-revision__vide {
+  margin: 0;
+  padding: 0 12px 4px;
+  font-size: 14px;
+  color: var(--lag-texte-2);
 }
 
-.lag-file__groupe > .lag-vide {
-  padding: 8px 24px 16px;
+.lag-file-revision__autre {
+  display: block;
+  margin: 16px 12px 4px;
+  font: 600 14px/1.5 var(--lag-police-texte);
 }
 
-/* ===== Détail d'une feuille ===== */
-.lag-revision__principal {
-  padding: 0;
+/* ===== Feuille choisie (à droite) ===== */
+.lag-revue {
+  flex: 999 1 560px;
+  min-width: 0;
   overflow: hidden;
 }
 
-.lag-revision__entete {
+.lag-approbation--seule .lag-revue {
+  flex-basis: 100%;
+}
+
+.lag-revue__entete {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -173,196 +197,516 @@
   padding: 24px;
 }
 
-.lag-revision__qui {
+.lag-revue__avatar.lag-avatar {
+  width: 54px;
+  height: 54px;
+  flex: none;
+  font: 700 16px var(--lag-police-texte);
+}
+
+.lag-revue__qui {
   flex: 1;
   min-width: 200px;
 }
 
-.lag-revision__nom {
+.lag-revue__ligne {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 12px;
+  gap: 12px;
+}
+
+.lag-revue__nom {
   margin: 0;
   font: 700 24px/1.1 var(--lag-police-titre);
   letter-spacing: -.02em;
+  color: var(--lag-texte);
 }
 
-.lag-revision__detail {
-  margin: 6px 0 0;
+.lag-revue__detail {
+  margin: 4px 0 0;
   font-size: 14px;
   color: var(--lag-texte-2);
 }
 
-.lag-revision__chiffres {
+.lag-revue__chiffres {
   display: flex;
-  gap: 28px;
+  align-items: flex-start;
+  gap: 32px;
   margin: 0;
   padding-left: 24px;
   border-left: 1px solid var(--lag-bandeau-bord);
 }
 
-.lag-revision__chiffres div {
+.lag-revue__chiffres div {
   text-align: right;
 }
 
-.lag-revision__chiffres dt {
+.lag-revue__chiffres dt {
   font: 600 12px var(--lag-police-texte);
   letter-spacing: .06em;
   text-transform: uppercase;
   color: var(--lag-etiquette);
 }
 
-.lag-revision__chiffres dd {
+.lag-revue__chiffres dd {
   margin: 8px 0 0;
-  font: 800 30px/1 var(--lag-police-titre);
+  font: 800 32px/1 var(--lag-police-titre);
   font-stretch: 75%;
-  white-space: nowrap;
+  letter-spacing: .005em;
   color: var(--lag-texte);
 }
 
-.lag-revision__saisies {
-  padding: 24px;
-}
-
-.lag-revision__soustitre {
-  margin: 0 0 12px;
-  font: 600 16px/1.5 var(--lag-police-texte);
-}
-
-.lag-revision__saisies .lag-vide {
-  padding: 0;
-}
-
-/* Tableau des saisies, regroupées par jour */
-.lag-saisies {
-  width: 100%;
-  min-width: 620px;
-  border-collapse: collapse;
+/* Points à vérifier : contour foncé s'il y a quelque chose à regarder, vert pâle sinon */
+.lag-points {
+  margin: 0 24px 24px;
+  padding: 16px 20px;
   border-radius: 12px;
-  box-shadow: inset 0 0 0 1px var(--lag-bandeau-bord);
-  font-size: 14px;
+  background: #E1F3EF;
+  box-shadow: inset 0 0 0 1.5px #A7E3D8;
 }
 
-.lag-saisies th,
-.lag-saisies td {
-  padding: 10px 16px;
-  border-top: 1px solid var(--lag-separateur);
-  text-align: left;
-  vertical-align: top;
+.lag-points--alerte {
+  background: #fff;
+  box-shadow: inset 0 0 0 1.5px var(--lag-texte);
 }
 
-.lag-saisies thead th {
-  border-top: 0;
-  background: var(--lag-bandeau);
-  font: 500 13px var(--lag-police-texte);
-  color: var(--lag-etiquette);
+.lag-points__entete {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
 }
 
-.lag-saisies tbody + tbody > tr:first-child > * {
-  border-top: 2px solid var(--lag-bandeau-bord);
+.lag-points__titre {
+  margin: 0;
+  font: 600 16px/1.5 var(--lag-police-texte);
+  color: var(--lag-texte);
 }
 
-.lag-saisies__jour {
-  width: 190px;
+.lag-points__nombre {
+  font: 600 14px/1.5 var(--lag-police-texte);
+  color: var(--lag-primaire);
+}
+
+.lag-points--alerte .lag-points__nombre {
+  color: var(--lag-texte);
+}
+
+.lag-points__rien {
+  margin: 8px 0 0;
+  font: 400 14px/1.5 var(--lag-police-texte);
+  color: var(--lag-texte);
+}
+
+.lag-points__liste {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lag-point-verif {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font: 400 14px/1.5 var(--lag-police-texte);
+  color: var(--lag-texte);
+}
+
+.lag-point-verif strong {
   font-weight: 600;
 }
 
-.lag-saisies__total-jour {
-  display: block;
-  margin-top: 2px;
-  font-weight: 400;
-  font-size: 13px;
+/* Pastille ronde : coche sur sarcelle (conforme), triangle sur sapin (à vérifier) */
+.lag-point-verif__icone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  border-radius: 999px;
+  background: var(--lag-primaire);
+}
+
+.lag-point-verif__icone::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  background: #fff;
+  -webkit-mask: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round' d='M2.3 6.3l2.4 2.4 5-5.2'/%3E%3C/svg%3E") center / 12px 12px no-repeat;
+  mask: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round' d='M2.3 6.3l2.4 2.4 5-5.2'/%3E%3C/svg%3E") center / 12px 12px no-repeat;
+}
+
+.lag-point-verif--alerte .lag-point-verif__icone {
+  background: var(--lag-texte);
+}
+
+.lag-point-verif--alerte .lag-point-verif__icone::before {
+  -webkit-mask-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='black' d='M6 1.8l4.6 8H1.4z'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='black' d='M6 1.8l4.6 8H1.4z'/%3E%3C/svg%3E");
+}
+
+/* Étapes : brouillon, soumise, décision */
+.lag-revue__etapes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 16px 24px;
+  list-style: none;
+  background: var(--lag-bandeau);
+  border-top: 1px solid var(--lag-bandeau-bord);
+  border-bottom: 1px solid var(--lag-bandeau-bord);
+}
+
+.lag-revue__etape {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.lag-revue__pastille {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  font: 700 12px var(--lag-police-texte);
+  background: #fff;
+  color: var(--lag-primaire);
+  box-shadow: inset 0 0 0 2px var(--lag-primaire);
+}
+
+.lag-revue__etape--faite .lag-revue__pastille {
+  background: var(--lag-primaire);
+  color: #fff;
+  box-shadow: none;
+}
+
+.lag-revue__etape--approuvee .lag-revue__pastille {
+  background: #14532D;
+}
+
+.lag-revue__etape--refusee .lag-revue__pastille {
+  background: var(--lag-danger);
+  color: #fff;
+  box-shadow: none;
+}
+
+.lag-revue__etape-texte {
+  flex: none;
+  min-width: 0;
+  font-size: 14px;
   color: var(--lag-texte-2);
 }
 
-.lag-saisies__total-jour--depasse {
-  font-weight: 600;
-  color: #C2410C;
-}
-
-.lag-saisies__total-jour--depasse::before {
-  content: "▲ ";
-}
-
-.lag-saisies__tache {
-  font-weight: 600;
-  color: var(--lag-texte);
-  text-decoration: none;
-}
-
-.lag-saisies__tache:hover {
-  color: var(--lag-primaire);
-  text-decoration: underline;
-}
-
-.lag-saisies__lot {
+.lag-revue__etape-texte strong {
   display: block;
-  font: 400 12.5px var(--lag-police-mono);
+  font: 600 14px/1.5 var(--lag-police-texte);
+  color: var(--lag-texte);
+}
+
+.lag-revue__trait {
+  flex: 1;
+  height: 2px;
+  margin: 0 8px;
+  border-radius: 999px;
+  background: var(--lag-bandeau-bord);
+}
+
+.lag-revue__trait--fait {
+  background: #9FD3C8;
+}
+
+/* Blocs « Heures par jour » et « Par tâche » */
+.lag-revue__bloc {
+  padding: 24px;
+}
+
+.lag-revue__bloc + .lag-revue__bloc {
+  padding-top: 0;
+}
+
+.lag-revue__bloc-entete {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.lag-revue__bloc-titre {
+  margin: 0;
+  font: 600 16px/1.5 var(--lag-police-texte);
+  color: var(--lag-texte);
+}
+
+.lag-revue__bloc-note {
+  font: 500 14px/1.5 var(--lag-police-texte);
   color: var(--lag-etiquette);
 }
 
-.lag-saisies .lag-saisies__heures {
-  width: 90px;
+.lag-jours {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  align-items: end;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.lag-jour {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--lag-texte);
+}
+
+.lag-jour--fin-semaine {
+  color: var(--lag-etiquette);
+}
+
+.lag-jour__total {
+  font: 600 14px/1.5 var(--lag-police-texte);
+}
+
+.lag-jour__piste {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 4px;
+  width: 100%;
+  max-width: 56px;
+  height: 168px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #EEF6F4;
+}
+
+.lag-jour--fin-semaine .lag-jour__piste {
+  background: repeating-linear-gradient(135deg, #F1F6F5 0 6px, #F8FBFA 6px 12px);
+}
+
+.lag-jour__segment {
+  flex: none;
+}
+
+.lag-jour__nom {
+  margin-bottom: -8px;
+  font: 600 12px/1.3 var(--lag-police-texte);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.lag-jour__numero {
+  font: 800 16px/1.15 var(--lag-police-titre);
+  font-stretch: 75%;
+  letter-spacing: .01em;
+}
+
+/* Tableau par tâche */
+.lag-par-tache__defilement {
+  margin-top: 12px;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px var(--lag-bandeau-bord);
+}
+
+.lag-par-tache {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+  font: 400 14px/1.5 var(--lag-police-texte);
+  color: var(--lag-texte);
+}
+
+.lag-par-tache th,
+.lag-par-tache td {
+  padding: 8px 16px;
+  vertical-align: middle;
+  text-align: left;
+}
+
+.lag-par-tache thead th {
+  padding-top: 12px;
+  padding-bottom: 12px;
+  background: var(--lag-bandeau);
+  font: 500 14px/1.5 var(--lag-police-texte);
+  color: var(--lag-etiquette);
+}
+
+.lag-par-tache tbody tr {
+  height: 56px;
+  border-top: 1px solid var(--lag-separateur);
+}
+
+.lag-par-tache tbody th {
+  font-weight: 600;
+}
+
+.lag-par-tache .lag-par-tache__nombre {
+  width: 128px;
   text-align: right;
   white-space: nowrap;
 }
 
-.lag-saisies td.lag-saisies__heures {
-  font: 800 16px var(--lag-police-titre);
-  font-stretch: 75%;
-}
-
-.lag-saisies__note {
-  color: var(--lag-texte-info);
-  overflow-wrap: anywhere;
-}
-
-.lag-saisies__sans-note {
-  font-style: italic;
-  color: var(--lag-danger-texte);
-}
-
-.lag-saisies tfoot > tr > * {
-  border-top: 2px solid var(--lag-bandeau-bord);
-  background: var(--lag-bandeau);
-  font-weight: 600;
-}
-
-/* Décision : approuver ou refuser */
-.lag-revision__decision {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 16px 24px;
-  border-top: 1px solid var(--lag-bandeau-bord);
-  background: var(--lag-bandeau);
-}
-
-.lag-revision__note {
+.lag-par-tache__tache {
   display: flex;
   align-items: center;
   gap: 12px;
-  max-width: 440px;
+  min-width: 0;
+}
+
+.lag-par-tache__tache a {
+  color: var(--lag-texte);
+  text-decoration: none;
+}
+
+.lag-par-tache__tache a:hover {
+  color: var(--lag-primaire);
+  text-decoration: underline;
+}
+
+.lag-par-tache__point {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+}
+
+.lag-par-tache__code {
+  margin-right: 8px;
+  font: 600 14px/1.5 var(--lag-police-mono);
+  color: var(--lag-primaire);
+}
+
+.lag-par-tache__semaine {
+  font: 800 16px var(--lag-police-titre);
+  font-stretch: 75%;
+  letter-spacing: .01em;
+}
+
+.lag-par-tache__reel {
+  font-weight: 600;
+}
+
+.lag-par-tache__triangle {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 4px;
+  vertical-align: -1px;
+  background: var(--lag-texte);
+  -webkit-mask: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='black' d='M6 1.8l4.6 8H1.4z'/%3E%3C/svg%3E") center / 12px 12px no-repeat;
+  mask: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='black' d='M6 1.8l4.6 8H1.4z'/%3E%3C/svg%3E") center / 12px 12px no-repeat;
+}
+
+.lag-par-tache__avancement {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 140px;
+}
+
+.lag-par-tache__barre {
+  flex: 1;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--lag-doux);
+}
+
+.lag-par-tache__barre > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--lag-primaire);
+}
+
+.lag-par-tache__avancement--depasse .lag-par-tache__barre > span {
+  background: var(--lag-texte);
+}
+
+.lag-par-tache__pourcent {
+  min-width: 48px;
+  text-align: right;
+  font-weight: 600;
+}
+
+/* Notes de saisie */
+.lag-revue__notes {
+  padding: 0 24px 24px;
+}
+
+.lag-revue__notes summary {
+  padding: 8px 0;
+  cursor: pointer;
+  font: 600 14px/1.5 var(--lag-police-texte);
+  color: var(--lag-primaire);
+}
+
+.lag-revue__notes ul {
+  display: flex;
+  flex-direction: column;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lag-revue__notes li {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 16px;
+  padding: 8px 0;
+  border-top: 1px solid var(--lag-separateur);
+  font: 400 14px/1.5 var(--lag-police-texte);
+}
+
+.lag-revue__note-ou {
+  color: var(--lag-texte-2);
+}
+
+/* Décision (PNG 35) */
+.lag-revue__decision {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 24px;
+  background: var(--lag-bandeau);
+  border-top: 1px solid var(--lag-bandeau-bord);
+}
+
+.lag-revue__note {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 420px;
   margin: 0;
   font-size: 14px;
   color: var(--lag-texte-note);
 }
 
-.lag-revision__note svg {
+.lag-revue__note svg {
   flex: none;
   color: var(--lag-primaire);
 }
 
-.lag-revision__boutons {
+.lag-revue__boutons {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
 
-.lag-revision__boutons form {
+.lag-revue__boutons form {
   margin: 0;
 }
 
@@ -400,13 +744,85 @@
   justify-content: flex-end;
 }
 
-.lag-revision__attente {
+/* Bandeaux du bas : refusée (PNG 39), verrouillée (PNG 37), en attente (vue du développeur) */
+.lag-revue__etat {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   margin: 0;
   padding: 16px 24px;
-  border-top: 1px solid #BFDBFE;
-  background: #EFF6FF;
   font-size: 14px;
+}
+
+.lag-revue__etat strong {
+  font-weight: 600;
+}
+
+.lag-revue__etat-icone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  color: #fff;
+}
+
+.lag-revue__etat--refusee {
+  background: var(--lag-alerte-fond);
+  border-top: 1px solid var(--lag-alerte-bord);
+  color: var(--lag-alerte-texte);
+}
+
+.lag-revue__etat--refusee .lag-revue__etat-icone {
+  background: var(--lag-danger);
+}
+
+.lag-revue__etat--approuvee {
+  background: var(--lag-actif-fond);
+  border-top: 1px solid #CDE8D3;
+  color: var(--lag-actif-texte);
+}
+
+.lag-revue__etat--approuvee .lag-revue__etat-icone {
+  background: #2E7D32;
+}
+
+.lag-revue__etat--attente {
+  background: #EFF6FF;
+  border-top: 1px solid #BFDBFE;
   color: #1E3A8A;
+}
+
+/* Aucune feuille pour la semaine */
+.lag-revue--vide {
+  padding: 48px 24px;
+  text-align: center;
+}
+
+.lag-revue__vide-icone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 999px;
+  background: #E1F3EF;
+  color: var(--lag-primaire);
+}
+
+.lag-revue__vide-titre {
+  margin: 16px 0 0;
+  font: 600 16px/1.5 var(--lag-police-texte);
+  color: var(--lag-texte);
+}
+
+.lag-revue__vide-texte {
+  max-width: 440px;
+  margin: 4px auto 0;
+  font-size: 14px;
+  color: var(--lag-texte-2);
 }
 
 .lag-dialogue__icone--approuver {
@@ -414,24 +830,17 @@
   color: #2E7D32;
 }
 
+/* ===== Téléphone ===== */
 @media (max-width: 767.98px) {
-  .lag-file__lien {
-    flex-wrap: wrap;
+  .lag-file-revision {
+    max-width: none;
   }
 
-  .lag-file__fin {
-    flex-direction: row;
-    align-items: center;
-    width: 100%;
-    padding-left: 54px;
-  }
-
-  .lag-revision__entete,
-  .lag-revision__saisies {
+  .lag-revue__entete {
     padding: 20px 16px;
   }
 
-  .lag-revision__chiffres {
+  .lag-revue__chiffres {
     width: 100%;
     justify-content: space-between;
     padding: 16px 0 0;
@@ -439,23 +848,61 @@
     border-left: 0;
   }
 
-  .lag-revision__chiffres div {
+  .lag-revue__chiffres div {
     text-align: left;
   }
 
-  .lag-revision__decision,
-  .lag-refus-feuille {
+  .lag-points {
+    margin-right: 16px;
+    margin-left: 16px;
+  }
+
+  .lag-revue__etapes {
+    grid-template-columns: 1fr;
+    padding: 16px;
+  }
+
+  .lag-revue__trait {
+    display: none;
+  }
+
+  .lag-revue__bloc,
+  .lag-revue__notes {
     padding-right: 16px;
     padding-left: 16px;
   }
 
-  .lag-revision__boutons,
-  .lag-revision__boutons > * {
+  .lag-jours {
+    gap: 4px;
+  }
+
+  .lag-jour__total {
+    font-size: 12px;
+  }
+
+  .lag-jour__nom {
+    letter-spacing: 0;
+  }
+
+  .lag-revue__notes li {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+
+  .lag-revue__decision,
+  .lag-refus-feuille,
+  .lag-revue__etat {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+
+  .lag-revue__boutons,
+  .lag-revue__boutons > * {
     width: 100%;
   }
 
-  .lag-revision__boutons .lag-bouton-secondaire,
-  .lag-revision__boutons .lag-bouton-orange {
+  .lag-revue__boutons .lag-bouton-secondaire,
+  .lag-revue__boutons .lag-bouton-orange {
     width: 100%;
     justify-content: center;
   }

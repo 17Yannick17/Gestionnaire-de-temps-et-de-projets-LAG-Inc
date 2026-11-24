@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% load static dates heures projet_vues %}
+{% comment %}
+  Écran Projets, d'après le PNG 23 de la maquette v3. Vue projets.views.projets_liste :
+    administrateur, mes_projets, autres_projets, nombre_projets.
+  Chaque projet : code_projet, titre, statut, date_echeance, heures_estimees_totales, heures_reelles, pourcentage, gestionnaire.
+  Recherche par code ou nom et filtre Tous / Mes projets / Autres : static/js/projets.js (tout reste visible sans JavaScript).
+  Une carte mène à l'arborescence du projet : « Ouvrir » pour son gestionnaire, « Lecture seule » pour les autres.
+{% endcomment %}
+
+{% block titre_onglet %}Projets{% endblock %}
+{% block head %}
+  <link href="{% static 'css/projet_vues.css' %}" rel="stylesheet">
+  <link href="{% static 'css/projets.css' %}" rel="stylesheet">
+{% endblock %}
+{% block surtitre %}Gestion de projets · {{ nombre_projets }} projet{{ nombre_projets|pluralize }}{% endblock %}
+{% block titre %}Projets{% endblock %}
+{% block sous_titre %}Tous les projets de LAG Inc.{% endblock %}
+{% block actions %}
+  {% url "projet_modele_creer" as u_modele %}
+  {% if u_modele %}<a class="lag-bouton-clair" href="{{ u_modele }}">Créer depuis un modèle</a>{% else %}<span class="lag-bouton-clair" aria-disabled="true" title="Écran à venir">Créer depuis un modèle</span>{% endif %}
+  {% if not administrateur %}<a class="lag-bouton-orange" href="{% url 'projet_creer' %}">+ Créer un projet</a>{% endif %}
+{% endblock %}
+
+{% block contenu %}
+{# Recherche et filtre (PNG 23) #}
+<div class="lag-projets-barre" data-projets-barre>
+  <label class="lag-projets-recherche">
+    <svg width="15" height="15" viewBox="0 0 14 14" aria-hidden="true" focusable="false"><circle cx="6" cy="6" r="4.5" fill="none" stroke="currentColor" stroke-width="1.7"></circle><path d="M9.5 9.5l3 3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"></path></svg>
+    <span class="visually-hidden">Rechercher un projet</span>
+    <input type="search" placeholder="Rechercher par code ou par nom" autocomplete="off" data-projets-recherche>
+  </label>
+  {% if not administrateur %}
+    <div class="lag-projets-filtre" role="group" aria-label="Filtrer les projets" data-projets-filtre hidden>
+      <button type="button" aria-pressed="true" data-filtre="tous">Tous</button>
+      <button type="button" aria-pressed="false" data-filtre="mes">Mes projets</button>
+      <button type="button" aria-pressed="false" data-filtre="autres">Autres</button>
+    </div>
+  {% endif %}
+</div>
+
+<div class="lag-projets-groupes">
+  {% if administrateur %}
+    {% include "projets/partials/groupe_projets.html" with titre="Tous les projets" note="Accès complet" projets=mes_projets cle="mes" proprietaire=True %}
+  {% else %}
+    {% include "projets/partials/groupe_projets.html" with titre="Mes projets" note="Vous êtes gestionnaire" projets=mes_projets cle="mes" proprietaire=True %}
+    {% include "projets/partials/groupe_projets.html" with titre="Autres gestionnaires" note="Lecture seule" projets=autres_projets cle="autres" proprietaire=False %}
+  {% endif %}
+</div>
+
+<div class="lag-projets-aucun" data-projets-aucun hidden>
+  <h2>Aucun projet trouvé</h2>
+  <p>Cette liste montre d'habitude les projets de LAG Inc. Aucun code ni nom ne correspond à « <span data-projets-saisie></span> ». Vérifiez l'orthographe ou affichez tous les projets.</p>
+</div>
+{% endblock %}
+
+{% block scripts %}<script src="{% static 'js/projets.js' %}" defer></script>{% endblock %}

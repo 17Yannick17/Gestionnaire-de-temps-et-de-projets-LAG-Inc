@@ -1,65 +1,273 @@
 {% extends "base.html" %}
-{% load static dates heures %}
+{% load static dates heures projet_vues %}
 {% comment %}
-  Approbations du gestionnaire (carte J3 du Sprint 4), d'après la maquette v3, écrans 35 à 37 (file de révision). US-39.
-  Contrat : docs/sprint4/contrat_ecrans.md, section « Approbations ».
-    A3 : a_traiter (feuilles soumises du périmètre, les plus anciennes d'abord),
-         traitees (approuvées ou refusées, les plus récentes d'abord).
-  Pour chaque feuille : employe, projet, annee, semaine_numero, get_statut_display, date_soumission, total_heures.
-  Chaque feuille ouvre son détail (feuille_detail), où se trouvent les boutons Approuver et Refuser.
-  Tant que A3 n'envoie pas les listes (None), la page l'indique ; une liste vide est un vrai état vide.
+  Écran d'approbation, d'après les PNG 35 (approbation), 36 (confirmation), 37 (approuvée) et 39 de la maquette v3.
+  US-39 à US-44. Vues temps.vues_approbation.approbations et feuille_detail (feuille_detail.html étend ce gabarit).
+    navigation : semaine affichée (annee, semaine, lundi, dimanche, precedente, suivante au format AAAA-SS) ;
+    file : feuilles de la semaine (a_reviser, traitees, total), ou None pour le développeur qui voit sa feuille ;
+    feuille : la feuille affichée à droite (ou None) ; saisies, total_heures, peut_decider ;
+    detail : taches (code, semaine, reel, estime, pourcentage, depasse, couleur), jours (total, segments),
+             points (alerte, titre, detail), nombre_alertes, nombre_jours, premiere_date, derniere_date, notes.
+    a_traiter, traitees : toutes les feuilles du périmètre (contrat A3), toutes semaines confondues.
+  Approuver : formulaire POST vers feuille_approuver, après confirmation (static/js/approbation.js).
+  Refuser : formulaire POST vers feuille_refuser, champ motif obligatoire.
 {% endcomment %}
 
-{% block titre_onglet %}Approbations{% endblock %}
-{% block head %}<link href="{% static 'css/approbation.css' %}" rel="stylesheet">{% endblock %}
-{% block surtitre %}Feuilles de temps{% endblock %}
-{% block titre %}Approbations{% endblock %}
-{% block sous_titre %}{% if a_traiter is None %}Feuilles soumises par les développeurs de vos projets{% elif a_traiter %}{{ a_traiter|length }} feuille{{ a_traiter|length|pluralize }} à vérifier{% else %}Aucune feuille à vérifier{% endif %}{% endblock %}
+{% block titre_onglet %}{% if file is None and feuille %}Ma feuille · semaine {{ feuille.semaine_numero }}{% else %}Approbations · semaine {{ navigation.semaine }}{% endif %}{% endblock %}
+{% block head %}
+  <link href="{% static 'css/projet_vues.css' %}" rel="stylesheet">
+  <link href="{% static 'css/feuille.css' %}" rel="stylesheet">
+  <link href="{% static 'css/approbation.css' %}" rel="stylesheet">
+{% endblock %}
+{% block surtitre %}Temps · Semaine {{ navigation.semaine }}{% endblock %}
+{% block titre %}{% if file is None %}Feuille de temps{% else %}Approbations{% endif %}{% endblock %}
+{% block sous_titre %}{% if file is None %}{{ feuille.projet.code_projet }} · {{ feuille.projet.titre }}{% else %}Feuilles de temps de vos projets à réviser{% endif %}{% endblock %}
+{% block actions %}
+  {% if file is None %}
+    <a class="lag-bouton-clair" href="{% url 'feuille_semaine' feuille.annee feuille.semaine_numero %}">Retour à ma feuille</a>
+  {% else %}
+    {% url "approbations" as u_approbations %}
+    <nav class="lag-semaine-nav" aria-label="Changer de semaine">
+      <a class="lag-semaine-nav__fleche" href="{{ u_approbations }}?semaine={{ navigation.precedente }}" aria-label="Semaine précédente">‹</a>
+      <a class="lag-semaine-nav__courante" href="{{ u_approbations }}" title="Revenir à la semaine à réviser">Semaine {{ navigation.semaine }}</a>
+      <a class="lag-semaine-nav__fleche" href="{{ u_approbations }}?semaine={{ navigation.suivante }}" aria-label="Semaine suivante">›</a>
+    </nav>
+  {% endif %}
+{% endblock %}
 
 {% block contenu %}
-{% if a_traiter is None %}
-  <section class="lag-carte">
-    <p class="lag-vide">La liste des feuilles s'affichera ici dès que l'écran sera relié aux feuilles de temps.</p>
-  </section>
-{% else %}
-  <div class="lag-file">
-    <section class="lag-carte lag-file__groupe" aria-labelledby="titre-a-traiter">
-      <div class="lag-file__entete">
-        <h2 class="lag-file__titre" id="titre-a-traiter">À vérifier</h2>
-        <span class="lag-file__nombre">{{ a_traiter|length }}</span>
-      </div>
-      {% if a_traiter %}
-        <ul class="lag-file__liste">
-          {% for feuille in a_traiter %}
-            {% include "temps/partials/ligne_feuille.html" %}
-          {% endfor %}
-        </ul>
-      {% else %}
-        <div class="lag-file__vide">
-          <span class="lag-file__vide-icone" aria-hidden="true">
-            <svg width="34" height="34" viewBox="0 0 24 24" focusable="false"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
-          </span>
-          <p class="lag-file__vide-titre">Tout est à jour</p>
-          <p>Aucune feuille soumise n'attend votre décision. Les nouvelles feuilles apparaîtront ici dès qu'un développeur soumettra sa semaine.</p>
-        </div>
-      {% endif %}
-    </section>
+<div class="lag-approbation{% if file is None %} lag-approbation--seule{% endif %}">
 
-    <section class="lag-carte lag-file__groupe" aria-labelledby="titre-traitees">
-      <div class="lag-file__entete">
-        <h2 class="lag-file__titre" id="titre-traitees">Traitées</h2>
-        <span class="lag-file__nombre">{{ traitees|length }}</span>
+  {% if file is not None %}
+    {# File de révision de la semaine (PNG 35, à gauche) #}
+    <aside class="lag-carte lag-file-revision" aria-labelledby="titre-file">
+      <div class="lag-file-revision__entete">
+        <h2 class="lag-file-revision__titre" id="titre-file">File de révision</h2>
+        <span class="lag-file-revision__semaine">Semaine {{ navigation.semaine }}</span>
       </div>
-      {% if traitees %}
-        <ul class="lag-file__liste">
-          {% for feuille in traitees %}
-            {% include "temps/partials/ligne_feuille.html" %}
-          {% endfor %}
+      {% if file.total %}
+        <span class="lag-file-revision__progres" aria-hidden="true">{% for f in file.traitees %}<span class="lag-file-revision__tic lag-file-revision__tic--fait"></span>{% endfor %}{% for f in file.a_reviser %}<span class="lag-file-revision__tic"></span>{% endfor %}</span>
+        <p class="lag-file-revision__compte">{{ file.traitees|length }} sur {{ file.total }} feuille{{ file.total|pluralize }} traitée{{ file.total|pluralize }}</p>
+      {% endif %}
+
+      <p class="lag-file-revision__groupe">À réviser · {{ file.a_reviser|length }}</p>
+      {% if file.a_reviser %}
+        <ul class="lag-file-revision__liste">
+          {% for f in file.a_reviser %}{% include "temps/partials/ligne_feuille.html" with feuille_ligne=f %}{% endfor %}
         </ul>
       {% else %}
-        <p class="lag-vide">Aucune feuille approuvée ou refusée pour le moment.</p>
+        <p class="lag-file-revision__vide">Aucune feuille à réviser cette semaine.</p>
+      {% endif %}
+
+      {% if file.traitees %}
+        <p class="lag-file-revision__groupe">Traitées · {{ file.traitees|length }}</p>
+        <ul class="lag-file-revision__liste">
+          {% for f in file.traitees %}{% include "temps/partials/ligne_feuille.html" with feuille_ligne=f %}{% endfor %}
+        </ul>
+      {% endif %}
+
+      {% if a_traiter and not file.a_reviser %}
+        {% with autre=a_traiter.0 %}
+          <a class="lag-file-revision__autre" href="{% url 'approbations' %}?semaine={{ autre.annee }}-{{ autre.semaine_numero }}">Feuilles à réviser en semaine {{ autre.semaine_numero }} <span aria-hidden="true">→</span></a>
+        {% endwith %}
+      {% endif %}
+    </aside>
+  {% endif %}
+
+  {% if feuille %}
+    {% with employe=feuille.employe d=detail %}
+    <section class="lag-carte lag-revue" aria-labelledby="titre-feuille">
+      {# En-tête : développeur, statut, chiffres #}
+      <div class="lag-revue__entete">
+        <span class="lag-avatar lag-revue__avatar lag-avatar--{{ employe.pk|stringformat:'d'|slice:'-1:' }}" aria-hidden="true">{{ employe|initiales }}</span>
+        <div class="lag-revue__qui">
+          <div class="lag-revue__ligne">
+            <h2 class="lag-revue__nom" id="titre-feuille">{{ employe.get_full_name|default:employe }}</h2>
+            {% if feuille.statut == "SOUMISE" %}<span class="lag-statut lag-statut--feuille-soumise">À réviser</span>{% else %}<span class="lag-statut lag-statut--feuille-{{ feuille.statut|lower }}">{{ feuille.get_statut_display }}</span>{% endif %}
+          </div>
+          <p class="lag-revue__detail">Développeur · {{ feuille.projet.code_projet }} · semaine {{ feuille.semaine_numero }}, du {{ d.lundi|date:"j"|premier }} au {{ d.dimanche|date:"j N Y"|premier }}</p>
+        </div>
+        <dl class="lag-revue__chiffres">
+          <div><dt>Total</dt><dd>{{ total_heures|heures|default:"0" }} h</dd></div>
+          <div><dt>Jours</dt><dd>{{ d.nombre_jours }}</dd></div>
+          <div><dt>Tâches</dt><dd>{{ d.taches|length }}</dd></div>
+        </dl>
+      </div>
+
+      {# Points à vérifier #}
+      <section class="lag-points{% if d.nombre_alertes %} lag-points--alerte{% endif %}" aria-labelledby="titre-points">
+        <div class="lag-points__entete">
+          <h3 class="lag-points__titre" id="titre-points">Points à vérifier</h3>
+          <span class="lag-points__nombre">{% if d.nombre_alertes %}{{ d.nombre_alertes }} point{{ d.nombre_alertes|pluralize }}{% else %}Aucun point{% endif %}</span>
+        </div>
+        {% if not d.nombre_alertes %}<p class="lag-points__rien">Rien d'anormal : aucun jour au-dessus de 8 h, aucune tâche au-delà de son estimé, toutes les saisies ont une note.</p>{% endif %}
+        {% if d.points %}<ul class="lag-points__liste">
+          {% for point in d.points %}
+            <li class="lag-point-verif{% if point.alerte %} lag-point-verif--alerte{% endif %}">
+              <span class="lag-point-verif__icone" aria-hidden="true"></span>
+              <span><strong>{{ point.titre }}</strong><span class="visually-hidden">{% if point.alerte %} (à vérifier){% else %} (conforme){% endif %}</span> {{ point.detail }}</span>
+            </li>
+          {% endfor %}
+        </ul>{% endif %}
+      </section>
+
+      {# Étapes : brouillon, soumise, décision #}
+      <ol class="lag-revue__etapes" aria-label="Avancement de la feuille">
+        <li class="lag-revue__etape lag-revue__etape--faite">
+          <span class="lag-revue__pastille" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12" focusable="false"><path d="M2.3 6.3l2.4 2.4 5-5.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+          <span class="lag-revue__etape-texte"><strong>Brouillon</strong><span>{% if d.premiere_date %}Saisies du {{ d.premiere_date|date:"j"|premier }} au {{ d.derniere_date|date:"j N"|premier }}{% else %}Aucune saisie{% endif %}</span></span>
+          <span class="lag-revue__trait lag-revue__trait--fait" aria-hidden="true"></span>
+        </li>
+        <li class="lag-revue__etape{% if feuille.date_soumission %} lag-revue__etape--faite{% else %} lag-revue__etape--courante{% endif %}">
+          <span class="lag-revue__pastille" aria-hidden="true">{% if feuille.date_soumission %}<svg width="12" height="12" viewBox="0 0 12 12" focusable="false"><path d="M2.3 6.3l2.4 2.4 5-5.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>{% else %}2{% endif %}</span>
+          <span class="lag-revue__etape-texte"><strong>Soumise</strong><span>{% if feuille.date_soumission %}{{ feuille.date_soumission|date:"j N Y à G \h i"|premier }}{% else %}Pas encore{% endif %}</span></span>
+          <span class="lag-revue__trait{% if feuille.statut == 'APPROUVEE' or feuille.statut == 'REFUSEE' %} lag-revue__trait--fait{% endif %}" aria-hidden="true"></span>
+        </li>
+        <li class="lag-revue__etape{% if feuille.statut == 'SOUMISE' %} lag-revue__etape--courante{% elif feuille.statut == 'APPROUVEE' %} lag-revue__etape--faite lag-revue__etape--approuvee{% elif feuille.statut == 'REFUSEE' %} lag-revue__etape--refusee{% endif %}"{% if feuille.statut == "SOUMISE" %} aria-current="step"{% endif %}>
+          <span class="lag-revue__pastille" aria-hidden="true">{% if feuille.statut == 'APPROUVEE' %}<svg width="12" height="12" viewBox="0 0 12 12" focusable="false"><path d="M2.3 6.3l2.4 2.4 5-5.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"></path></svg>{% elif feuille.statut == 'REFUSEE' %}!{% else %}3{% endif %}</span>
+          <span class="lag-revue__etape-texte"><strong>{% if feuille.statut == "APPROUVEE" %}Approuvée{% elif feuille.statut == "REFUSEE" %}Refusée{% else %}Décision{% endif %}</strong><span>{% if feuille.statut == "APPROUVEE" or feuille.statut == "REFUSEE" %}{{ feuille.date_decision|date:"j N Y à G \h i"|premier }}{% elif feuille.statut == "SOUMISE" %}En attente de {% if peut_decider %}votre révision{% else %}la révision{% endif %}{% else %}Après la soumission{% endif %}</span></span>
+        </li>
+      </ol>
+
+      {# Heures par jour, empilées par tâche #}
+      <div class="lag-revue__bloc">
+        <div class="lag-revue__bloc-entete">
+          <h3 class="lag-revue__bloc-titre">Heures par jour</h3>
+          <span class="lag-revue__bloc-note">Maximum : 8 h par jour</span>
+        </div>
+        <div class="lag-jours" role="img" aria-label="Heures par jour : {% for jour in d.jours %}{{ jour.date|date:'l' }} {{ jour.total|heures|default:'0' }} h{% if not forloop.last %}, {% endif %}{% endfor %}">
+          {% for jour in d.jours %}
+            <div class="lag-jour{% if forloop.counter > 5 %} lag-jour--fin-semaine{% endif %}{% if jour.total > 8 %} lag-jour--trop{% endif %}">
+              <span class="lag-jour__total">{{ jour.total|heures|default:"0" }} h</span>
+              <span class="lag-jour__piste">{% for segment in jour.segments %}<span class="lag-jour__segment lag-couleur-tache--{{ segment.couleur }}" style="height: {{ segment.hauteur }}px"></span>{% endfor %}</span>
+              <span class="lag-jour__nom">{{ jour.date|date:"D"|cut:"." }}</span>
+              <span class="lag-jour__numero">{{ jour.date|date:"j" }}</span>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      {# Par tâche #}
+      <div class="lag-revue__bloc">
+        <h3 class="lag-revue__bloc-titre" id="titre-par-tache">Par tâche</h3>
+        {% if d.taches %}
+          <div class="lag-tableau-defilement lag-par-tache__defilement">
+            <table class="lag-par-tache" aria-labelledby="titre-par-tache">
+              <thead>
+                <tr>
+                  <th scope="col">Tâche</th>
+                  <th scope="col" class="lag-par-tache__nombre">Cette semaine</th>
+                  <th scope="col" class="lag-par-tache__nombre">Réel cumulé</th>
+                  <th scope="col" class="lag-par-tache__nombre">Estimé</th>
+                  <th scope="col">Cumulé sur estimé</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for ligne in d.taches %}
+                  <tr>
+                    <th scope="row">
+                      <span class="lag-par-tache__tache">
+                        <span class="lag-par-tache__point lag-couleur-tache--{{ ligne.couleur }}" aria-hidden="true"></span>
+                        <a href="{% url 'tache_detail' ligne.tache.pk %}"><span class="lag-par-tache__code">{{ ligne.code }}</span>{{ ligne.tache.nom_tache }}</a>
+                      </span>
+                    </th>
+                    <td class="lag-par-tache__nombre lag-par-tache__semaine">{{ ligne.semaine|heures }} h</td>
+                    <td class="lag-par-tache__nombre lag-par-tache__reel">{% if ligne.depasse %}<span class="lag-par-tache__triangle" role="img" aria-label="Au-delà de l'estimé"></span>{% endif %}{{ ligne.reel|heures|default:"0" }} h</td>
+                    <td class="lag-par-tache__nombre">{{ ligne.estime|heures|default:"0" }} h</td>
+                    <td>
+                      <span class="lag-par-tache__avancement{% if ligne.depasse %} lag-par-tache__avancement--depasse{% endif %}">
+                        <span class="lag-par-tache__barre" aria-hidden="true"><span style="width: {% if ligne.pourcentage > 100 %}100{% else %}{{ ligne.pourcentage }}{% endif %}%"></span></span>
+                        <span class="lag-par-tache__pourcent">{{ ligne.pourcentage }} %</span>
+                      </span>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <p class="lag-vide">Aucune heure saisie dans cette feuille.</p>
+        {% endif %}
+      </div>
+
+      {% if d.notes %}
+        <details class="lag-revue__notes">
+          <summary>Voir les {{ d.notes|length }} note{{ d.notes|length|pluralize }} de saisie</summary>
+          <ul>
+            {% for s in d.notes %}
+              <li><span class="lag-revue__note-ou">{{ s.date_saisie|date:"D"|cut:"."|capfirst }} · {{ s.tache|code_wbs }} · {{ s.heures_travaillees|heures }} h</span><span>{{ s.commentaire }}</span></li>
+            {% endfor %}
+          </ul>
+        </details>
+      {% endif %}
+
+      {# Décision (PNG 35 et 36), ou état de la décision (PNG 37 et 39) #}
+      {% if peut_decider %}
+        <div class="lag-revue__decision">
+          <p class="lag-revue__note">
+            <svg width="14" height="15" viewBox="0 0 12 13" aria-hidden="true" focusable="false"><rect x="1.5" y="5.5" width="9" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"></rect><path d="M3.5 5.5V4a2.5 2.5 0 0 1 5 0v1.5" fill="none" stroke="currentColor" stroke-width="1.6"></path></svg>
+            L'approbation est définitive : la feuille devient non modifiable pour le développeur.
+          </p>
+          <div class="lag-revue__boutons">
+            <a class="lag-bouton-secondaire" href="#refus" data-ouvrir-refus>Refuser la feuille</a>
+            <form method="post" action="{% url 'feuille_approuver' feuille.pk %}" data-confirmer="dialogue-approuver">
+              {% csrf_token %}
+              <button class="lag-bouton-orange" type="submit">Approuver et verrouiller</button>
+            </form>
+          </div>
+        </div>
+
+        {# Refus avec motif (US-43) : affiché sous la feuille par « Refuser la feuille ». #}
+        <form class="lag-refus-feuille" id="refus" method="post" action="{% url 'feuille_refuser' feuille.pk %}">
+          {% csrf_token %}
+          <label class="lag-refus-feuille__libelle" for="motif">Motif du refus <span aria-hidden="true">*</span></label>
+          <p class="lag-refus-feuille__aide" id="aide-motif">{{ employe.first_name|default:"Le développeur" }} verra ce motif sur sa feuille, la corrigera, puis la renverra.</p>
+          <textarea class="lag-champ lag-champ--zone" id="motif" name="motif" rows="3" maxlength="1000" required aria-required="true" aria-describedby="aide-motif" placeholder="Par exemple : le 18 novembre, 10 h sur une seule tâche ; ajoutez une note."></textarea>
+          <div class="lag-refus-feuille__boutons">
+            <button class="lag-bouton-rouge" type="submit">Envoyer le refus</button>
+          </div>
+        </form>
+
+        <dialog class="lag-dialogue" id="dialogue-approuver" aria-labelledby="titre-approuver" aria-describedby="texte-approuver">
+          <span class="lag-dialogue__icone lag-dialogue__icone--approuver" aria-hidden="true">
+            <svg width="26" height="28" viewBox="0 0 12 13" focusable="false"><rect x="1.5" y="5.5" width="9" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.3"></rect><path d="M3.5 5.5V4a2.5 2.5 0 0 1 5 0v1.5" fill="none" stroke="currentColor" stroke-width="1.3"></path></svg>
+          </span>
+          <h2 class="lag-dialogue__titre" id="titre-approuver">Approuver et verrouiller la feuille ?</h2>
+          <div class="lag-dialogue__personne">
+            <span class="lag-avatar lag-avatar--{{ employe.pk|stringformat:'d'|slice:'-1:' }}" aria-hidden="true">{{ employe|initiales }}</span>
+            <span><strong>{{ employe.get_full_name|default:employe }}</strong><span class="lag-dialogue__detail">{{ feuille.projet.code_projet }} · semaine {{ feuille.semaine_numero }} · {{ total_heures|heures|default:"0" }}&nbsp;h</span></span>
+          </div>
+          <p class="lag-dialogue__texte" id="texte-approuver">L'approbation est définitive : {{ employe.first_name|default:"le développeur" }} ne pourra plus modifier ces heures, et la feuille ne pourra pas être supprimée.</p>
+          <div class="lag-dialogue__boutons">
+            <button class="lag-bouton-secondaire" type="button" data-fermer-dialogue autofocus>Annuler</button>
+            <button class="lag-bouton-orange" type="button" data-confirmer-dialogue>Approuver et verrouiller</button>
+          </div>
+        </dialog>
+      {% elif feuille.statut == "REFUSEE" %}
+        <div class="lag-revue__etat lag-revue__etat--refusee" role="status">
+          <span class="lag-revue__etat-icone" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 14 14" focusable="false"><path d="M3.5 3.5l7 7M10.5 3.5l-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg></span>
+          <span><strong>Feuille refusée{% if feuille.date_decision %} le {{ feuille.date_decision|date:"j N Y à G \h i" }}{% endif %}.</strong>{% if feuille.commentaire_refus %} Motif : « {{ feuille.commentaire_refus }} ».{% endif %} {{ employe.get_full_name|default:employe }} doit la corriger, puis la renvoyer. Elle reviendra alors dans la file de révision.</span>
+        </div>
+      {% elif feuille.statut == "APPROUVEE" %}
+        <div class="lag-revue__etat lag-revue__etat--approuvee" role="status">
+          <span class="lag-revue__etat-icone" aria-hidden="true"><svg width="13" height="14" viewBox="0 0 12 13" focusable="false"><rect x="1.5" y="5.5" width="9" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"></rect><path d="M3.5 5.5V4a2.5 2.5 0 0 1 5 0v1.5" fill="none" stroke="currentColor" stroke-width="1.6"></path></svg></span>
+          <span><strong>Feuille verrouillée.</strong> Approuvée{% if feuille.approbateur %} par {{ feuille.approbateur.get_full_name|default:feuille.approbateur }}{% endif %}{% if feuille.date_decision %} le {{ feuille.date_decision|date:"j N Y à G \h i" }}{% endif %}.</span>
+        </div>
+      {% elif feuille.statut == "SOUMISE" and file is None %}
+        <p class="lag-revue__etat lag-revue__etat--attente">Cette feuille attend la décision de {{ feuille.projet.gestionnaire.get_full_name|default:"votre gestionnaire" }}.</p>
       {% endif %}
     </section>
-  </div>
-{% endif %}
+    {% endwith %}
+  {% else %}
+    <section class="lag-carte lag-revue lag-revue--vide" aria-labelledby="titre-aucune">
+      <span class="lag-adm-vide__icone lag-revue__vide-icone" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" focusable="false"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+      <h2 class="lag-revue__vide-titre" id="titre-aucune">Aucune feuille pour la semaine {{ navigation.semaine }}.</h2>
+      <p class="lag-revue__vide-texte">Les feuilles soumises par les développeurs de vos projets s'affichent ici, semaine par semaine. Changez de semaine avec les flèches du bandeau.</p>
+    </section>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+  {% if peut_decider %}<script src="{% static 'js/approbation.js' %}" defer></script>{% endif %}
 {% endblock %}
