@@ -380,11 +380,13 @@ a.lag-onglet--actif:hover {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 8px;
   height: 44px;
-  padding: 0 20px;
+  padding: 0 24px;
   border: 0;
   border-radius: 999px;
-  font: 600 14px var(--lag-police-texte);
+  font: 600 14px/1 var(--lag-police-texte);
+  white-space: nowrap;
   text-decoration: none;
   cursor: pointer;
 }
@@ -871,22 +873,22 @@ a.lag-onglet--actif:hover {
 .lag-groupe {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 8px;
 }
 
 .lag-libelle {
-  font: 500 13px var(--lag-police-texte);
+  font: 500 14px/1.5 var(--lag-police-texte);
   color: var(--lag-texte);
 }
 
 .lag-champ {
   width: 100%;
   height: 44px;
-  padding: 0 14px;
+  padding: 0 16px;
   border: 1px solid var(--lag-bordure);
-  border-radius: 12px;
+  border-radius: 8px;
   background: var(--lag-carte);
-  font-size: 14.5px;
+  font: 400 14px/1.5 var(--lag-police-texte);
   color: var(--lag-texte);
 }
 
@@ -904,8 +906,8 @@ select.lag-champ {
 
 .lag-erreur-champ {
   margin: 0;
-  font-size: 12.5px;
-  color: var(--lag-danger-texte);
+  font: 400 14px/1.5 var(--lag-police-texte);
+  color: var(--lag-danger);
 }
 
 .lag-formulaire__pied {
@@ -959,8 +961,8 @@ select.lag-champ {
 .lag-refus__carte {
   width: 100%;
   max-width: 640px;
-  padding: 34px 34px 30px;
-  border-radius: 24px;
+  padding: 32px;
+  border-radius: 12px;
   background: var(--lag-carte);
   box-shadow: var(--lag-ombre-carte);
 }
@@ -969,24 +971,24 @@ select.lag-champ {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 64px;
-  height: 64px;
-  border-radius: 20px;
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
   background: var(--lag-alerte-fond);
-  color: #B42318;
+  color: var(--lag-danger);
 }
 
 .lag-refus__titre {
-  margin: 18px 0 0;
+  margin: 16px 0 0;
   font: 700 24px/1.15 var(--lag-police-titre);
   letter-spacing: -.02em;
   color: var(--lag-texte);
 }
 
 .lag-refus__texte {
-  margin: 10px 0 0;
-  font-size: 14.5px;
-  line-height: 1.55;
+  margin: 12px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
   color: var(--lag-texte-info);
 }
 
@@ -996,26 +998,29 @@ select.lag-champ {
 }
 
 .lag-refus__adresse {
-  margin-top: 18px;
-  padding: 12px 14px;
+  margin-top: 16px;
+  padding: 12px 16px;
   border-radius: 12px;
   background: var(--lag-bandeau);
-  font: 500 12.5px var(--lag-police-mono);
+  font: 600 12px var(--lag-police-mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
   color: var(--lag-texte-info);
   word-break: break-all;
 }
 
 .lag-refus__rassurance {
   display: flex;
-  gap: 10px;
-  margin: 14px 0 0;
-  font-size: 13px;
+  gap: 12px;
+  margin: 16px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
   color: var(--lag-texte-2);
 }
 
 .lag-refus__rassurance svg {
   flex: none;
-  margin-top: 2px;
+  margin-top: 4px;
   color: var(--lag-primaire);
 }
 
@@ -1769,9 +1774,9 @@ select.lag-champ {
 
 .lag-champ--zone {
   height: auto;
-  min-height: 104px;
-  padding-top: 10px;
-  padding-bottom: 10px;
+  min-height: 96px;
+  padding-top: 12px;
+  padding-bottom: 12px;
   resize: vertical;
 }
 
@@ -2121,7 +2126,7 @@ select.lag-champ {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 40px 48px;
+  padding: 32px 48px;
   background: var(--lag-sapin);
   color: #fff;
 }
@@ -2174,15 +2179,16 @@ select.lag-champ {
 }
 
 .connexion__surtitre {
-  font: 500 11.5px var(--lag-police-mono);
-  letter-spacing: .1em;
+  font: 500 12px/1.5 var(--lag-police-mono);
+  letter-spacing: .14em;
+  text-transform: uppercase;
   color: var(--lag-surtitre);
 }
 
 .connexion__slogan {
-  max-width: 460px;
+  max-width: 480px;
   margin: 12px 0 0;
-  font: 700 50px/1 var(--lag-police-titre);
+  font: 800 60px/1 var(--lag-police-titre);
   letter-spacing: -.03em;
   text-wrap: balance;
 }
@@ -2192,14 +2198,14 @@ select.lag-champ {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 48px 28px;
+  padding: 48px 32px;
 }
 
 .connexion__carte {
   width: 100%;
-  max-width: 460px;
-  padding: 32px 30px 30px;
-  border-radius: 24px;
+  max-width: 480px;
+  padding: 32px;
+  border-radius: 12px;
   background: var(--lag-carte);
   box-shadow: var(--lag-ombre-connexion);
 }
@@ -2218,8 +2224,8 @@ select.lag-champ {
 }
 
 .connexion__intro {
-  margin: 8px 0 22px;
-  font-size: 14px;
+  margin: 8px 0 24px;
+  font: 400 14px/1.5 var(--lag-police-texte);
   color: var(--lag-texte-2);
 }
 
@@ -2228,12 +2234,12 @@ select.lag-champ {
   display: flex;
   gap: 12px;
   align-items: flex-start;
-  margin-bottom: 18px;
-  padding: 13px 14px;
+  margin-bottom: 16px;
+  padding: 12px 16px;
   border: 1px solid var(--lag-alerte-bord);
-  border-radius: 14px;
+  border-radius: 12px;
   background: var(--lag-alerte-fond);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.5;
   color: var(--lag-alerte-texte);
 }
@@ -2243,16 +2249,56 @@ select.lag-champ {
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
   background: var(--lag-danger);
   color: #fff;
-  font: 700 12px var(--lag-police-texte);
+  font: 700 14px/1 var(--lag-police-texte);
 }
 
 .connexion__alerte strong {
   font-weight: 600;
+}
+
+/* Écran 07 : compte en attente, en vert pâle avec une horloge */
+.connexion__alerte--attente {
+  border-color: #A7E3D8;
+  background: #E1F3EF;
+  color: var(--lag-texte);
+}
+
+.connexion__alerte-icone--attente,
+.connexion__alerte-icone--croix {
+  position: relative;
+}
+
+.connexion__alerte-icone--attente {
+  background: var(--lag-primaire);
+}
+
+.connexion__alerte-icone--attente::before,
+.connexion__alerte-icone--croix::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  background: #fff;
+  -webkit-mask: var(--lag-icone-alerte) center / 12px 12px no-repeat;
+  mask: var(--lag-icone-alerte) center / 12px 12px no-repeat;
+}
+
+.connexion__alerte-icone--attente {
+  --lag-icone-alerte: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Ccircle fill='none' stroke='black' stroke-width='1.6' cx='6' cy='6' r='4.6'/%3E%3Cpath fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round' d='M6 3.4V6l1.8 1.2'/%3E%3C/svg%3E");
+}
+
+.connexion__alerte-icone--croix {
+  --lag-icone-alerte: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' d='M3 3l6 6M9 3L3 9'/%3E%3C/svg%3E");
+}
+
+.connexion__alerte-texte {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .connexion__champs {
@@ -2264,26 +2310,26 @@ select.lag-champ {
 .connexion__groupe {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 8px;
 }
 
 .connexion__libelle {
-  font: 500 13px var(--lag-police-texte);
+  font: 500 14px/1.5 var(--lag-police-texte);
   color: var(--lag-texte);
 }
 
 .connexion__champ,
 .connexion__mdp {
-  height: 46px;
+  height: 44px;
   border: 1px solid var(--lag-bordure);
-  border-radius: 12px;
+  border-radius: 8px;
   background: var(--lag-carte);
 }
 
 .connexion__champ {
   width: 100%;
-  padding: 0 14px;
-  font-size: 14.5px;
+  padding: 0 16px;
+  font: 400 14px/1.5 var(--lag-police-texte);
   color: var(--lag-texte);
 }
 
@@ -2295,7 +2341,7 @@ select.lag-champ {
 .connexion__mdp {
   display: flex;
   align-items: center;
-  padding-right: 6px;
+  padding-right: 4px;
 }
 
 .connexion__mdp:focus-within {
@@ -2321,17 +2367,48 @@ select.lag-champ {
 }
 
 .connexion__erreur-champ {
+  position: relative;
   margin: 0;
-  font-size: 12.5px;
-  color: var(--lag-danger-texte);
+  padding-left: 20px;
+  font: 500 14px/1.5 var(--lag-police-texte);
+  color: var(--lag-danger);
+}
+
+/* Croix rouge devant le message d'erreur d'un champ (maquette v3, écrans 03 et 04) */
+.connexion__erreur-champ::before {
+  content: "";
+  position: absolute;
+  top: 5px;
+  left: 0;
+  width: 12px;
+  height: 12px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' d='M3 3l6 6M9 3L3 9'/%3E%3C/svg%3E") center / 12px 12px no-repeat;
+  mask: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' d='M3 3l6 6M9 3L3 9'/%3E%3C/svg%3E") center / 12px 12px no-repeat;
+}
+
+.connexion__erreur-champ a {
+  font-weight: 600;
+  color: var(--lag-primaire);
+}
+
+/* Courriel d'un compte en attente (écran 04) : information sur fond vert pâle */
+.connexion__info-champ {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #E1F3EF;
+  font: 500 14px/1.5 var(--lag-police-texte);
+  color: var(--lag-texte);
 }
 
 .connexion__afficher {
-  padding: 8px 10px;
+  height: 36px;
+  padding: 0 12px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 999px;
   background: transparent;
-  font: 600 12px var(--lag-police-texte);
+  font: 600 14px var(--lag-police-texte);
   color: var(--lag-primaire);
   cursor: pointer;
 }
@@ -2344,36 +2421,32 @@ select.lag-champ {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  height: 48px;
-  margin-top: 6px;
+  gap: 8px;
+  height: 44px;
+  margin-top: 8px;
+  padding: 0 24px;
   border: 0;
   border-radius: 999px;
-  background: var(--lag-primaire);
-  color: #fff;
-  font: 600 15px var(--lag-police-texte);
+  background: var(--lag-orange);
+  color: var(--lag-sapin-nuit);
+  font: 600 14px/1 var(--lag-police-texte);
+  white-space: nowrap;
   cursor: pointer;
 }
 
 .connexion__bouton:hover {
-  background: var(--lag-sapin);
+  background: var(--lag-orange-survol);
 }
 
 .connexion__fleche {
-  font-size: 17px;
+  font-size: 16px;
 }
 
-/* Note sous le formulaire */
+/* Note sous le bouton : simple texte (maquette v3, écran 01) */
 .connexion__note {
-  display: flex;
-  gap: 10px;
-  margin-top: 22px;
-  padding: 13px 14px;
-  border-radius: 12px;
-  background: var(--lag-doux);
-  font-size: 12.5px;
-  line-height: 1.5;
-  color: var(--lag-texte-note);
+  margin: 16px 0 0;
+  font: 400 14px/1.5 var(--lag-police-texte);
+  color: var(--lag-texte-2);
 }
 
 .connexion__note-point {
@@ -2501,7 +2574,7 @@ select.lag-champ {
 }
 
 .etape:last-child .etape__texte {
-  padding-bottom: 0;
+  padding-bottom: 24px;
 }
 
 .etape__ligne {
@@ -2542,7 +2615,7 @@ select.lag-champ {
 
 /* Formulaire de création de compte */
 .connexion__champs--inscription {
-  gap: 20px;
+  gap: 24px;
 }
 
 .connexion__duo {
@@ -2558,7 +2631,7 @@ select.lag-champ {
 
 .connexion__aide {
   margin: 0;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.5;
   color: var(--lag-texte-2);
 }
@@ -2570,11 +2643,12 @@ select.lag-champ {
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.5;
   color: var(--lag-texte-2);
 }
 
+/* Pastille de 16 px : anneau vide, puis coche blanche sur sarcelle quand le critère est respecté */
 .connexion__criteres li {
   display: flex;
   align-items: flex-start;
@@ -2584,20 +2658,30 @@ select.lag-champ {
 .connexion__criteres li::before {
   content: "";
   flex: none;
-  width: 6px;
-  height: 6px;
-  margin-top: 7px;
-  border-radius: 50%;
-  background: var(--lag-primaire);
+  width: 16px;
+  height: 16px;
+  margin-top: 3px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1.5px #9DB8B3;
+}
+
+.connexion__criteres li.connexion__critere--ok {
+  color: var(--lag-texte);
+}
+
+.connexion__criteres li.connexion__critere--ok::before {
+  background: var(--lag-primaire) url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='white' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round' d='M2.3 6.3l2.4 2.4 5-5.2'/%3E%3C/svg%3E") center / 12px 12px no-repeat;
+  box-shadow: none;
 }
 
 /* Résumé des erreurs en tête du formulaire (maquette 03) */
 .connexion__resume {
-  margin-top: 4px;
-  margin-bottom: 20px;
-  padding: 14px 16px;
+  margin-top: 24px;
+  margin-bottom: 24px;
+  padding: 16px;
   border: 1px solid var(--lag-alerte-bord);
-  border-radius: 14px;
+  border-radius: 12px;
   background: var(--lag-alerte-fond);
   color: var(--lag-alerte-texte);
 }
@@ -2605,9 +2689,19 @@ select.lag-champ {
 .connexion__resume-titre {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   margin: 0;
-  font: 600 15px/1.5 var(--lag-police-texte);
+  font: 600 16px/1.5 var(--lag-police-texte);
+}
+
+/* Dans le résumé, une croix rouge sans pastille (maquette 03) */
+.connexion__resume-titre .connexion__alerte-icone {
+  width: 12px;
+  height: 12px;
+  background: var(--lag-danger);
+  color: transparent;
+  -webkit-mask: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' d='M3 3l6 6M9 3L3 9'/%3E%3C/svg%3E") center / 12px 12px no-repeat;
+  mask: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' d='M3 3l6 6M9 3L3 9'/%3E%3C/svg%3E") center / 12px 12px no-repeat;
 }
 
 .connexion__resume-liste {
@@ -2615,8 +2709,8 @@ select.lag-champ {
   flex-direction: column;
   gap: 4px;
   margin: 8px 0 0;
-  padding-left: 32px;
-  font-size: 13.5px;
+  padding-left: 24px;
+  font-size: 14px;
   line-height: 1.5;
 }
 
@@ -2627,12 +2721,12 @@ select.lag-champ {
 
 .connexion__bouton--large {
   width: 100%;
-  margin-top: 12px;
+  margin-top: 8px;
   text-decoration: none;
 }
 
 .connexion__bouton--large:hover {
-  color: #fff;
+  color: var(--lag-sapin-nuit);
 }
 
 /* Écran « Compte créé » (maquette 05) */

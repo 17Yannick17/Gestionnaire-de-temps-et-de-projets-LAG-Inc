@@ -1,92 +1,182 @@
 {% extends "base.html" %}
-{% load static dates %}
+{% load static dates heures projet_vues %}
 {% comment %}
-  Tableau de bord du gestionnaire (carte J2 du Sprint 3), d'après la maquette v3 (en-tête de l'écran 40, liste de l'écran 23).
-  Sprint 3 : liste des projets du gestionnaire connecté et bouton « Nouveau projet ».
-  Le suivi du budget (écran 40 complet) viendra avec la saisie des heures.
-
-  Vue projets.views.tableau_de_bord (carte A1, route tableau_de_bord, /projets/tableau-de-bord/) :
-    projets : projets dont request.user est le gestionnaire, hors modèles (est_template=False),
-              triés par échéance (sans échéance à la fin), puis par code.
-  Le bouton « Nouveau projet » mène à la route projet_creer (carte A2, /projets/creer/) ;
-  il reste désactivé si cette route n'existe pas.
-  Ce gabarit remplace le gabarit provisoire de la carte A1 (même nom de fichier, même variable).
+  Tableau de bord du gestionnaire, d'après l'écran 40 de la maquette v3 (estimé et réel d'un projet).
+  Vue projets.views.tableau_de_bord (route tableau_de_bord, /projets/tableau-de-bord/) :
+    projets : projets du gestionnaire connecté (hors modèles), triés par échéance ; ils remplissent le choix du projet ;
+    projet  : le projet affiché (?projet=<id>), sinon le premier ;
+    maintenant : heure du calcul (les chiffres sont recalculés à chaque affichage, donc après chaque saisie) ;
+    bilan : calculé par projets/bilan.py (budget, depassements, notes_depassement, lots, echelle, avancement).
 {% endcomment %}
 
-{% block head %}<link href="{% static 'css/taches.css' %}" rel="stylesheet">{% endblock %}
-{% block titre_onglet %}Tableau de bord{% endblock %}
-{# En français, 0 et 1 restent au singulier. #}
-{% block surtitre %}Projets · {{ projets|length }} projet{% if projets|length > 1 %}s{% endif %}{% endblock %}
+{% block head %}<link href="{% static 'css/tableau_de_bord.css' %}" rel="stylesheet">{% endblock %}
+{% block titre_onglet %}Tableau de bord{% if projet %} · {{ projet.code_projet }}{% endif %}{% endblock %}
+{% block surtitre %}Mis à jour le {{ maintenant|date:"j N Y à G \h i"|premier }}{% endblock %}
 {% block titre %}Tableau de bord{% endblock %}
-{% block sous_titre %}Vos projets, leurs dates et leur budget d'heures{% endblock %}
+{% block sous_titre %}Estimé et réel · mis à jour après chaque saisie enregistrée{% endblock %}
 {% block actions %}
-  {% url "projet_creer" as u_creer %}
-  {% if u_creer %}
-    <a class="lag-bouton-orange" href="{{ u_creer }}">+ Nouveau projet</a>
-  {% else %}
-    <button class="lag-bouton-orange" type="button" disabled title="La création de projet arrive avec la carte A2.">+ Nouveau projet</button>
+  {% if projet %}
+    {# Choix du projet affiché : une liste de liens, sans JavaScript. #}
+    <details class="lag-tdb-choix">
+      <summary class="lag-tdb-choix__bouton" aria-label="Projet affiché : {{ projet.code_projet }} {{ projet.titre }}. Changer de projet">
+        <span class="lag-tdb-choix__code">{{ projet.code_projet }}</span>
+        <span class="lag-tdb-choix__titre">{{ projet.titre }}</span>
+        <svg width="10" height="6" viewBox="0 0 10 6" aria-hidden="true" focusable="false"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+      </summary>
+      <ul class="lag-tdb-choix__liste">
+        {% for p in projets %}
+          <li>
+            <a class="lag-tdb-choix__lien" href="?projet={{ p.pk }}"{% if p.pk == projet.pk %} aria-current="true"{% endif %}>
+              <span class="lag-tdb-choix__code">{{ p.code_projet }}</span>
+              <span>{{ p.titre }}</span>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    </details>
   {% endif %}
 {% endblock %}
 
 {% block contenu %}
-{% url "projet_creer" as u_creer %}
-{% if projets %}
-  <section class="lag-carte" aria-labelledby="titre-projets">
-    <div class="lag-carte__entete">
-      <div class="lag-carte__titres">
-        <h2 class="lag-carte__titre" id="titre-projets">Mes projets</h2>
-      </div>
-      <span class="lag-carte__note">Budget d'heures : total estimé au lancement du projet.</span>
-    </div>
-
-    <div class="lag-tableau-defilement">
-      <table class="lag-tableau lag-tableau--entete-teinte lag-projets">
-        <thead>
-          <tr>
-            <th scope="col">Projet</th>
-            <th scope="col">Statut</th>
-            <th scope="col">Début</th>
-            <th scope="col">Échéance</th>
-            <th scope="col" class="lag-tableau__nombre">Budget d'heures</th>
-            <th scope="col"><span class="visually-hidden">Actions</span></th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for projet in projets %}
-            <tr>
-              <th scope="row">
-                <span class="lag-projets__nom">
-                  <span class="lag-point lag-point--grand lag-point--{{ projet.pk|stringformat:'d'|slice:'-1:' }}" aria-hidden="true"></span>
-                  <span>
-                    <span class="lag-projets__code">{{ projet.code_projet }}</span>
-                    <span class="lag-projets__titre">{{ projet.titre }}</span>
-                  </span>
-                </span>
-              </th>
-              <td><span class="lag-statut lag-statut--projet-{{ projet.statut|lower }}">{{ projet.get_statut_display }}</span></td>
-              <td class="lag-taches__secondaire lag-taches__date">{{ projet.date_debut|date:"j F Y"|premier|default:"Non définie" }}</td>
-              <td class="lag-taches__secondaire lag-taches__date">{{ projet.date_echeance|date:"j F Y"|premier|default:"Non définie" }}</td>
-              <td class="lag-tableau__nombre">{{ projet.heures_estimees_totales|floatformat:"-1" }}&nbsp;h</td>
-              {# Contrat des écrans du Sprint 4, section 5 : accès à l'arborescence, au Kanban et à la création de tâche. #}
-              <td class="lag-projets__actions">
-                <a href="{% url 'projet_arborescence' projet.pk %}">Arborescence<span class="visually-hidden"> de {{ projet.code_projet }}</span></a>
-                <a href="{% url 'projet_kanban' projet.pk %}">Kanban<span class="visually-hidden"> de {{ projet.code_projet }}</span></a>
-                <a href="{% url 'tache_creer' projet.pk %}">+ Tâche<span class="visually-hidden"> dans {{ projet.code_projet }}</span></a>
-              </td>
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
+{% if not projet %}
+  <section class="lag-carte lag-tdb-vide" aria-labelledby="titre-vide">
+    <h2 class="lag-tdb-vide__titre" id="titre-vide">Aucun projet pour l'instant</h2>
+    <p class="lag-tdb-vide__texte">Le tableau de bord suit l'estimé et le réel de vos projets. Créez un premier projet pour le voir ici.</p>
+    {% url "projet_creer" as u_creer %}
+    {% if u_creer %}<a class="lag-bouton-orange" href="{{ u_creer }}">+ Créer un projet</a>{% endif %}
   </section>
 {% else %}
-  <section class="lag-carte lag-etat-vide" aria-labelledby="titre-aucun-projet">
-    <span class="lag-etat-vide__icone" aria-hidden="true">
-      <svg width="44" height="44" viewBox="0 0 24 24" focusable="false"><path d="M3.5 7.5A2 2 0 0 1 5.5 5.5h4l2 2.2h7a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2V7.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"></path><path d="M12 10.8v5M9.5 13.3h5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg>
-    </span>
-    <h2 class="lag-etat-vide__titre" id="titre-aucun-projet">Aucun projet pour l'instant</h2>
-    <p class="lag-etat-vide__texte">Créez votre premier projet : code, titre, description, dates et budget d'heures. Vous pourrez ensuite y ajouter des tâches.</p>
-    {% if u_creer %}<a class="lag-bouton-orange" href="{{ u_creer }}">+ Nouveau projet</a>{% endif %}
+{% with b=bilan.budget %}
+<div class="lag-tdb">
+
+  {# Budget et calendrier #}
+  <section class="lag-carte lag-tdb-budget" aria-labelledby="titre-budget">
+    <div class="lag-tdb-budget__entete">
+      <h2 class="lag-tdb-etiquette" id="titre-budget">Budget et calendrier</h2>
+      <span class="lag-tdb-pastille lag-tdb-pastille--{{ b.classe }}">{{ b.pastille }}</span>
+    </div>
+    <p class="lag-tdb-budget__phrase">{{ b.phrase }}</p>
+
+    <div class="lag-tdb-jauges" role="img" aria-label="Budget consommé : {{ b.consomme }} %, {{ b.reel|heures|default:'0' }} h sur {{ b.budget|heures|default:'0' }} h.{% if b.calendrier %} Calendrier écoulé : {{ b.calendrier.pourcent }} %, {{ b.calendrier.ecoules }} jours sur {{ b.calendrier.duree }}.{% endif %}">
+      <span class="lag-tdb-jauges__libelle">Budget consommé</span>
+      <span class="lag-tdb-jauges__piste"><span class="lag-tdb-jauges__plein" style="width: {{ b.largeur_budget }}%"></span></span>
+      <span class="lag-tdb-jauges__valeur"><span class="lag-tdb-jauges__pourcent">{{ b.consomme }} %</span><span class="lag-tdb-jauges__detail">{{ b.reel|heures|default:"0" }} h sur {{ b.budget|heures|default:"0" }} h</span></span>
+
+      <span class="lag-tdb-jauges__libelle">Calendrier écoulé</span>
+      <span class="lag-tdb-jauges__piste">{% if b.calendrier %}<span class="lag-tdb-jauges__plein lag-tdb-jauges__plein--calendrier" style="width: {{ b.calendrier.pourcent }}%"></span>{% endif %}</span>
+      <span class="lag-tdb-jauges__valeur">{% if b.calendrier %}<span class="lag-tdb-jauges__pourcent">{{ b.calendrier.pourcent }} %</span><span class="lag-tdb-jauges__detail">{{ b.calendrier.ecoules }} jours sur {{ b.calendrier.duree }}</span>{% else %}<span class="lag-tdb-jauges__detail">Dates du projet non définies</span>{% endif %}</span>
+
+      <span></span>
+      <span class="lag-tdb-jauges__graduations" aria-hidden="true"><span>0 %</span><span>25 %</span><span>50 %</span><span>75 %</span><span>100 %</span></span>
+      <span></span>
+    </div>
+
+    <dl class="lag-tdb-chiffres">
+      <div><dt class="lag-tdb-etiquette">Heures saisies</dt><dd>{{ b.reel|heures|default:"0" }} h sur {{ b.budget|heures|default:"0" }} h</dd></div>
+      <div><dt class="lag-tdb-etiquette">Heures restantes</dt><dd>{{ b.restantes }}</dd></div>
+      <div><dt class="lag-tdb-etiquette">Jours restants</dt><dd>{{ b.jours_restants }}</dd></div>
+      <div><dt class="lag-tdb-etiquette">Échéance</dt><dd>{% if projet.date_echeance %}{{ projet.date_echeance|date:"j N Y"|premier }}{% else %}Non définie{% endif %}</dd></div>
+    </dl>
   </section>
+
+  {# Tâches en dépassement #}
+  <section class="lag-carte lag-tdb-depassements" aria-labelledby="titre-depassements">
+    <div class="lag-tdb-depassements__entete">
+      <div class="lag-tdb-depassements__titres">
+        <h2 class="lag-tdb-titre" id="titre-depassements">Tâches en dépassement</h2>
+        {% with n=bilan.depassements|length %}
+          {% if n %}<span class="lag-tdb-pastille lag-tdb-pastille--hors lag-tdb-pastille--minuscules">{{ n }} tâche{{ n|pluralize }} · +{{ bilan.ecart_total|heures }} h</span>{% else %}<span class="lag-tdb-pastille lag-tdb-pastille--ok lag-tdb-pastille--minuscules">Aucune</span>{% endif %}
+        {% endwith %}
+      </div>
+      {% if bilan.notes_depassement %}<p class="lag-tdb-depassements__note">{% for note in bilan.notes_depassement %}{{ note }}{% if not forloop.last %} {% endif %}{% endfor %}</p>{% endif %}
+    </div>
+    {% if bilan.depassements %}
+      <div class="lag-tableau-defilement">
+        <table class="lag-tdb-tableau" aria-labelledby="titre-depassements">
+          <thead>
+            <tr>
+              <th scope="col">Tâche</th>
+              <th scope="col">Statut</th>
+              <th scope="col">Personne affectée</th>
+              <th scope="col" class="lag-tdb-tableau__ecart">Écart</th>
+              <th scope="col">Réel sur estimé</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for ligne in bilan.depassements %}
+              <tr>
+                <th scope="row"><a class="lag-tdb-tableau__tache" href="{% url 'tache_detail' ligne.tache.pk %}"><span class="lag-tdb-code">{{ ligne.code }}</span>{{ ligne.tache.nom_tache }}</a></th>
+                <td><span class="lag-statut lag-statut--{{ ligne.tache.statut_tache|lower }}">{{ ligne.tache.get_statut_tache_display }}</span></td>
+                <td>
+                  {% if ligne.personne %}
+                    <span class="lag-tdb-personne">
+                      <span class="lag-avatar lag-avatar--{{ ligne.personne.pk|stringformat:'d'|slice:'-1:' }}" aria-hidden="true">{{ ligne.personne|initiales }}</span>
+                      {{ ligne.personne.get_full_name|default:ligne.personne.email }}{% if ligne.autres %} <span class="lag-tdb-personne__autres">+{{ ligne.autres }}</span>{% endif %}
+                    </span>
+                  {% else %}
+                    <span class="lag-tdb-personne lag-tdb-personne--aucune">Non affectée</span>
+                  {% endif %}
+                </td>
+                <td class="lag-tdb-tableau__ecart"><span class="lag-tdb-ecart"><span class="lag-tdb-triangle" aria-hidden="true"></span>+{{ ligne.ecart|heures }} h</span></td>
+                <td>
+                  <span class="lag-tdb-reel">
+                    <span class="lag-tdb-reel__barre" aria-hidden="true"><span class="lag-tdb-reel__estime" style="flex-grow: {{ ligne.part_estime }}"></span><span class="lag-tdb-reel__depasse" style="flex-grow: {{ ligne.part_ecart }}"></span></span>
+                    <span class="lag-tdb-reel__texte">{{ ligne.reel|heures }} h / {{ ligne.estime|heures|default:"0" }} h</span>
+                  </span>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="lag-tdb-rien">Aucune tâche au-delà de son estimé.</p>
+    {% endif %}
+  </section>
+
+  {# Estimé et réel par lot #}
+  <section class="lag-carte lag-tdb-lots" aria-labelledby="titre-lots">
+    <h2 class="lag-tdb-titre" id="titre-lots">Estimé et réel par lot</h2>
+    {% if bilan.lots %}
+      <div class="lag-tdb-lots__liste">
+        {% for lot in bilan.lots %}
+          <div class="lag-tdb-lot">
+            <div class="lag-tdb-lot__entete">
+              <span class="lag-tdb-lot__nom">{{ lot.code }} · {{ lot.tache.nom_tache }}</span>
+              <span class="lag-tdb-lot__consomme{% if lot.consomme >= 90 %} lag-tdb-lot__consomme--fort{% endif %}">{{ lot.consomme }} % consommé</span>
+            </div>
+            <div class="lag-tdb-lot__barres">
+              <span>Estimé</span>
+              <span class="lag-tdb-lot__ligne"><span class="lag-tdb-lot__barre lag-tdb-lot__barre--estime" style="width: {{ lot.largeur_estime }}%"></span><span class="lag-tdb-lot__valeur">{{ lot.estime|heures|default:"0" }} h</span></span>
+              <span>Réel</span>
+              <span class="lag-tdb-lot__ligne"><span class="lag-tdb-lot__barre lag-tdb-lot__barre--reel" style="width: {{ lot.largeur_reel }}%"></span><span class="lag-tdb-lot__valeur">{{ lot.reel|heures|default:"0" }} h</span></span>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+      <p class="lag-tdb-lots__note">Même échelle pour tous les lots : la piste la plus longue vaut {{ bilan.echelle|heures|default:"0" }} h.</p>
+    {% else %}
+      <p class="lag-tdb-rien lag-tdb-rien--carte">Aucune tâche dans ce projet. Ajoutez des lots depuis l'arborescence.</p>
+    {% endif %}
+  </section>
+
+  {# Avancement des tâches #}
+  <section class="lag-carte lag-tdb-avancement" aria-labelledby="titre-avancement">
+    <h2 class="lag-tdb-titre" id="titre-avancement">Avancement des tâches</h2>
+    <p class="lag-tdb-avancement__resume">{{ bilan.nombre_feuilles }} tâche{{ bilan.nombre_feuilles|pluralize }} de dernier niveau · {{ bilan.pourcent_terminees }} % terminées</p>
+    <ul class="lag-tdb-avancement__liste">
+      {% for statut in bilan.avancement %}
+        <li class="lag-tdb-statut lag-tdb-statut--{{ statut.code|lower }}">
+          <span class="lag-tdb-statut__nom"><span class="lag-statut lag-statut--{{ statut.code|lower }} lag-tdb-statut__icone" aria-hidden="true"></span>{{ statut.libelle }}</span>
+          <span class="lag-tdb-statut__ligne"><span class="lag-tdb-statut__barre" style="width: {{ statut.largeur }}%"></span><span class="lag-tdb-statut__nombre">{{ statut.nombre }}</span></span>
+        </li>
+      {% endfor %}
+    </ul>
+    <div class="lag-tdb-avancement__pied">
+      <a class="lag-bouton-secondaire" href="{% url 'projet_kanban' projet.pk %}">Ouvrir le Kanban</a>
+    </div>
+  </section>
+</div>
+{% endwith %}
 {% endif %}
 {% endblock %}

@@ -111,8 +111,8 @@
             </thead>
             <tbody>
               {% for ligne in lignes %}
-                {% with tache=ligne.tache code=ligne.tache|code_wbs %}
-                <tr class="lag-grille__ligne{% if not ligne.modifiable %} lag-grille__ligne--lecture{% endif %}" id="ligne-t{{ tache.pk }}" data-ligne data-libelle="{{ code }} {{ tache.nom_tache }}">
+                {% with tache=ligne.tache code=ligne.tache|code_wbs etat=ligne|etat_ligne:feuilles %}
+                <tr class="lag-grille__ligne{% if not ligne.modifiable %} lag-grille__ligne--lecture lag-grille__ligne--{{ etat }}{% endif %}" id="ligne-t{{ tache.pk }}" data-ligne data-libelle="{{ code }} {{ tache.nom_tache }}">
                   <th scope="row" class="lag-grille__tache">
                     <span class="lag-grille__nom"><span class="lag-grille__code">{{ code }}</span>{{ tache.nom_tache }}</span>
                     <span class="lag-grille__projet">
@@ -141,7 +141,7 @@
                           </div>
                         </div>
                       {% else %}
-                        <span class="lag-grille__lecture" data-heures="{{ h|heures }}" data-jour="{{ forloop.counter0 }}"{% if case.note %} title="{{ case.note }}"{% endif %}>{{ h|heures }}</span>
+                        <span class="lag-grille__lecture" data-heures="{{ h|heures }}" data-jour="{{ forloop.counter0 }}"{% if case.note %} title="{{ case.note }}"{% endif %}>{% if etat == "approuvee" %}{{ h|heures|default:"0" }}{% else %}{{ h|heures }}{% endif %}</span>
                       {% endif %}
                     </td>
                     {% endwith %}

@@ -120,20 +120,26 @@ def _ma_semaine(utilisateur):
 @role_requis(Role.Code.GESTIONNAIRE, message="Le tableau de bord est réservé aux gestionnaires de projet.")
 def tableau_de_bord(request):
     """
-    Espace du gestionnaire (carte A1).
-    Variable « projets » : les projets du gestionnaire connecté, sans les modèles, triés par échéance (les projets sans échéance à la fin), puis par code.
-    Gabarit : projets/tableau_de_bord.html (écran : carte J2).
+    Tableau de bord du gestionnaire (carte A1 ; écran 40 de la maquette v3).
+    Variable « projets » : les projets du gestionnaire connecté, sans les modèles, triés par échéance
+    (les projets sans échéance à la fin), puis par code. Ils alimentent le choix du projet affiché.
+    Variable « projet » : le projet affiché, choisi par ?projet=<id> parmi « projets », sinon le premier.
+    Variable « bilan » : budget et calendrier, tâches en dépassement, lots et avancement (projets/bilan.py).
+    Gabarit : projets/tableau_de_bord.html.
     """
-    projets = (
+    from .bilan import bilan_projet
+
+    projets = list(
         Projet.objects
         .filter(gestionnaire=request.user, est_template=False)
         .order_by(F("date_echeance").asc(nulls_last=True), "code_projet")
     )
-    return render(
-        request,
-        "projets/tableau_de_bord.html",
-        {"projets": projets}
-    )
+    demande = request.GET.get("projet", "")
+    projet = next((p for p in projets if str(p.pk) == demande), projets[0] if projets else None)
+    contexte = {"projets": projets, "projet": projet, "maintenant": timezone.localtime()}
+    if projet is not None:
+        contexte["bilan"] = bilan_projet(projet, timezone.localdate())
+    return render(request, "projets/tableau_de_bord.html", contexte)
 
 
 @login_required

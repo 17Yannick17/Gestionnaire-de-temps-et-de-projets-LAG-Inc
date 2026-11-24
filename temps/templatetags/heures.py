@@ -68,3 +68,23 @@ def statut_semaine(feuilles):
         if code in codes:
             return {"code": code, "libelle": libelle}
     return {"code": "AUCUNE", "libelle": "Aucune feuille"}
+
+
+@register.filter
+def etat_ligne(ligne, feuilles):
+    """
+    État d'affichage d'une ligne en lecture seule de la feuille de temps :
+      « fermee »    tâche terminée (cases hachurées, maquette 34) ;
+      « approuvee » feuille du projet approuvée (chiffres simples, maquette 39) ;
+      « soumise »   sinon (cases colorées selon les heures, maquette 34).
+    Une ligne modifiable renvoie « ».
+    """
+    if getattr(ligne, "modifiable", True):
+        return ""
+    tache = ligne.tache
+    if tache.statut_tache == "TERMINEE":
+        return "fermee"
+    for feuille in feuilles or []:
+        if feuille.projet_id == tache.projet_id and feuille.statut == "APPROUVEE":
+            return "approuvee"
+    return "soumise"

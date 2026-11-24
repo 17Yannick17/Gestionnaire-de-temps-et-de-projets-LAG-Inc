@@ -1,6 +1,6 @@
-{# Un champ texte de formulaire. Reçoit champ (BoundField), type, autocomplete et, au besoin, indication (texte indicatif). #}
+{# Un champ texte de formulaire. Reçoit champ (BoundField), type, autocomplete et, au besoin, indication (texte indicatif) et libelle (remplace celui du formulaire). #}
 <div class="lag-groupe">
-  <label class="lag-libelle" for="{{ champ.id_for_label }}">{{ champ.label }}{% if champ.field.required %} <span aria-hidden="true">*</span>{% endif %}</label>
+  <label class="lag-libelle" for="{{ champ.id_for_label }}">{{ libelle|default:champ.label }}{% if champ.field.required %} <span aria-hidden="true">*</span>{% endif %}</label>
   <input
     class="lag-champ{% if champ.errors %} lag-champ--erreur{% endif %}"
     id="{{ champ.id_for_label }}"

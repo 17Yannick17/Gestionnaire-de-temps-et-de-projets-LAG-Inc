@@ -173,6 +173,20 @@ class EcransTempsTests(TestCase):
         self.assertIn("approuvée par Mickael Brassard le 23 nov. 2026 à 9 h 14.", html)
         self.assertIn("Feuille verrouillée : aucune modification ni suppression possible.", html)
 
+    def test_lignes_en_lecture_selon_la_feuille(self):
+        # Maquettes 34 et 39 : soumise (cases colorées), approuvée (chiffres simples, zéros affichés), tâche fermée (hachures).
+        html = self._rendre_feuille()
+        self.assertIn("lag-grille__ligne--lecture lag-grille__ligne--soumise", html)
+        FeuilleTemps.objects.filter(pk=self.feuille.pk).update(statut="APPROUVEE")
+        feuilles = list(FeuilleTemps.objects.filter(employe=self.developpeur).select_related("projet"))
+        html = self._rendre_feuille(feuilles=feuilles)
+        self.assertIn("lag-grille__ligne--approuvee", html)
+        self.assertIn('data-heures="" data-jour="1">0</span>', html)
+        Tache.objects.filter(pk=self.roles.pk).update(statut_tache="TERMINEE")
+        self.roles.refresh_from_db()
+        html = self._rendre_feuille(feuilles=feuilles)
+        self.assertIn("lag-grille__ligne--fermee", html)
+
     def test_feuille_entierement_verrouillee(self):
         lignes = [self._ligne(self.roles, False, {0: Decimal("7.5")})]
         html = self._rendre_feuille(lignes=lignes, peut_soumettre=False)

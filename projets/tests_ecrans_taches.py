@@ -84,8 +84,8 @@ class EcransTachesTests(TestCase):
         self.assertContains(self.client.get(reverse("taches_liste")), reverse("tache_detail", args=[self.tache.pk]))
         self.client.force_login(self.gestionnaire)
         reponse = self.client.get(reverse("tableau_de_bord"))
-        for route in ("projet_arborescence", "projet_kanban", "tache_creer"):
-            self.assertContains(reponse, reverse(route, args=[self.projet.pk]))
+        # Écran 40 : le tableau de bord mène au Kanban du projet affiché.
+        self.assertContains(reponse, reverse("projet_kanban", args=[self.projet.pk]))
 
     # ---- Avec les données de A2 (simulées, noms du contrat) ----
 
