@@ -1,0 +1,304 @@
+/*
+  Écran Projets (PNG 23 de la maquette v3) : recherche, filtre et cartes des projets.
+  Chargé par templates/projets/projets_liste.html, avec projet_vues.css (bouton clair du bandeau).
+*/
+
+/* Barre de recherche et filtre */
+.lag-projets-barre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--lag-carte);
+  box-shadow: var(--lag-ombre-carte);
+}
+
+.lag-projets-recherche {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  min-width: 220px;
+  height: 44px;
+  padding: 0 16px;
+  border-radius: 8px;
+  background: var(--lag-bandeau);
+  color: var(--lag-texte-2);
+  cursor: text;
+}
+
+.lag-projets-recherche input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  font: 400 14px var(--lag-police-texte);
+  color: var(--lag-texte);
+  outline-offset: 4px;
+}
+
+.lag-projets-filtre {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--lag-doux);
+}
+
+.lag-projets-filtre[hidden] {
+  display: none;
+}
+
+.lag-projets-filtre button {
+  height: 36px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  font: 600 14px var(--lag-police-texte);
+  color: var(--lag-texte);
+  cursor: pointer;
+}
+
+.lag-projets-filtre button[aria-pressed="true"] {
+  background: var(--lag-primaire);
+  color: #fff;
+}
+
+/* Groupes « Mes projets » et « Autres gestionnaires », côte à côte */
+.lag-projets-groupes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 32px 24px;
+  margin-top: 8px;
+}
+
+.lag-projets-groupe {
+  display: flex;
+  flex: 1 1 560px;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.lag-projets-groupe[hidden] {
+  display: none;
+}
+
+.lag-projets-groupe__entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 12px;
+  padding: 0 4px;
+}
+
+.lag-projets-groupe__titre {
+  margin: 0;
+  font: 600 16px var(--lag-police-texte);
+  letter-spacing: -.01em;
+  color: var(--lag-texte);
+}
+
+.lag-projets-groupe__nombre {
+  font: 600 12px var(--lag-police-texte);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--lag-etiquette);
+}
+
+.lag-projets-groupe__trait {
+  flex: 1;
+  align-self: center;
+  min-width: 40px;
+  height: 1px;
+  background: var(--lag-lisere);
+}
+
+.lag-projets-groupe__note {
+  font-size: 14px;
+  color: var(--lag-texte-2);
+}
+
+.lag-projets-groupe__vide {
+  margin: 0;
+  padding: 24px;
+  border: 1.5px dashed #C3DCD6;
+  border-radius: 12px;
+  font-size: 14px;
+  text-align: center;
+  color: var(--lag-texte-2);
+}
+
+/* Cartes */
+.lag-projets-cartes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: 16px;
+}
+
+.lag-projet-carte {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 262px;
+  padding: 24px 24px 16px;
+  border: 1px solid var(--lag-lisere);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 18px 36px -30px rgba(14, 79, 75, .5);
+  color: var(--lag-texte);
+  text-decoration: none;
+}
+
+.lag-projet-carte:hover {
+  border-color: #8FD3C8;
+  box-shadow: 0 22px 40px -26px rgba(14, 79, 75, .55);
+  color: var(--lag-texte);
+}
+
+.lag-projet-carte[hidden] {
+  display: none;
+}
+
+.lag-projet-carte__haut,
+.lag-projet-carte__ligne,
+.lag-projet-carte__pied {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.lag-projet-carte__code {
+  font: 600 14px/1.5 var(--lag-police-mono);
+  color: var(--lag-texte-2);
+}
+
+.lag-projet-carte__nom {
+  display: block;
+  font: 600 16px/1.15 var(--lag-police-texte);
+  letter-spacing: -.015em;
+}
+
+.lag-projet-carte__echeance {
+  display: block;
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--lag-texte-2);
+}
+
+.lag-projet-carte__ligne {
+  align-items: baseline;
+  margin-bottom: 8px;
+}
+
+.lag-projet-carte__total {
+  font: 600 14px/1.5 var(--lag-police-texte);
+}
+
+.lag-projet-carte__part {
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: var(--lag-doux);
+  font: 600 14px/1.5 var(--lag-police-texte);
+  color: var(--lag-tache-active-texte);
+}
+
+.lag-projet-carte__part--moyen {
+  background: #C9EDE5;
+}
+
+.lag-projet-carte__part--fort {
+  background: var(--lag-texte);
+  color: #fff;
+}
+
+.lag-projet-carte__barre {
+  display: block;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--lag-doux);
+  overflow: hidden;
+}
+
+.lag-projet-carte__barre span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: #5FC9B5;
+}
+
+.lag-projet-carte__barre--moyen span {
+  background: var(--lag-primaire);
+}
+
+.lag-projet-carte__barre--fort span {
+  background: var(--lag-texte);
+}
+
+.lag-projet-carte__pied {
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--lag-separateur);
+  font-size: 14px;
+}
+
+.lag-projet-carte__gestionnaire {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.lag-projet-carte__gestionnaire span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lag-projet-carte__gestionnaire .lag-avatar {
+  width: 28px;
+  height: 28px;
+  font: 700 12px var(--lag-police-texte);
+  box-shadow: none;
+}
+
+.lag-projet-carte__action {
+  font: 600 14px/1.5 var(--lag-police-texte);
+  white-space: nowrap;
+  color: var(--lag-primaire);
+}
+
+.lag-projet-carte__action--lecture {
+  color: var(--lag-texte-2);
+}
+
+/* Aucun résultat */
+.lag-projets-aucun {
+  padding: 32px 24px;
+  border: 1.5px dashed #C3DCD6;
+  border-radius: 12px;
+  text-align: center;
+}
+
+.lag-projets-aucun[hidden] {
+  display: none;
+}
+
+.lag-projets-aucun h2 {
+  margin: 0;
+  font: 600 16px var(--lag-police-texte);
+  color: var(--lag-texte);
+}
+
+.lag-projets-aucun p {
+  margin: 8px 0 0;
+  font-size: 14px;
+  color: var(--lag-texte-2);
+}

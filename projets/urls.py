@@ -12,6 +12,8 @@ urlpatterns = [
         views.tableau_de_bord,
         name="tableau_de_bord"
     ),
+    # Écran Projets (PNG 23 de la maquette v3)
+    path("", views.projets_liste, name="projets_liste"),
     path(
         "creer/",
         views.projet_creer,

@@ -1,0 +1,50 @@
+{% load dates heures projet_vues %}
+{% comment %}
+  Un groupe de l'écran Projets (PNG 23) : titre, nombre, note, puis une carte par projet.
+  Reçoit : titre, note, projets, cle (« mes » ou « autres », pour le filtre), proprietaire (accès complet ou lecture seule).
+{% endcomment %}
+<section class="lag-projets-groupe" aria-label="{{ titre }}" data-groupe="{{ cle }}">
+  <div class="lag-projets-groupe__entete">
+    <h2 class="lag-projets-groupe__titre">{{ titre }}</h2>
+    <span class="lag-projets-groupe__nombre">{{ projets|length }} projet{{ projets|length|pluralize }}</span>
+    <span class="lag-projets-groupe__trait" aria-hidden="true"></span>
+    <span class="lag-projets-groupe__note">{{ note }}</span>
+  </div>
+  {% if projets %}
+    <div class="lag-projets-cartes">
+      {% for projet in projets %}
+        <a class="lag-projet-carte" href="{% url 'projet_arborescence' projet.pk %}" data-projet="{{ projet.code_projet|lower }} {{ projet.titre|lower }}"
+           aria-label="{{ projet.code_projet }} {{ projet.titre }}{% if not proprietaire %}, lecture seule{% endif %}">
+          <span class="lag-projet-carte__haut">
+            <span class="lag-projet-carte__code">{{ projet.code_projet }}</span>
+            <span class="lag-statut lag-statut--projet-{{ projet.statut|lower }}">{{ projet.get_statut_display }}</span>
+          </span>
+          <span class="lag-projet-carte__corps">
+            <span class="lag-projet-carte__nom">{{ projet.titre }}</span>
+            <span class="lag-projet-carte__echeance">{% if projet.date_echeance %}Échéance {{ projet.date_echeance|date:"j N Y"|premier }}{% else %}Sans échéance{% endif %}</span>
+          </span>
+          <span class="lag-projet-carte__heures">
+            <span class="lag-projet-carte__ligne">
+              <span class="lag-projet-carte__total">{{ projet.heures_reelles|heures|default:"0" }} / {{ projet.heures_estimees_totales|heures|default:"0" }} h</span>
+              <span class="lag-projet-carte__part{% if projet.pourcentage > 95 %} lag-projet-carte__part--fort{% elif projet.pourcentage > 70 %} lag-projet-carte__part--moyen{% endif %}">{{ projet.pourcentage }} %</span>
+            </span>
+            <span class="lag-projet-carte__barre{% if projet.pourcentage > 95 %} lag-projet-carte__barre--fort{% elif projet.pourcentage > 70 %} lag-projet-carte__barre--moyen{% endif %}" aria-hidden="true"><span style="width: {% if projet.pourcentage > 100 %}100{% elif projet.pourcentage < 2 %}1.5{% else %}{{ projet.pourcentage }}{% endif %}%"></span></span>
+          </span>
+          <span class="lag-projet-carte__pied">
+            <span class="lag-projet-carte__gestionnaire">
+              <span class="lag-avatar lag-avatar--{{ projet.gestionnaire.pk|stringformat:'d'|slice:'-1:' }}" aria-hidden="true">{{ projet.gestionnaire|initiales }}</span>
+              <span>{{ projet.gestionnaire.get_full_name }}</span>
+            </span>
+            {% if proprietaire %}
+              <span class="lag-projet-carte__action">Ouvrir <span aria-hidden="true">→</span></span>
+            {% else %}
+              <span class="lag-projet-carte__action lag-projet-carte__action--lecture">Lecture seule</span>
+            {% endif %}
+          </span>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="lag-projets-groupe__vide">{% if cle == "mes" %}Vous ne gérez encore aucun projet. « + Créer un projet » le crée et vous en rend gestionnaire.{% else %}Aucun projet d'un autre gestionnaire pour le moment.{% endif %}</p>
+  {% endif %}
+</section>

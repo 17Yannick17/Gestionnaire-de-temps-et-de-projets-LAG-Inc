@@ -158,7 +158,7 @@ class EcransArbreKanbanTests(TestCase):
         # « Projets » est l'onglet courant (maquette 41).
         self.client.force_login(self.gestionnaire)
         reponse = self.client.get(reverse("projet_kanban", args=[self.projet.pk]))
-        self.assertContains(reponse, '<span class="lag-onglet lag-onglet--actif" aria-current="page">Projets</span>')
+        self.assertContains(reponse, f'<a class="lag-onglet lag-onglet--actif" href="{reverse("projets_liste")}" aria-current="page">Projets</a>')
 
     def test_kanban_lecture_seule_le_dit(self):
         html = render_to_string("projets/kanban.html", {"projet": self.projet, "peut_modifier": False, "colonnes": self._colonnes()},

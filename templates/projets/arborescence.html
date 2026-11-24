@@ -20,8 +20,8 @@
 {% block surtitre %}
   {# En-tête commun avec le Kanban (maquette 26 et 41) : fil d'Ariane, équipe, bascule Arborescence / Kanban. #}
   <nav class="lag-fil-projet" aria-label="Fil d'Ariane">
-    {% url "tableau_de_bord" as u_projets %}
-    {% if u_projets and peut_modifier %}<a href="{{ u_projets }}">Projets</a>{% else %}<span>Projets</span>{% endif %}
+    {% url "projets_liste" as u_projets %}
+    {% if u_projets %}<a href="{{ u_projets }}">Projets</a>{% else %}<span>Projets</span>{% endif %}
     <span aria-hidden="true">/</span>
     <span class="lag-fil-projet__courant" aria-current="page">{{ projet.code_projet }}</span>
   </nav>

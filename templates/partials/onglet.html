@@ -4,7 +4,7 @@
   badge_aide : texte lu par les lecteurs d'écran après le nombre.
 {% endcomment %}
 {% if lien %}
-  <a class="lag-onglet{% if page and page == nom_route %} lag-onglet--actif{% endif %}" href="{{ lien }}"{% if page and page == nom_route %} aria-current="page"{% endif %}>{{ libelle }}{% if badge %}<span class="lag-onglet__badge">{{ badge }}<span class="visually-hidden"> {{ badge_aide }}</span></span>{% endif %}</a>
+  <a class="lag-onglet{% if page and page == nom_route or actif %} lag-onglet--actif{% endif %}" href="{{ lien }}"{% if page and page == nom_route or actif %} aria-current="page"{% endif %}>{{ libelle }}{% if badge %}<span class="lag-onglet__badge">{{ badge }}<span class="visually-hidden"> {{ badge_aide }}</span></span>{% endif %}</a>
 {% elif actif %}
   {# Onglet sans écran propre, mais page courante dans sa rubrique (ex. « Projets » sur le Kanban). #}
   <span class="lag-onglet lag-onglet--actif" aria-current="page">{{ libelle }}</span>

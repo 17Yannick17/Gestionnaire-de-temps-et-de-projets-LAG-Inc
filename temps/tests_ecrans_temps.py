@@ -16,7 +16,7 @@ from django.utils import timezone
 from comptes.models import Role, Utilisateur
 from projets.models import Affectation, Projet, Tache
 
-from .models import FeuilleTemps
+from .models import FeuilleTemps, SaisieTemps
 from .templatetags.heures import heures, periode_semaine
 
 MOT_DE_PASSE_TEST = "motdepasse-test-J3"
@@ -90,7 +90,14 @@ class EcransTempsTests(TestCase):
         self.client.force_login(self.gestionnaire)
         reponse = self.client.get(reverse("approbations"))
         self.assertTemplateUsed(reponse, "temps/approbations.html")
-        self.assertContains(reponse, "1 feuille à vérifier")
+        # Semaine de la plus ancienne feuille à réviser, ouverte sur cette feuille (PNG 35).
+        self.assertContains(reponse, "Temps · Semaine 47")
+        self.assertContains(reponse, "File de révision")
+        self.assertContains(reponse, "0 sur 1 feuille traitée")
+        self.assertContains(reponse, "À réviser · 1")
+        self.assertContains(reponse, f'href="{reverse("feuille_detail", args=[self.feuille.pk])}" aria-current="true"')
+        self.assertContains(reponse, f'href="{reverse("approbations")}?semaine=2026-46"')
+        self.assertContains(reponse, f'href="{reverse("approbations")}?semaine=2026-48"')
 
     def test_detail_pour_le_gestionnaire(self):
         self.client.force_login(self.gestionnaire)
@@ -100,7 +107,7 @@ class EcransTempsTests(TestCase):
         self.assertContains(reponse, reverse("feuille_approuver", args=[self.feuille.pk]))
         self.assertContains(reponse, reverse("feuille_refuser", args=[self.feuille.pk]))
         self.assertContains(reponse, 'name="motif"')
-        self.assertContains(reponse, "En attente de votre décision")
+        self.assertContains(reponse, "En attente de votre révision")
 
     def test_detail_pour_le_developpeur(self):
         self.client.force_login(self.developpeur)
@@ -181,33 +188,52 @@ class EcransTempsTests(TestCase):
         self.assertIn("Vos heures n'ont pas été enregistrées.", html)
         self.assertIn("Les heures doivent être supérieures à 0.", html)
 
-    def test_approbations_avec_A3(self):
-        self.feuille.total_heures = Decimal("24.75")
-        html = render_to_string("temps/approbations.html", {"a_traiter": [self.feuille], "traitees": []},
-                                request=self._requete(self.gestionnaire))
-        self.assertIn("1 feuille à vérifier", html)
-        self.assertIn(reverse("feuille_detail", args=[self.feuille.pk]), html)
-        self.assertIn("Julien Zongo", html)
-        self.assertIn("Semaine 47, du 16 au 22 novembre 2026", html)
-        self.assertIn("24,75&nbsp;h", html)
-        self.assertIn("Aucune feuille approuvée ou refusée", html)
-        html = render_to_string("temps/approbations.html", {"a_traiter": [], "traitees": []},
-                                request=self._requete(self.gestionnaire))
-        self.assertIn("Tout est à jour", html)
+    def test_approbations_semaine_sans_feuille(self):
+        self.client.force_login(self.gestionnaire)
+        reponse = self.client.get(reverse("approbations"), {"semaine": "2026-46"})
+        self.assertContains(reponse, "Aucune feuille pour la semaine 46.")
+        self.assertContains(reponse, "Aucune feuille à réviser cette semaine.")
+        self.assertContains(reponse, f'href="{reverse("approbations")}?semaine=2026-47"')
+        self.assertNotContains(reponse, "dialogue-approuver")
+        # Semaine illisible : retour à la semaine par défaut.
+        reponse = self.client.get(reverse("approbations"), {"semaine": "abc"})
+        self.assertContains(reponse, "Temps · Semaine 47")
 
-    def test_detail_avec_A3(self):
-        saisies = [
-            SimpleNamespace(date_saisie=JOURS[0], tache=self.roles, heures_travaillees=Decimal("7.50"), commentaire="Écran des rôles"),
-            SimpleNamespace(date_saisie=JOURS[1], tache=self.roles, heures_travaillees=Decimal("6"), commentaire=""),
-            SimpleNamespace(date_saisie=JOURS[1], tache=self.roles, heures_travaillees=Decimal("3"), commentaire="Tests"),
-        ]
-        html = render_to_string("temps/feuille_detail.html", {
-            "feuille": self.feuille, "peut_decider": True, "saisies": saisies, "total_heures": Decimal("16.5"),
-        }, request=self._requete(self.gestionnaire))
-        self.assertIn("Lundi 16 novembre", html)
-        self.assertEqual(html.count('scope="rowgroup"'), 2)  # deux jours
-        self.assertIn("lag-saisies__total-jour--depasse", html)  # mardi : 9 h
-        self.assertIn("Pas de note", html)
+    def test_detail_avec_saisies(self):
+        Tache.objects.filter(pk=self.roles.pk).update(heures_estimees=10)
+        # Les saisies se font sur une feuille en brouillon, par un développeur affecté ; puis la feuille est soumise.
+        Affectation.objects.create(utilisateur=self.developpeur, tache=self.roles, est_active=True)
+        FeuilleTemps.objects.filter(pk=self.feuille.pk).update(statut="BROUILLON")
+        self.feuille.refresh_from_db()
+        for jour, heures_jour, note in ((0, "7.50", "Écran des rôles"), (1, "6", ""), (1, "3", "Tests")):
+            SaisieTemps.objects.create(feuille=self.feuille, tache=self.roles, date_saisie=JOURS[jour],
+                                       heures_travaillees=Decimal(heures_jour), commentaire=note)
+        FeuilleTemps.objects.filter(pk=self.feuille.pk).update(statut="SOUMISE")
+        self.client.force_login(self.gestionnaire)
+        reponse = self.client.get(reverse("feuille_detail", args=[self.feuille.pk]))
+        html = reponse.content.decode()
+        self.assertIn("semaine 47, du 16 au 22 nov. 2026", html)
+        self.assertIn("<dt>Total</dt><dd>16,5 h</dd>", html)
+        self.assertIn("<dt>Jours</dt><dd>2</dd>", html)
+        # Points à vérifier : mardi au-delà de 8 h, tâche au-delà de l'estimé, une saisie sans note.
+        self.assertIn("3 points", html)
+        self.assertIn("Mardi 17 nov. : 9 h.", html)
+        self.assertIn("dépasse son estimé de 6,5 h.", html)
+        self.assertIn("Saisie sans note :", html)
+        self.assertIn("lag-jour--trop", html)
+        self.assertIn("aria-label=\"Au-delà de l'estimé\"", html)
+        self.assertIn("165 %", html)
+        self.assertIn("Voir les 2 notes de saisie", html)
         self.assertIn("16,5&nbsp;h", html)
         self.assertIn("dialogue-approuver", html)
         self.assertIn("approbation.js", html)
+
+    def test_detail_approuve(self):
+        FeuilleTemps.objects.filter(pk=self.feuille.pk).update(
+            statut="APPROUVEE", approbateur=self.gestionnaire, date_decision=timezone.make_aware(datetime(2026, 11, 23, 9, 14)))
+        self.client.force_login(self.gestionnaire)
+        reponse = self.client.get(reverse("feuille_detail", args=[self.feuille.pk]))
+        self.assertContains(reponse, "1 sur 1 feuille traitée")
+        self.assertContains(reponse, "Traitées · 1")
+        self.assertContains(reponse, "Approuvée par Mickael Brassard le 23 nov. 2026 à 9 h 14.")
+        self.assertNotContains(reponse, "dialogue-approuver")

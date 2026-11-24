@@ -241,7 +241,8 @@ class ApprobationsTests(BaseVuesTemps):
 
     def test_approuver(self):
         reponse = self.client.post(reverse("feuille_approuver", args=[self.portail_47.pk]), follow=True)
-        self.assertRedirects(reponse, reverse("approbations"))
+        # Retour sur la semaine de la feuille (écran d'approbation, PNG 37).
+        self.assertRedirects(reponse, reverse("approbations") + f"?semaine={self.portail_47.annee}-{self.portail_47.semaine_numero}")
         self.portail_47.refresh_from_db()
         self.assertEqual((self.portail_47.statut, self.portail_47.approbateur), (FeuilleTemps.Statut.APPROUVEE, self.gina))
         self.assertIn("Feuille de Marie Côté (P-001, semaine 47) approuvée.", self.messages(reponse))
@@ -255,7 +256,7 @@ class ApprobationsTests(BaseVuesTemps):
     def test_refuser_avec_un_motif(self):
         reponse = self.client.post(reverse("feuille_refuser", args=[self.portail_47.pk]),
                                    {"motif": "  Il manque la note du mardi.  "}, follow=True)
-        self.assertRedirects(reponse, reverse("approbations"))
+        self.assertRedirects(reponse, reverse("approbations") + f"?semaine={self.portail_47.annee}-{self.portail_47.semaine_numero}")
         self.portail_47.refresh_from_db()
         self.assertEqual(self.portail_47.statut, FeuilleTemps.Statut.REFUSEE)
         self.assertEqual(self.portail_47.commentaire_refus, "Il manque la note du mardi.")
