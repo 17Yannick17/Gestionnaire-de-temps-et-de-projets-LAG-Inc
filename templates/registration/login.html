@@ -38,11 +38,23 @@
       <h1 class="visually-hidden">Se connecter</h1>
       <p class="connexion__intro connexion__intro--onglets">Connectez-vous avec votre courriel LAG.</p>
 
-      {% if form.non_field_errors %}
-        {# Message volontairement général : il ne dit pas quel champ est faux et couvre aussi le compte inactif (US-55, US-59). #}
+      {% if form.etat_demande == "en_attente" %}
+        {# Écran 07 : bon mot de passe, compte pas encore approuvé. #}
+        <div class="connexion__alerte connexion__alerte--attente" role="status" id="connexion-erreur">
+          <span class="connexion__alerte-icone connexion__alerte-icone--attente" aria-hidden="true"></span>
+          <span><strong>Votre compte attend l'approbation de l'administrateur.</strong> Créé le {{ form.compte_demande.date_joined|date:"j N Y à G \h i" }}.</span>
+        </div>
+      {% elif form.etat_demande == "refusee" %}
+        {# Écran 08 : bon mot de passe, création du compte refusée. #}
+        <div class="connexion__alerte" role="alert" id="connexion-erreur">
+          <span class="connexion__alerte-icone connexion__alerte-icone--croix" aria-hidden="true"></span>
+          <span class="connexion__alerte-texte"><strong>La création de votre compte a été refusée.</strong> <span>Écrivez à Oussama Jebbar si vous pensez qu'il s'agit d'une erreur.</span></span>
+        </div>
+      {% elif form.non_field_errors %}
+        {# Écran 06 : message volontairement général ; il ne dit pas quel champ est faux (US-55, US-59). #}
         <div class="connexion__alerte" role="alert" id="connexion-erreur">
           <span class="connexion__alerte-icone" aria-hidden="true">!</span>
-          <span><strong>Courriel ou mot de passe invalide.</strong> Vérifiez vos informations. Si le problème persiste, écrivez à l'administrateur, Oussama Jebbar.</span>
+          <span><strong>Ce courriel et ce mot de passe ne correspondent à aucun compte actif.</strong> Vérifiez-les, puis réessayez. Si le problème persiste, écrivez à Oussama Jebbar.</span>
         </div>
       {% endif %}
 
@@ -50,7 +62,7 @@
         <div class="connexion__groupe">
           <label class="connexion__libelle" for="id_username">Courriel</label>
           <input
-            class="connexion__champ{% if form.errors %} connexion__champ--erreur{% endif %}"
+            class="connexion__champ{% if form.errors and not form.etat_demande %} connexion__champ--erreur{% endif %}"
             id="id_username"
             name="username"
             type="email"
@@ -67,7 +79,7 @@
 
         <div class="connexion__groupe">
           <label class="connexion__libelle" for="id_password">Mot de passe</label>
-          <div class="connexion__mdp{% if form.errors %} connexion__mdp--erreur{% endif %}">
+          <div class="connexion__mdp{% if form.errors and not form.etat_demande %} connexion__mdp--erreur{% endif %}">
             <input
               class="connexion__champ"
               id="id_password"
@@ -89,10 +101,7 @@
         </button>
       </div>
 
-      <div class="connexion__note">
-        <span class="connexion__note-point" aria-hidden="true"></span>
-        <span>Mot de passe oublié ? Écrivez à Oussama Jebbar, qui le réinitialisera.</span>
-      </div>
+      <p class="connexion__note">Mot de passe oublié ? Écrivez à Oussama Jebbar, qui le réinitialisera.</p>
     </form>
   </div>
 

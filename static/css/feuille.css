@@ -346,22 +346,40 @@
   color: var(--lag-alerte-texte);
 }
 
-/* Ligne en lecture seule : feuille soumise ou approuvée, ou tâche terminée */
-.lag-grille__ligne--lecture .lag-grille__lecture {
+/* Lignes en lecture seule (maquette 34) : feuille soumise, cases colorées selon les heures ; case vide pleine, sans tirets */
+.lag-grille__ligne--lecture .lag-grille__lecture[data-heures=""] {
+  border: 1px solid #EEF5F3;
+  background: #F7FBFA;
+}
+
+/* Tâche fermée (maquette 34) : cases hachurées, nom et code en gris */
+.lag-grille__ligne--fermee .lag-grille__lecture,
+.lag-grille__ligne--fermee .lag-grille__lecture[data-heures=""] {
   border: 1px solid #E1ECEA;
   background: repeating-linear-gradient(135deg, #EEF3F2 0 5px, #F8FBFA 5px 10px);
   color: #5E7C78;
 }
 
-/* Heures déjà saisies d'une ligne en lecture seule : case pleine, sans hachures (maquette 39) */
-.lag-grille__ligne--lecture .lag-grille__lecture:not([data-heures=""]) {
-  border-color: var(--lag-lisere);
-  background: var(--lag-doux);
+.lag-grille__ligne--fermee .lag-grille__nom {
+  color: var(--lag-texte-2);
+}
+
+/* Feuille approuvée (maquette 39) : chiffres simples, zéros en gris, lignes séparées par un filet */
+.lag-grille__ligne--approuvee .lag-grille__lecture,
+.lag-grille__ligne--approuvee .lag-grille__lecture[data-heures=""] {
+  border: 0;
+  background: none;
+  font: 600 16px var(--lag-police-texte);
   color: var(--lag-texte);
 }
 
-.lag-grille__ligne--lecture .lag-grille__nom {
-  color: var(--lag-texte-2);
+.lag-grille__ligne--approuvee .lag-grille__lecture[data-heures=""] {
+  font-weight: 400;
+  color: var(--lag-etiquette);
+}
+
+.lag-grille__ligne--approuvee + .lag-grille__ligne--approuvee > * {
+  border-top: 1px solid var(--lag-separateur);
 }
 
 .lag-grille__ligne--lecture .lag-grille__point-note {
@@ -752,7 +770,7 @@
   color: var(--lag-primaire);
 }
 
-.lag-grille__ligne--lecture .lag-grille__code {
+.lag-grille__ligne--fermee .lag-grille__code {
   color: var(--lag-texte-2);
 }
 

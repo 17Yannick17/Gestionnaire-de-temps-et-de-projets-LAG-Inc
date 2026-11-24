@@ -1,0 +1,647 @@
+/*
+  Tableau de bord du gestionnaire, maquette v3, écran 40 (templates/projets/tableau_de_bord.html).
+  Valeurs reprises de la source de la maquette (tailles, couleurs, espacements).
+*/
+
+/* ===== Choix du projet, dans le bandeau ===== */
+.lag-tdb-choix {
+  position: relative;
+}
+
+.lag-tdb-choix__bouton {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .2);
+  color: #fff;
+  font: 500 14px var(--lag-police-texte);
+  list-style: none;
+  cursor: pointer;
+}
+
+.lag-tdb-choix__bouton::-webkit-details-marker {
+  display: none;
+}
+
+.lag-tdb-choix__bouton:hover {
+  background: rgba(0, 0, 0, .3);
+}
+
+.lag-tdb-choix__bouton .lag-tdb-choix__code {
+  color: var(--lag-surtitre);
+}
+
+.lag-tdb-choix__code {
+  font: 600 12px var(--lag-police-mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.lag-tdb-choix[open] .lag-tdb-choix__bouton svg {
+  transform: rotate(180deg);
+}
+
+.lag-tdb-choix__liste {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 20;
+  min-width: 300px;
+  max-height: 360px;
+  margin: 0;
+  padding: 8px;
+  overflow-y: auto;
+  list-style: none;
+  border-radius: 12px;
+  background: var(--lag-carte);
+  box-shadow: 0 1px 0 var(--lag-lisere), 0 24px 48px -20px rgba(14, 79, 75, .45);
+}
+
+.lag-tdb-choix__lien {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font: 500 14px/1.5 var(--lag-police-texte);
+  color: var(--lag-texte);
+  text-decoration: none;
+}
+
+.lag-tdb-choix__lien .lag-tdb-choix__code {
+  color: var(--lag-primaire);
+}
+
+.lag-tdb-choix__lien:hover {
+  background: var(--lag-bandeau);
+  color: var(--lag-texte);
+}
+
+.lag-tdb-choix__lien[aria-current="true"] {
+  background: #E1F3EF;
+  font-weight: 600;
+}
+
+/* ===== Mise en page ===== */
+.lag-tdb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 16px;
+}
+
+.lag-tdb-etiquette {
+  margin: 0;
+  font: 600 12px/1.3 var(--lag-police-texte);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--lag-etiquette);
+}
+
+.lag-tdb-titre {
+  margin: 0;
+  font: 600 16px/1.5 var(--lag-police-texte);
+  color: var(--lag-texte);
+}
+
+.lag-tdb-code {
+  margin-right: 8px;
+  font: 600 14px/1.5 var(--lag-police-mono);
+  color: var(--lag-primaire);
+}
+
+/* Pastilles : « Dans le budget », « Hors budget », « 3 tâches · +9 h » */
+.lag-tdb-pastille {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 8px;
+  font: 600 12px/1 var(--lag-police-texte);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.lag-tdb-pastille::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  background: currentColor;
+  -webkit-mask: var(--lag-tdb-icone) center / 12px 12px no-repeat;
+  mask: var(--lag-tdb-icone) center / 12px 12px no-repeat;
+}
+
+.lag-tdb-pastille--minuscules {
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.lag-tdb-pastille--ok {
+  --lag-tdb-icone: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round' d='M2.3 6.3l2.4 2.4 5-5.2'/%3E%3C/svg%3E");
+  background: #E1F3EF;
+  color: #0F5F58;
+}
+
+.lag-tdb-pastille--hors {
+  --lag-tdb-icone: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='black' d='M6 1.8l4.6 8H1.4z'/%3E%3C/svg%3E");
+  background: var(--lag-texte);
+  color: #fff;
+}
+
+.lag-tdb-pastille--attente {
+  --lag-tdb-icone: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='black' stroke-width='2' stroke-linecap='round' d='M4.2 3v6M7.8 3v6'/%3E%3C/svg%3E");
+  background: #E8EDF2;
+  box-shadow: inset 0 0 0 1px #CBD5E1;
+  color: #334155;
+}
+
+.lag-tdb-triangle {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='black' d='M6 1.8l4.6 8H1.4z'/%3E%3C/svg%3E") center / 12px 12px no-repeat;
+  mask: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='black' d='M6 1.8l4.6 8H1.4z'/%3E%3C/svg%3E") center / 12px 12px no-repeat;
+}
+
+/* ===== Budget et calendrier ===== */
+.lag-tdb-budget {
+  flex: 1 1 100%;
+  min-width: 0;
+  padding: 32px;
+}
+
+.lag-tdb-budget__entete {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.lag-tdb-budget__phrase {
+  max-width: 820px;
+  margin: 12px 0 0;
+  font: 700 24px/1.3 var(--lag-police-titre);
+  letter-spacing: -.01em;
+  color: var(--lag-texte);
+}
+
+.lag-tdb-jauges {
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr) 248px;
+  align-items: center;
+  gap: 16px 24px;
+  margin-top: 32px;
+}
+
+.lag-tdb-jauges__libelle {
+  font: 600 14px/1.5 var(--lag-police-texte);
+  color: var(--lag-texte);
+}
+
+.lag-tdb-jauges__piste {
+  display: block;
+  height: 24px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #EEF6F4;
+}
+
+.lag-tdb-jauges__plein {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--lag-primaire);
+}
+
+.lag-tdb-jauges__plein--calendrier {
+  background: repeating-linear-gradient(135deg, #5FC9B5 0 6px, #7FD4C6 6px 12px);
+}
+
+.lag-tdb-jauges__valeur {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.lag-tdb-jauges__pourcent {
+  font: 800 32px/1 var(--lag-police-titre);
+  font-stretch: 75%;
+  letter-spacing: .005em;
+  color: var(--lag-texte);
+}
+
+.lag-tdb-jauges__detail {
+  font: 400 14px/1.5 var(--lag-police-texte);
+  color: var(--lag-texte-2);
+}
+
+.lag-tdb-jauges__graduations {
+  display: flex;
+  justify-content: space-between;
+  font: 500 14px/1.5 var(--lag-police-texte);
+  color: var(--lag-etiquette);
+}
+
+.lag-tdb-chiffres {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+  margin: 24px 0 0;
+  padding-top: 24px;
+  border-top: 1px solid var(--lag-separateur);
+}
+
+.lag-tdb-chiffres dd {
+  margin: 8px 0 0;
+  font: 600 16px/1.5 var(--lag-police-texte);
+  color: var(--lag-texte);
+}
+
+/* ===== Tâches en dépassement ===== */
+.lag-tdb-depassements {
+  flex: 1 1 100%;
+  min-width: 0;
+}
+
+.lag-tdb-depassements__entete {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 24px 24px 16px;
+}
+
+.lag-tdb-depassements__titres {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.lag-tdb-depassements__note {
+  margin: 0;
+  font: 400 14px/1.5 var(--lag-police-texte);
+  color: var(--lag-texte-2);
+}
+
+.lag-tdb-tableau {
+  width: 100%;
+  min-width: 860px;
+  border-collapse: collapse;
+  font: 400 14px/1.5 var(--lag-police-texte);
+  color: var(--lag-texte);
+}
+
+.lag-tdb-tableau th,
+.lag-tdb-tableau td {
+  padding: 8px 16px;
+  vertical-align: middle;
+  text-align: left;
+}
+
+.lag-tdb-tableau th:first-child,
+.lag-tdb-tableau td:first-child {
+  padding-left: 24px;
+}
+
+.lag-tdb-tableau th:last-child,
+.lag-tdb-tableau td:last-child {
+  padding-right: 24px;
+}
+
+.lag-tdb-tableau thead th {
+  padding-top: 12px;
+  padding-bottom: 12px;
+  background: var(--lag-bandeau);
+  border-top: 1px solid var(--lag-bandeau-bord);
+  border-bottom: 1px solid var(--lag-bandeau-bord);
+  font: 500 14px/1.5 var(--lag-police-texte);
+  color: var(--lag-etiquette);
+}
+
+.lag-tdb-tableau tbody tr {
+  height: 60px;
+}
+
+.lag-tdb-tableau tbody tr + tr {
+  border-top: 1px solid var(--lag-separateur);
+}
+
+.lag-tdb-tableau .lag-tdb-tableau__ecart {
+  width: 96px;
+  text-align: right;
+}
+
+.lag-tdb-tableau__tache {
+  font-weight: 600;
+  color: var(--lag-texte);
+  text-decoration: none;
+}
+
+.lag-tdb-tableau__tache:hover {
+  color: var(--lag-primaire);
+  text-decoration: underline;
+}
+
+.lag-tdb-personne {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.lag-tdb-personne .lag-avatar {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  font: 700 12px var(--lag-police-texte);
+}
+
+.lag-tdb-personne__autres,
+.lag-tdb-personne--aucune {
+  color: var(--lag-texte-2);
+}
+
+.lag-tdb-ecart {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font: 800 16px var(--lag-police-titre);
+  font-stretch: 75%;
+  letter-spacing: .01em;
+  white-space: nowrap;
+  color: var(--lag-texte);
+}
+
+.lag-tdb-reel {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 200px;
+}
+
+.lag-tdb-reel__barre {
+  display: flex;
+  flex: 1;
+  gap: 2px;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+}
+
+.lag-tdb-reel__estime {
+  background: #5FC9B5;
+}
+
+.lag-tdb-reel__depasse {
+  background: var(--lag-texte);
+}
+
+.lag-tdb-reel__texte {
+  white-space: nowrap;
+  color: var(--lag-texte-2);
+}
+
+.lag-tdb-rien {
+  margin: 0;
+  padding: 16px 24px 24px;
+  font-size: 14px;
+  color: var(--lag-texte-2);
+}
+
+.lag-tdb-rien--carte {
+  padding: 16px 0 0;
+}
+
+/* ===== Estimé et réel par lot ===== */
+.lag-tdb-lots,
+.lag-tdb-avancement {
+  min-width: 0;
+  padding: 24px;
+  border: 1px solid var(--lag-lisere);
+  box-shadow: none;
+}
+
+.lag-tdb-lots {
+  flex: 999 1 560px;
+}
+
+.lag-tdb-lots__liste {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  margin-top: 24px;
+}
+
+.lag-tdb-lot__entete {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  font: 600 14px/1.5 var(--lag-police-texte);
+  color: var(--lag-texte);
+}
+
+.lag-tdb-lot__consomme {
+  color: var(--lag-texte-2);
+  white-space: nowrap;
+}
+
+.lag-tdb-lot__consomme--fort {
+  color: var(--lag-texte);
+}
+
+.lag-tdb-lot__barres {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  align-items: center;
+  gap: 4px 12px;
+  margin-top: 8px;
+  font: 400 14px/1.5 var(--lag-police-texte);
+  color: var(--lag-texte-2);
+}
+
+.lag-tdb-lot__ligne {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.lag-tdb-lot__barre {
+  flex: 0 1 auto; /* la piste rétrécit pour laisser la place à la valeur */
+  height: 12px;
+  border-radius: 999px;
+}
+
+.lag-tdb-lot__barre--estime {
+  background: #A7E3D8;
+}
+
+.lag-tdb-lot__barre--reel {
+  min-width: 2px;
+  background: var(--lag-primaire);
+}
+
+.lag-tdb-lot__valeur {
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--lag-texte);
+}
+
+.lag-tdb-lots__note {
+  margin: 24px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--lag-separateur);
+  font: 400 14px/1.5 var(--lag-police-texte);
+  color: var(--lag-texte-2);
+}
+
+/* ===== Avancement des tâches ===== */
+.lag-tdb-avancement {
+  display: flex;
+  flex: 1 1 340px;
+  flex-direction: column;
+}
+
+.lag-tdb-avancement__resume {
+  margin: 4px 0 0;
+  font: 400 14px/1.5 var(--lag-police-texte);
+  color: var(--lag-texte-2);
+}
+
+.lag-tdb-avancement__liste {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lag-tdb-statut {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  font: 400 14px/1.5 var(--lag-police-texte);
+  color: var(--lag-texte);
+}
+
+.lag-tdb-statut__nom {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+
+/* Icône du statut seule, dans la couleur de la barre */
+.lag-tdb-statut__icone.lag-statut {
+  height: 12px;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--lag-tdb-couleur);
+}
+
+.lag-tdb-statut__ligne {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.lag-tdb-statut__barre {
+  flex: 0 1 auto; /* la piste rétrécit pour laisser la place à la valeur */
+  height: 12px;
+  border-radius: 999px;
+  background: var(--lag-tdb-couleur);
+}
+
+.lag-tdb-statut__nombre {
+  font-weight: 600;
+}
+
+.lag-tdb-statut--terminee { --lag-tdb-couleur: #2F6B47; }
+.lag-tdb-statut--en_revision { --lag-tdb-couleur: #6D28D9; }
+.lag-tdb-statut--active { --lag-tdb-couleur: #12403C; }
+.lag-tdb-statut--en_attente { --lag-tdb-couleur: #64748B; }
+
+.lag-tdb-avancement__pied {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: auto;
+  padding-top: 24px;
+}
+
+/* ===== Aucun projet ===== */
+.lag-tdb-vide {
+  padding: 48px 24px;
+  text-align: center;
+}
+
+.lag-tdb-vide__titre {
+  margin: 0;
+  font: 600 16px/1.5 var(--lag-police-texte);
+  color: var(--lag-texte);
+}
+
+.lag-tdb-vide__texte {
+  max-width: 460px;
+  margin: 4px auto 24px;
+  font-size: 14px;
+  color: var(--lag-texte-2);
+}
+
+/* ===== Téléphone ===== */
+@media (max-width: 767.98px) {
+  .lag-tdb-choix__liste {
+    right: auto;
+    left: 0;
+    min-width: min(300px, calc(100vw - 32px));
+  }
+
+  .lag-tdb-budget {
+    padding: 24px 16px;
+  }
+
+  .lag-tdb-budget__phrase {
+    font-size: 20px;
+  }
+
+  .lag-tdb-jauges {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .lag-tdb-jauges > span:empty {
+    display: none;
+  }
+
+  .lag-tdb-jauges__valeur {
+    margin-bottom: 8px;
+    white-space: normal;
+  }
+
+  .lag-tdb-depassements__entete {
+    padding: 20px 16px 16px;
+  }
+
+  .lag-tdb-lots,
+  .lag-tdb-avancement {
+    padding: 20px 16px;
+  }
+
+  .lag-tdb-statut {
+    grid-template-columns: 112px minmax(0, 1fr);
+  }
+}

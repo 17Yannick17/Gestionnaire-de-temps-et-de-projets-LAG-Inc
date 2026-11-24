@@ -302,3 +302,278 @@
   font-size: 14px;
   color: var(--lag-texte-2);
 }
+
+/* ===================== Nouveau projet (maquette v3, écran 25) ===================== */
+.lag-np {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.lag-np__formulaire {
+  display: flex;
+  flex: 999 1 620px;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+  padding: 24px 32px;
+}
+
+.lag-np__section {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.lag-np__section + .lag-np__section {
+  padding-top: 24px;
+  border-top: 1px solid var(--lag-separateur);
+}
+
+.lag-np__legende {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  float: left;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  font: 600 16px var(--lag-police-texte);
+  letter-spacing: -.01em;
+  color: var(--lag-texte);
+}
+
+/* La légende flottante garde l'espacement de la grille du fieldset. */
+.lag-np__legende + * {
+  clear: both;
+}
+
+.lag-np__numero {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--lag-doux);
+  font: 600 14px/1.5 var(--lag-police-texte);
+  color: var(--lag-primaire);
+}
+
+.lag-np__grille {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.lag-np__aide {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--lag-texte-2);
+}
+
+.lag-np__responsable {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 44px;
+  padding: 0 12px;
+  border-radius: 12px;
+  background: var(--lag-bandeau);
+  font: 600 14px/1.5 var(--lag-police-texte);
+  color: var(--lag-texte);
+}
+
+.lag-np__responsable .lag-avatar {
+  width: 26px;
+  height: 26px;
+  flex: none;
+  background: var(--lag-primaire);
+  font: 700 12px var(--lag-police-texte);
+}
+
+.lag-np__unite {
+  display: flex;
+  align-items: center;
+  width: 170px;
+  height: 44px;
+  padding-right: 16px;
+  border: 1px solid var(--lag-bordure);
+  border-radius: 8px;
+  background: var(--lag-carte);
+  font-size: 14px;
+  color: var(--lag-texte-2);
+}
+
+.lag-np__unite:focus-within {
+  outline: 2px solid var(--lag-primaire);
+  outline-offset: 2px;
+}
+
+.lag-np__unite--erreur {
+  border: 1.5px solid var(--lag-danger);
+}
+
+.lag-np__unite input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  font: 600 14px var(--lag-police-texte);
+  color: var(--lag-texte);
+}
+
+.lag-np__unite input:focus-visible {
+  outline: none !important;
+}
+
+.lag-np__dates {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.lag-np__dates > .lag-groupe {
+  width: 200px;
+}
+
+.lag-np__dates .lag-champ {
+  padding: 0 12px;
+}
+
+.lag-np__pied {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 24px;
+  border-top: 1px solid var(--lag-separateur);
+}
+
+.lag-np__alerte {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 1px solid var(--lag-alerte-bord);
+  border-radius: 12px;
+  background: var(--lag-alerte-fond);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--lag-alerte-texte);
+}
+
+.lag-np__alerte strong {
+  font-weight: 600;
+}
+
+.lag-np__alerte-icone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--lag-danger);
+  font: 700 14px/1 var(--lag-police-texte);
+  color: #fff;
+}
+
+.lag-np__resume {
+  margin: 4px 0 0;
+  padding-left: 20px;
+}
+
+.lag-np__resume a {
+  font-weight: 600;
+  color: var(--lag-primaire);
+}
+
+/* Panneau de droite : aperçu du modèle (aucun ici) et note */
+.lag-np__cote {
+  display: flex;
+  flex: 1 1 320px;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.lag-np__apercu {
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--lag-sapin);
+  box-shadow: 0 24px 48px -28px rgba(14, 79, 75, .6);
+}
+
+.lag-np__apercu-titre {
+  margin: 0;
+  padding: 0 4px 12px;
+  font: 600 12px var(--lag-police-texte);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--lag-surtitre);
+}
+
+.lag-np__apercu-carte {
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--lag-carte);
+}
+
+.lag-np__apercu-nom {
+  margin: 0;
+  font: 600 16px var(--lag-police-texte);
+  letter-spacing: -.01em;
+  color: var(--lag-texte);
+}
+
+.lag-np__apercu-texte {
+  margin: 8px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--lag-texte-2);
+}
+
+.lag-np__info {
+  display: flex;
+  gap: 12px;
+  margin: 0;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--lag-doux);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--lag-texte-info);
+}
+
+.lag-np__info svg {
+  flex: none;
+  color: var(--lag-primaire);
+}
+
+.lag-np__info strong {
+  font-weight: 600;
+  color: var(--lag-texte);
+}
+
+@media (max-width: 767.98px) {
+  .lag-np__formulaire {
+    padding: 20px 16px;
+  }
+
+  .lag-np__dates > .lag-groupe {
+    width: 100%;
+  }
+}

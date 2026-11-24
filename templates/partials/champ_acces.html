@@ -19,7 +19,12 @@
     {% if champ.field.required %}required{% endif %}
     {% if champ.errors %}aria-invalid="true"{% endif %}
     {% if champ.errors or aide %}aria-describedby="{% if champ.errors %}erreur-{{ champ.html_name }}{% endif %}{% if champ.errors and aide %} {% endif %}{% if aide %}aide-{{ champ.html_name }}{% endif %}"{% endif %}>
-  {% if champ.errors %}
+  {% if champ.errors and champ.html_name == "email" and courriel_connu == "en_attente" %}
+    {# Écran 04, variante « compte en attente » : une information, pas une faute. #}
+    <p class="connexion__info-champ" id="erreur-{{ champ.html_name }}">Ce courriel a déjà un compte en attente d'approbation. Vous pourrez vous connecter dès qu'il sera approuvé.</p>
+  {% elif champ.errors and champ.html_name == "email" and courriel_connu %}
+    <p class="connexion__erreur-champ" id="erreur-{{ champ.html_name }}">Ce courriel a déjà un compte. <a href="{% url 'connexion' %}">Connectez-vous</a> ou écrivez à Oussama Jebbar.</p>
+  {% elif champ.errors %}
     <p class="connexion__erreur-champ" id="erreur-{{ champ.html_name }}">{% for erreur in champ.errors %}{{ erreur }}{% if not forloop.last %} {% endif %}{% endfor %}</p>
   {% endif %}
   {% if aide %}

@@ -160,10 +160,18 @@ def inscription(request):
     else:
         form = InscriptionForm()
 
+    # Écran 04 de la maquette v3 : un courriel déjà connu est signalé selon l'état du compte.
+    courriel_connu = None
+    if form.is_bound and form.errors.get("email"):
+        compte = Utilisateur.objects.filter(email__iexact=(request.POST.get("email") or "").strip()).first()
+        if compte is not None:
+            en_attente = compte.statut_demande == Utilisateur.StatutDemande.EN_ATTENTE and not compte.is_active
+            courriel_connu = "en_attente" if en_attente else "existant"
+
     return render(
         request,
         "registration/inscription.html",
-        {"form": form}
+        {"form": form, "courriel_connu": courriel_connu}
     )
 
 def _de(prenom):
