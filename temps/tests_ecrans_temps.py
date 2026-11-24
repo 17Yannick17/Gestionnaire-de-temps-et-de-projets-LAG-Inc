@@ -73,7 +73,7 @@ class EcransTempsTests(TestCase):
         reponse = self.client.get(reverse("feuille_semaine", args=[ANNEE, SEMAINE]))
         self.assertTemplateUsed(reponse, "temps/feuille.html")
         self.assertContains(reponse, "Aucune tâche dans cette feuille")
-        self.assertContains(reponse, "Du lundi 16 novembre au dimanche 22 novembre 2026")
+        self.assertContains(reponse, "Du lundi 16 au dimanche 22 nov. 2026")
         self.assertContains(reponse, reverse("feuille_semaine", args=[ANNEE, 46]))
         self.assertContains(reponse, reverse("feuille_semaine", args=[ANNEE, 48]))
         self.assertContains(reponse, "dialogue-soumettre")  # la feuille Intranet est encore en brouillon
@@ -146,7 +146,7 @@ class EcransTempsTests(TestCase):
         # La ligne de la feuille soumise est en lecture seule : pas de champ.
         self.assertNotIn(f'name="h-{self.roles.pk}-', html)
         self.assertIn('data-heures="7,5"', html)
-        self.assertIn("Feuille PRJ-2026-014 soumise le 20 novembre 2026 à 16 h 05.", html)
+        self.assertIn("Feuille PRJ-2026-014 soumise le 20 nov. 2026 à 16 h 05.", html)
         # Saisie sans note (2,5 h lundi) et jour au-delà de 8 h signalés.
         self.assertIn("lag-grille__case--sans-note", html)
         self.assertIn("lag-grille__jour-total--depasse", html)
@@ -163,7 +163,7 @@ class EcransTempsTests(TestCase):
         feuilles = list(FeuilleTemps.objects.filter(employe=self.developpeur).select_related("projet", "approbateur"))
         html = self._rendre_feuille(feuilles=feuilles)
         self.assertIn("Motif : « Il manque les notes du lundi. »", html)
-        self.assertIn("approuvée par Mickael Brassard le 23 novembre 2026 à 9 h 14.", html)
+        self.assertIn("approuvée par Mickael Brassard le 23 nov. 2026 à 9 h 14.", html)
         self.assertIn("Feuille verrouillée : aucune modification ni suppression possible.", html)
 
     def test_feuille_entierement_verrouillee(self):

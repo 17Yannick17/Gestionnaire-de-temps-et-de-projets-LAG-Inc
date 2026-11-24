@@ -38,3 +38,13 @@ def delai(echeance):
     if jours == 1:
         return "Demain"
     return f"Dans {jours} jours"
+
+
+@register.filter
+def depuis(moment):
+    """Temps écoulé, une seule unité, comme la maquette 13 : « 2 jours » (et non « 2 jours, 3 heures »)."""
+    if not moment:
+        return ""
+    from django.utils.timesince import timesince
+
+    return timesince(moment, depth=1)

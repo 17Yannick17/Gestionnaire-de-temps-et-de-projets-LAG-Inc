@@ -1,15 +1,15 @@
 {% extends "base.html" %}
-{% load static dates %}
+{% load static dates heures projet_vues %}
 {% comment %}
-  Vue des tâches du développeur (cartes J4a et J4b, adaptée par les cartes J2 et J3 du Sprint 3), d'après la maquette v3, écran 29.
+  Vue des tâches du développeur, d'après le PNG 29 de la maquette v3 (Mes tâches).
   Vue projets.views.taches_liste :
     taches          : toutes les tâches affectées à l'utilisateur connecté (US-68), triées par échéance ;
     taches_actives  : celles qui ne sont pas terminées ; taches_fermees : les terminées (consultation seulement) ;
     semaine         : carte « Ma semaine » (numéro, dates, statut des feuilles, heures saisies sur 40 h, jours vides).
   Chaque tâche porte heures_reelles (somme de ses saisies), avancement (en %) et depasse (au-delà de 100 %).
-  Les heures sont lues dans les feuilles de temps. « Continuer ma feuille » ouvre la feuille de la semaine en cours
-  (route feuille_temps, Sprint 4) ; « Saisir » l'ouvre sur la ligne de la tâche (#ligne-t<id>).
-  Le code de tâche de la maquette (« 2.1.2 ») demandera un champ en base.
+  « Continuer ma feuille » ouvre la feuille de la semaine en cours ; « Saisir » l'ouvre sur la ligne de la tâche.
+  Numéro WBS (« 2.1.2 ») : filtre code_wbs, calculé depuis l'arborescence du projet.
+  Tâches fermées : dans la même carte, derrière « Afficher les tâches fermées (n) » (élément details, sans JavaScript).
 {% endcomment %}
 
 {% block head %}<link href="{% static 'css/taches.css' %}" rel="stylesheet">{% endblock %}
@@ -22,47 +22,45 @@
 {% block contenu %}
 {% if taches %}
 
-  {# Carte « Ma semaine » (maquette 29, en haut). #}
-  <section class="lag-carte lag-semaine" aria-labelledby="titre-semaine">
-    <div class="lag-semaine__titres">
-      <div class="lag-semaine__ligne">
-        <h2 class="lag-semaine__titre" id="titre-semaine">Ma semaine {{ semaine.numero }}</h2>
+  {# Carte « Ma semaine » (PNG 29, en haut) #}
+  <section class="lag-carte lag-ma-semaine" aria-labelledby="titre-semaine">
+    <div class="lag-ma-semaine__bloc">
+      <div class="lag-ma-semaine__ligne">
+        <h2 class="lag-ma-semaine__titre" id="titre-semaine">Ma semaine {{ semaine.numero }}</h2>
         <span class="lag-statut lag-statut--feuille-{{ semaine.statut|default:'aucune'|lower }}">{{ semaine.statut_libelle }}</span>
       </div>
-      <p class="lag-semaine__dates">Du lundi {{ semaine.lundi|date:"j"|premier }} au dimanche {{ semaine.dimanche|date:"j F Y"|premier }} · aujourd'hui, {{ semaine.aujourdhui|date:"l j F"|premier }}</p>
+      <p class="lag-ma-semaine__dates">Du lundi {{ semaine.lundi|date:"j"|premier }} au dimanche {{ semaine.dimanche|date:"j N Y"|premier }} · aujourd'hui, {{ semaine.aujourdhui|date:"l j N" }}</p>
     </div>
 
-    <div class="lag-semaine__total">
-      <p class="lag-semaine__heures"><strong>{{ semaine.total|floatformat:"-1" }} h</strong> saisies sur {{ semaine.objectif|floatformat:"-1" }} h</p>
-      <div class="lag-barre-progres lag-barre-progres--large" role="progressbar" aria-label="Heures saisies cette semaine" aria-valuemin="0" aria-valuemax="{{ semaine.objectif|floatformat:'0' }}" aria-valuenow="{{ semaine.total|floatformat:'-1' }}">
+    <div class="lag-ma-semaine__bloc">
+      <p class="lag-ma-semaine__total"><strong>{{ semaine.total|heures|default:"0" }} h</strong> saisies sur {{ semaine.objectif|heures }} h</p>
+      <div class="lag-ma-semaine__barre" role="progressbar" aria-label="Heures saisies cette semaine" aria-valuemin="0" aria-valuemax="{{ semaine.objectif|floatformat:'0' }}" aria-valuenow="{{ semaine.total|floatformat:'-1' }}">
         <span style="width: {{ semaine.pourcentage }}%"></span>
       </div>
     </div>
 
-    <div class="lag-semaine__vides">
-      <p class="lag-semaine__etiquette">Jours encore vides</p>
+    <div class="lag-ma-semaine__bloc lag-ma-semaine__bloc--vides">
+      <p class="lag-ma-semaine__etiquette">Jours encore vides</p>
       {% if semaine.jours_vides %}
-        <p class="lag-semaine__jours lag-semaine__jours--vides">{% for jour in semaine.jours_vides %}{{ jour|date:"l"|capfirst }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+        <p class="lag-ma-semaine__jours lag-ma-semaine__jours--vides">{% for jour in semaine.jours_vides %}{{ jour|date:"l"|capfirst }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
       {% else %}
-        <p class="lag-semaine__jours">Aucun, du lundi à aujourd'hui</p>
+        <p class="lag-ma-semaine__jours">Aucun, du lundi à aujourd'hui</p>
       {% endif %}
     </div>
 
-    <a class="lag-bouton-orange lag-semaine__action" href="{% url 'feuille_temps' %}">Continuer ma feuille</a>
+    <a class="lag-bouton-orange" href="{% url 'feuille_temps' %}">Continuer ma feuille</a>
   </section>
 
-  {# Tâches ouvertes à la saisie (maquette 29, « Tâches actives »). #}
+  {# Tâches actives, puis tâches fermées repliées (PNG 29) #}
   <section class="lag-carte" aria-labelledby="titre-taches">
     <div class="lag-carte__entete">
-      <div class="lag-carte__titres">
-        <h2 class="lag-carte__titre" id="titre-taches">Tâches actives</h2>
-      </div>
+      <h2 class="lag-carte__titre" id="titre-taches">Tâches actives</h2>
       <span class="lag-carte__note">Triées par échéance, la plus proche en premier</span>
     </div>
 
     {% if taches_actives %}
-      <div class="lag-tableau-defilement">
-        <table class="lag-tableau lag-tableau--entete-teinte lag-taches">
+      <div class="lag-tableau-defilement lag-mes-taches__defilement">
+        <table class="lag-tableau lag-tableau--entete-teinte lag-mes-taches">
           <thead>
             <tr>
               <th scope="col">Tâche</th>
@@ -77,38 +75,40 @@
           <tbody>
             {% for tache in taches_actives %}
               <tr>
-                <th scope="row" class="lag-taches__nom"><a class="lag-taches__lien" href="{% url 'tache_detail' tache.pk %}">{{ tache.nom_tache }}</a></th>
-                <td class="lag-taches__date">
+                <th scope="row">
+                  <a class="lag-mes-taches__nom" href="{% url 'tache_detail' tache.pk %}"><span class="lag-mes-taches__code">{{ tache|code_wbs }}</span>{{ tache.nom_tache }}</a>
+                </th>
+                <td>
                   {% if tache.date_echeance %}
-                    <span class="lag-taches__jour">{{ tache.date_echeance|date:"j F Y"|premier }}</span>
+                    <span class="lag-mes-taches__jour">{{ tache.date_echeance|date:"j N Y"|premier }}</span>
                     {% with d=tache.date_echeance|delai %}
-                      <span class="lag-taches__delai{% if d|slice:':10' == 'En retard ' %} lag-taches__delai--retard{% endif %}">{{ d }}</span>
+                      <span class="lag-mes-taches__delai{% if d|slice:':10' == 'En retard ' %} lag-mes-taches__delai--retard{% endif %}">{{ d }}</span>
                     {% endwith %}
                   {% else %}
-                    <span class="lag-taches__secondaire">Non définie</span>
+                    <span class="lag-mes-taches__delai">Non définie</span>
                   {% endif %}
                 </td>
                 <td>
-                  <span class="lag-taches__projet">
+                  <span class="lag-mes-taches__projet">
                     <span class="lag-point lag-point--{{ tache.projet.pk|stringformat:'d'|slice:'-1:' }}" aria-hidden="true"></span>
-                    {{ tache.projet.code_projet }} · {{ tache.projet.titre }}
+                    <span>{{ tache.projet.code_projet }} · {{ tache.projet.titre }}</span>
                   </span>
                 </td>
                 <td><span class="lag-statut lag-statut--{{ tache.statut_tache|lower }}">{{ tache.get_statut_tache_display }}</span></td>
-                <td class="lag-tableau__nombre{% if tache.depasse %} lag-taches__depasse{% endif %}">
-                  {% if tache.depasse %}<span aria-hidden="true">▲ </span><span class="visually-hidden">Dépassement : </span>{% endif %}{{ tache.heures_reelles|floatformat:"-1" }}&nbsp;h / {{ tache.heures_estimees|floatformat:"-1" }}&nbsp;h
+                <td class="lag-tableau__nombre">
+                  {% if tache.depasse %}<span class="lag-mes-taches__triangle" role="img" aria-label="Dépassement"></span>{% endif %}{{ tache.heures_reelles|heures|default:"0" }} h / {{ tache.heures_estimees|heures|default:"0" }} h
                 </td>
                 <td>
                   {% if tache.avancement is not None %}
-                    <span class="lag-avancement{% if tache.depasse %} lag-avancement--depasse{% endif %}">
-                      <span class="lag-barre-progres" aria-hidden="true"><span style="width: {% if tache.depasse %}100{% else %}{{ tache.avancement }}{% endif %}%"></span></span>
-                      <span class="lag-avancement__valeur">{{ tache.avancement }}&nbsp;%</span>
+                    <span class="lag-mes-taches__avancement{% if tache.depasse %} lag-mes-taches__avancement--depasse{% endif %}">
+                      <span class="lag-mes-taches__barre" aria-hidden="true"><span style="width: {% if tache.depasse %}100{% else %}{{ tache.avancement }}{% endif %}%"></span></span>
+                      <span class="lag-mes-taches__pourcent">{{ tache.avancement }}&nbsp;%</span>
                     </span>
                   {% else %}
-                    <span class="lag-taches__secondaire">Sans estimation</span>
+                    <span class="lag-mes-taches__delai">Sans estimation</span>
                   {% endif %}
                 </td>
-                <td><a class="lag-bouton-saisir" href="{% url 'feuille_temps' %}#ligne-t{{ tache.pk }}">Saisir<span class="visually-hidden"> des heures sur {{ tache.nom_tache }}</span></a></td>
+                <td class="lag-mes-taches__action"><a class="lag-bouton-saisir" href="{% url 'feuille_temps' %}#ligne-t{{ tache.pk }}">Saisir<span class="visually-hidden"> des heures sur {{ tache.nom_tache }}</span></a></td>
               </tr>
             {% endfor %}
           </tbody>
@@ -117,60 +117,40 @@
     {% else %}
       <p class="lag-vide">Aucune tâche active : toutes vos tâches affectées sont terminées.</p>
     {% endif %}
-    <p class="lag-taches__pied">Les heures affichées viennent de vos feuilles de temps. « Saisir » ouvre la feuille de la semaine sur la ligne de la tâche.</p>
+
+    {% if taches_fermees %}
+      <details class="lag-mes-taches__fermees">
+        <summary>
+          <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><rect x="2.4" y="5.4" width="7.2" height="5.2" rx="1" fill="none" stroke="currentColor" stroke-width="1.6"></rect><path d="M4 5.4V4a2 2 0 0 1 4 0v1.4" fill="none" stroke="currentColor" stroke-width="1.6"></path></svg>
+          Afficher les tâches fermées ({{ taches_fermees|length }})<span class="lag-mes-taches__resume"> : saisie fermée, consultation seulement</span>
+        </summary>
+        <div class="lag-tableau-defilement lag-mes-taches__defilement">
+          <table class="lag-tableau lag-mes-taches lag-mes-taches--fermees" aria-label="Tâches fermées">
+            <tbody>
+              {% for tache in taches_fermees %}
+                <tr>
+                  <th scope="row"><a class="lag-mes-taches__nom" href="{% url 'tache_detail' tache.pk %}"><span class="lag-mes-taches__code">{{ tache|code_wbs }}</span>{{ tache.nom_tache }}</a></th>
+                  <td>{{ tache.date_echeance|date:"j N Y"|premier|default:"Non définie" }}</td>
+                  <td><span class="lag-mes-taches__projet"><span>{{ tache.projet.code_projet }} · {{ tache.projet.titre }}</span></span></td>
+                  <td><span class="lag-statut lag-statut--terminee">{{ tache.get_statut_tache_display }}</span></td>
+                  <td class="lag-tableau__nombre">{% if tache.depasse %}<span class="lag-mes-taches__triangle" role="img" aria-label="Dépassement"></span>{% endif %}{{ tache.heures_reelles|heures|default:"0" }} h / {{ tache.heures_estimees|heures|default:"0" }} h</td>
+                  <td><span class="lag-mes-taches__fermee">Saisie fermée</span></td>
+                  <td></td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </details>
+    {% endif %}
   </section>
 
-  {% if taches_fermees %}
-    {# Tâches terminées (maquette 29, « Tâches fermées ») : consultation seulement. #}
-    <section class="lag-carte" aria-labelledby="titre-fermees">
-      <div class="lag-carte__entete">
-        <div class="lag-carte__titres">
-          <h2 class="lag-carte__titre" id="titre-fermees">Tâches fermées</h2>
-          <span class="lag-carte__compte">{{ taches_fermees|length }} tâche{{ taches_fermees|length|pluralize }} terminée{{ taches_fermees|length|pluralize }}</span>
-        </div>
-        <span class="lag-carte__note">Saisie fermée, consultation seulement</span>
-      </div>
-      <div class="lag-tableau-defilement">
-        <table class="lag-tableau lag-tableau--entete-teinte lag-taches lag-taches--fermees">
-          <thead>
-            <tr>
-              <th scope="col">Tâche</th>
-              <th scope="col">Échéance</th>
-              <th scope="col">Projet</th>
-              <th scope="col">Statut</th>
-              <th scope="col" class="lag-tableau__nombre">Réel / estimé</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for tache in taches_fermees %}
-              <tr>
-                <th scope="row" class="lag-taches__nom"><a class="lag-taches__lien" href="{% url 'tache_detail' tache.pk %}">{{ tache.nom_tache }}</a></th>
-                <td class="lag-taches__date"><span class="lag-taches__jour">{{ tache.date_echeance|date:"j F Y"|premier|default:"Non définie" }}</span></td>
-                <td>
-                  <span class="lag-taches__projet">
-                    <span class="lag-point lag-point--{{ tache.projet.pk|stringformat:'d'|slice:'-1:' }}" aria-hidden="true"></span>
-                    {{ tache.projet.code_projet }} · {{ tache.projet.titre }}
-                  </span>
-                </td>
-                <td><span class="lag-statut lag-statut--terminee">{{ tache.get_statut_tache_display }}</span></td>
-                <td class="lag-tableau__nombre">{{ tache.heures_reelles|floatformat:"-1" }}&nbsp;h / {{ tache.heures_estimees|floatformat:"-1" }}&nbsp;h</td>
-              </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-    </section>
-  {% endif %}
-
 {% else %}
-  <section class="lag-carte" aria-labelledby="titre-aucune-tache">
-    <div class="lag-etat-vide lag-etat-vide--dans-carte">
-      <span class="lag-etat-vide__icone" aria-hidden="true">
-        <svg width="44" height="44" viewBox="0 0 24 24" focusable="false"><rect x="4.5" y="4" width="15" height="17" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"></rect><path d="M9 3h6v2.5H9zM8.5 11.5l2 2 4-4.2M8.5 17h7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
-      </span>
-      <h2 class="lag-etat-vide__titre" id="titre-aucune-tache">Aucune tâche ne vous est affectée</h2>
-      <p class="lag-etat-vide__texte">Cette page montre d'habitude vos tâches et votre semaine en cours. Votre gestionnaire vous affectera des tâches ; elles apparaîtront ici.</p>
-    </div>
+  {# Aucune tâche (PNG 29, variante vide) #}
+  <section class="lag-carte lag-mes-taches__vide" aria-labelledby="titre-aucune-tache">
+    <span class="lag-mes-taches__vide-icone" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" focusable="false"><rect x="4" y="5" width="16" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"></rect><path d="M8 3v4M16 3v4M4 10h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg></span>
+    <h2 class="lag-mes-taches__vide-titre" id="titre-aucune-tache">Aucune tâche ne vous est affectée pour l'instant.</h2>
+    <p class="lag-mes-taches__vide-texte">Cette page montre d'habitude vos tâches et votre semaine en cours. Votre gestionnaire vous affectera des tâches, qui apparaîtront ici.</p>
   </section>
 {% endif %}
 {% endblock %}

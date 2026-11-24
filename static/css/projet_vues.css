@@ -4,33 +4,6 @@
   Chargé par templates/projets/arborescence.html et templates/projets/kanban.html.
 */
 
-/* Titre du projet : 24 px comme dans la maquette (écrans 26 et 41), au lieu du grand titre des autres pages */
-.lag-bandeau-titre .lag-titre {
-  font-size: 24px;
-}
-
-/* Bandeau plus court que sur les autres pages : la barre de filtres du Kanban le chevauche de 24 px (maquette 41) */
-@media (min-width: 768px) {
-  .lag-entete {
-    padding-bottom: 56px;
-  }
-
-  /* Soleil et anneaux décalés vers la droite, comme sur les écrans 26 et 41 de la maquette */
-  .lag-entete__soleil {
-    left: calc(50% + 42px);
-    bottom: -243px;
-  }
-
-  .lag-entete__anneau--1,
-  .lag-entete__anneau--2 {
-    left: calc(50% + 170px);
-  }
-
-  .lag-contenu {
-    margin-top: -24px;
-  }
-}
-
 /* Fil d'Ariane « Projets / PRJ-2026-014 » (à la place du surtitre en capitales) */
 .lag-fil-projet {
   display: flex;
@@ -125,7 +98,14 @@
   text-decoration: none;
 }
 
-a.lag-bouton-clair:hover {
+button.lag-bouton-clair {
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+a.lag-bouton-clair:hover,
+button.lag-bouton-clair:hover {
   background: rgba(255, 255, 255, .08);
   color: #fff;
 }

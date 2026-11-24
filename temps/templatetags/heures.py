@@ -55,3 +55,16 @@ def periode_semaine(feuille):
     else:
         debut = date_format(lundi, "j F Y")
     return f"du {debut} au {date_format(dimanche, 'j F Y')}"
+
+
+@register.filter
+def statut_semaine(feuilles):
+    """
+    Statut d'ensemble de la semaine (badge et étapes de la maquette 31), à partir des feuilles de chaque projet :
+    Refusée s'il y en a une, sinon Brouillon, sinon Soumise, sinon Approuvée ; « Aucune feuille » sans feuille.
+    """
+    codes = {f.statut for f in feuilles or []}
+    for code, libelle in (("REFUSEE", "Refusée"), ("BROUILLON", "Brouillon"), ("SOUMISE", "Soumise"), ("APPROUVEE", "Approuvée")):
+        if code in codes:
+            return {"code": code, "libelle": libelle}
+    return {"code": "AUCUNE", "libelle": "Aucune feuille"}

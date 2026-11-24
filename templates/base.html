@@ -107,6 +107,8 @@
   {% endblock %}
 
   <main class="lag-contenu" id="contenu" tabindex="-1">
+    {# Bloc « messages » : un écran peut l'afficher ailleurs (ex. sous les onglets de l'administration, maquette 16). #}
+    {% block messages %}
     {% if messages %}
       {# Messages de Django : confirmations sur fond sombre, erreurs en alerte rouge (maquette v5). #}
       <div class="lag-messages">
@@ -127,6 +129,7 @@
         {% endfor %}
       </div>
     {% endif %}
+    {% endblock %}
 
     {% block contenu %}{% endblock %}
   </main>

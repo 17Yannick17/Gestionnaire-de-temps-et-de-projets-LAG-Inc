@@ -1,0 +1,988 @@
+/*
+  Écran Utilisateurs de l'administrateur : maquette v3, PNG 12 à 18 (valeurs reprises de la source de la maquette).
+  Chargé par templates/comptes/compte_creer.html.
+*/
+
+/* ===== Onglets Comptes, Demandes (n), Historique ===== */
+.lag-adm-onglets {
+  display: flex;
+  gap: 4px;
+  padding: 0 16px;
+  overflow-x: auto;
+  border-radius: 12px;
+  background: var(--lag-carte);
+  box-shadow: var(--lag-ombre-carte);
+}
+
+.lag-adm-onglet {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: 56px;
+  padding: 0 16px;
+  font: 500 14px/1.5 var(--lag-police-texte);
+  color: var(--lag-texte-note);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.lag-adm-onglet:hover {
+  color: var(--lag-primaire);
+}
+
+.lag-adm-onglet--actif {
+  box-shadow: inset 0 -2px 0 var(--lag-primaire);
+  font-weight: 600;
+  color: var(--lag-primaire);
+}
+
+/* ===== Message sous les onglets (écran 16) ===== */
+.lag-adm-message {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 8px 8px 16px;
+  border: 1px solid #A7E3D8;
+  border-radius: 12px;
+  background: var(--lag-tache-active-fond);
+  font: 400 14px/1.5 var(--lag-police-texte);
+  color: var(--lag-texte);
+}
+
+.lag-adm-message__coche {
+  flex: none;
+  color: var(--lag-primaire);
+}
+
+.lag-adm-message__texte {
+  flex: 1;
+}
+
+.lag-adm-message__fermer {
+  flex: none;
+  height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  font: 600 14px var(--lag-police-texte);
+  color: var(--lag-primaire);
+  cursor: pointer;
+}
+
+.lag-adm-message__fermer:hover {
+  background: #fff;
+}
+
+.lag-adm-message--erreur {
+  border-color: var(--lag-alerte-bord);
+  background: var(--lag-alerte-fond);
+  color: var(--lag-alerte-texte);
+}
+
+.lag-adm-message__icone {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--lag-danger);
+  font: 700 13px var(--lag-police-texte);
+  color: #fff;
+}
+
+.lag-adm-message--erreur .lag-adm-message__fermer {
+  color: var(--lag-danger-texte);
+}
+
+/* ===== Carte avec tableau : Comptes (écran 12) et Historique (écran 18) ===== */
+.lag-adm-carte__entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 24px 24px 16px;
+}
+
+.lag-adm-carte__titres {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.lag-adm-carte__titre {
+  margin: 0;
+  font: 600 16px/1.5 var(--lag-police-texte);
+  letter-spacing: -.01em;
+  color: var(--lag-texte);
+}
+
+.lag-adm-carte__compte {
+  font: 600 12px var(--lag-police-texte);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--lag-etiquette);
+}
+
+.lag-adm-carte__note {
+  font-size: 14px;
+  color: var(--lag-texte-2);
+}
+
+/* Zone de défilement positionnée : les textes réservés aux lecteurs d'écran y restent (pas de débordement sur téléphone). */
+.lag-adm-defilement {
+  position: relative;
+}
+
+.lag-adm-tableau {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font: 400 14px/1.5 var(--lag-police-texte);
+  color: var(--lag-texte);
+}
+
+.lag-adm-tableau th,
+.lag-adm-tableau td {
+  padding: 8px;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.lag-adm-tableau th:first-child,
+.lag-adm-tableau td:first-child {
+  padding-left: 24px;
+}
+
+.lag-adm-tableau th:last-child,
+.lag-adm-tableau td:last-child {
+  padding-right: 24px;
+}
+
+.lag-adm-tableau thead th {
+  padding-top: 12px;
+  padding-bottom: 12px;
+  border-top: 1px solid var(--lag-bandeau-bord);
+  border-bottom: 1px solid var(--lag-bandeau-bord);
+  background: var(--lag-bandeau);
+  font: 500 14px/1.5 var(--lag-police-texte);
+  color: var(--lag-etiquette);
+}
+
+.lag-adm-tableau tbody tr {
+  height: 60px;
+  border-bottom: 1px solid var(--lag-separateur);
+}
+
+.lag-adm-tableau tbody th {
+  font-weight: 400;
+}
+
+.lag-adm-personne {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.lag-adm-personne .lag-avatar {
+  width: 32px;
+  height: 32px;
+  font: 700 12px var(--lag-police-texte);
+  box-shadow: none;
+}
+
+.lag-adm-personne__nom {
+  display: block;
+  font-weight: 600;
+  color: var(--lag-texte);
+}
+
+.lag-adm-personne__courriel {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--lag-texte-2);
+}
+
+.lag-adm-discret {
+  color: var(--lag-texte-2);
+}
+
+/* Comptes : Nom 1,1 fr, Courriel 1,2 fr, Rôle 160 px, Statut 96 px, Actions 1,7 fr (16 px entre les colonnes) */
+.lag-adm-comptes {
+  min-width: 1080px;
+}
+
+.lag-adm-comptes th:nth-child(1) { width: 21.6%; }
+.lag-adm-comptes th:nth-child(2) { width: 22.1%; }
+.lag-adm-comptes th:nth-child(3) { width: 176px; }
+.lag-adm-comptes th:nth-child(4) { width: 112px; }
+
+.lag-adm-comptes__courriel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lag-adm-comptes__role {
+  width: 100%;
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--lag-bordure);
+  border-radius: 8px;
+  background: #fff;
+  font: 400 14px var(--lag-police-texte);
+  color: var(--lag-texte);
+}
+
+/* Rôle pas encore modifiable : même apparence que la maquette, mais pas de changement possible */
+.lag-adm-comptes__role:disabled {
+  opacity: 1;
+  color: var(--lag-texte);
+  cursor: not-allowed;
+}
+
+.lag-adm-comptes__inactif .lag-avatar {
+  opacity: .45;
+}
+
+.lag-adm-comptes__inactif .lag-adm-personne__nom,
+.lag-adm-comptes__inactif .lag-adm-comptes__courriel {
+  color: var(--lag-etiquette);
+}
+
+.lag-adm-actions {
+  white-space: nowrap;
+}
+
+.lag-adm-action {
+  display: inline-flex;
+  align-items: center;
+  height: 34px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font: 600 14px var(--lag-police-texte);
+  color: var(--lag-primaire);
+  text-decoration: none;
+}
+
+a.lag-adm-action:hover {
+  background: var(--lag-doux);
+  color: var(--lag-primaire);
+}
+
+.lag-adm-action--danger {
+  color: var(--lag-danger);
+}
+
+a.lag-adm-action--danger:hover {
+  background: var(--lag-danger-survol);
+  color: var(--lag-danger);
+}
+
+/* Action dont l'écran n'existe pas encore */
+.lag-adm-action[aria-disabled="true"] {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+/* Historique : Date 168 px, Demandeur 1,2 fr, Décision 136 px, Rôle 168 px, Décidé par 144 px, Motif 1,6 fr */
+.lag-adm-historique {
+  min-width: 1120px;
+}
+
+.lag-adm-historique th:nth-child(1) { width: 200px; }
+.lag-adm-historique th:nth-child(2) { width: 19.2%; }
+.lag-adm-historique th:nth-child(3) { width: 152px; }
+.lag-adm-historique th:nth-child(4) { width: 184px; }
+.lag-adm-historique th:nth-child(5) { width: 160px; }
+
+.lag-adm-historique tbody tr {
+  height: 64px;
+}
+
+/* ===== Demandes (écran 13) ===== */
+.lag-adm-demandes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.lag-adm-liste {
+  flex: 1 1 300px;
+  max-width: 360px;
+  padding: 24px 12px 12px;
+}
+
+.lag-adm-liste__entete {
+  padding: 0 12px;
+}
+
+.lag-adm-liste__titre {
+  margin: 0;
+  font: 600 16px/1.5 var(--lag-police-texte);
+  color: var(--lag-texte);
+}
+
+.lag-adm-liste__compte {
+  margin: 4px 0 0;
+  font: 400 14px/1.5 var(--lag-police-texte);
+  color: var(--lag-texte-2);
+}
+
+.lag-adm-liste__items {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lag-adm-liste__lien {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  color: var(--lag-texte);
+  text-decoration: none;
+}
+
+.lag-adm-liste__lien:hover {
+  background: var(--lag-bandeau);
+  color: var(--lag-texte);
+}
+
+.lag-adm-liste__lien--choisi,
+.lag-adm-liste__lien--choisi:hover {
+  background: var(--lag-tache-active-fond);
+  box-shadow: inset 0 0 0 1.5px var(--lag-primaire);
+}
+
+.lag-adm-liste__lien .lag-avatar {
+  width: 40px;
+  height: 40px;
+  font: 600 14px/1 var(--lag-police-texte);
+  box-shadow: none;
+}
+
+.lag-adm-liste__texte {
+  flex: 1;
+  min-width: 0;
+}
+
+.lag-adm-liste__nom {
+  display: block;
+  font: 600 14px/1.5 var(--lag-police-texte);
+}
+
+.lag-adm-liste__courriel {
+  display: block;
+  overflow: hidden;
+  font: 400 14px/1.5 var(--lag-police-texte);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--lag-texte-2);
+}
+
+.lag-adm-liste__quand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  font: 500 14px/1.5 var(--lag-police-texte);
+  color: #4F6F6B;
+}
+
+.lag-adm-liste__aide {
+  margin: 12px 12px 0;
+  font: 400 14px/1.5 var(--lag-police-texte);
+  color: var(--lag-texte-2);
+}
+
+.lag-adm-demande {
+  flex: 999 1 560px;
+  min-width: 0;
+}
+
+.lag-adm-demande__entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  padding: 24px;
+}
+
+.lag-adm-demande .lag-adm-demande__avatar {
+  width: 56px;
+  height: 56px;
+  font: 700 16px var(--lag-police-texte);
+  box-shadow: none;
+}
+
+.lag-adm-demande__qui {
+  flex: 1;
+  min-width: 200px;
+}
+
+.lag-adm-demande__ligne {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.lag-adm-demande__nom {
+  margin: 0;
+  font: 700 24px/1.2 var(--lag-police-titre);
+  letter-spacing: -.02em;
+  color: var(--lag-texte);
+}
+
+.lag-adm-demande__envoi {
+  margin: 4px 0 0;
+  font: 400 14px/1.5 var(--lag-police-texte);
+  color: var(--lag-texte-2);
+}
+
+/* Étapes : envoyée, décision, première connexion */
+.lag-adm-etapes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 16px 24px;
+  border-top: 1px solid var(--lag-bandeau-bord);
+  border-bottom: 1px solid var(--lag-bandeau-bord);
+  background: var(--lag-bandeau);
+  list-style: none;
+}
+
+.lag-adm-etape {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.lag-adm-etape__pastille {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: inset 0 0 0 1.5px #B9CCC8;
+  font: 700 12px var(--lag-police-texte);
+  color: var(--lag-texte-2);
+}
+
+.lag-adm-etape--faite .lag-adm-etape__pastille {
+  background: var(--lag-primaire);
+  box-shadow: none;
+  color: #fff;
+}
+
+.lag-adm-etape--courante .lag-adm-etape__pastille {
+  box-shadow: inset 0 0 0 2px var(--lag-primaire);
+  color: var(--lag-primaire);
+}
+
+.lag-adm-etape__texte {
+  flex: none;
+  font: 400 14px/1.5 var(--lag-police-texte);
+  color: var(--lag-texte-2);
+}
+
+.lag-adm-etape__texte strong {
+  display: block;
+  font-weight: 600;
+  color: var(--lag-texte);
+}
+
+.lag-adm-etape__trait {
+  flex: 1;
+  height: 2px;
+  margin: 0 8px;
+  border-radius: 999px;
+  background: var(--lag-bandeau-bord);
+}
+
+.lag-adm-etape--faite .lag-adm-etape__trait {
+  background: #9FD3C8;
+}
+
+/* Demande et vérifications automatiques */
+.lag-adm-demande__grille {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.lag-adm-demande__bloc {
+  flex: 999 1 360px;
+  min-width: 0;
+  padding: 24px;
+}
+
+.lag-adm-demande__bloc--verif {
+  flex: 1 1 260px;
+  border-left: 1px solid var(--lag-bandeau-bord);
+  background: var(--lag-survol-ligne);
+}
+
+.lag-adm-demande__sous-titre {
+  margin: 0;
+  font: 600 16px/1.5 var(--lag-police-texte);
+  color: var(--lag-texte);
+}
+
+.lag-adm-demande__infos {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px 24px;
+  margin: 12px 0 0;
+  font: 400 14px/1.5 var(--lag-police-texte);
+}
+
+.lag-adm-demande__infos dt {
+  font-weight: 400;
+  color: var(--lag-texte-2);
+}
+
+.lag-adm-demande__infos dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  color: var(--lag-texte);
+}
+
+.lag-adm-verifs {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lag-adm-verif {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font: 400 14px/1.5 var(--lag-police-texte);
+}
+
+.lag-adm-verif strong {
+  display: block;
+  font-weight: 600;
+  color: var(--lag-texte);
+}
+
+.lag-adm-verif__icone {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--lag-primaire);
+  font: 700 13px var(--lag-police-texte);
+  color: #fff;
+}
+
+.lag-adm-verif--alerte .lag-adm-verif__icone {
+  background: #C2410C;
+}
+
+.lag-adm-verif__detail {
+  display: block;
+  overflow-wrap: anywhere;
+  color: var(--lag-texte-2);
+}
+
+/* Rôle à attribuer */
+.lag-adm-decision {
+  margin: 0;
+}
+
+.lag-adm-roles {
+  min-width: 0;
+  margin: 0;
+  padding: 24px;
+  border: 0;
+  border-top: 1px solid var(--lag-bandeau-bord);
+}
+
+.lag-adm-roles__titre {
+  float: left;
+  width: 100%;
+  padding: 0;
+  font: 600 16px/1.5 var(--lag-police-texte);
+  color: var(--lag-texte);
+}
+
+.lag-adm-roles__aide {
+  clear: both;
+  margin: 0;
+  padding-top: 4px;
+  font: 400 14px/1.5 var(--lag-police-texte);
+  color: var(--lag-texte-2);
+}
+
+.lag-adm-roles__choix {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.lag-adm-role {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--lag-bordure);
+  cursor: pointer;
+}
+
+.lag-adm-role:has(input:checked) {
+  background: #F2FAF8;
+  box-shadow: inset 0 0 0 2px var(--lag-primaire);
+}
+
+.lag-adm-role:has(input:focus-visible) {
+  outline: 3px solid var(--lag-focus);
+  outline-offset: 2px;
+}
+
+.lag-adm-role__ligne {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lag-adm-role input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--lag-primaire);
+}
+
+.lag-adm-role__nom {
+  font: 600 16px/1.5 var(--lag-police-texte);
+  color: var(--lag-texte);
+}
+
+.lag-adm-role__description {
+  font: 400 14px/1.5 var(--lag-police-texte);
+  color: var(--lag-texte-note);
+}
+
+.lag-adm-role__avertissement {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font: 600 14px/1.5 var(--lag-police-texte);
+  color: var(--lag-texte);
+}
+
+.lag-adm-triangle {
+  display: inline-block;
+  flex: none;
+  width: 12px;
+  height: 12px;
+  margin-top: 4px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='black' d='M6 1.8l4.6 8H1.4z'/%3E%3C/svg%3E") center / 12px 12px no-repeat;
+  mask: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='black' d='M6 1.8l4.6 8H1.4z'/%3E%3C/svg%3E") center / 12px 12px no-repeat;
+}
+
+/* Pied : note et boutons de décision */
+.lag-adm-decision__pied {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 24px;
+  border-top: 1px solid var(--lag-bandeau-bord);
+  background: var(--lag-bandeau);
+}
+
+.lag-adm-decision__note {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  max-width: 440px;
+  margin: 0;
+  font: 400 14px/1.5 var(--lag-police-texte);
+  color: var(--lag-texte-note);
+}
+
+.lag-adm-decision__note svg {
+  flex: none;
+  margin-top: 4px;
+  color: var(--lag-primaire);
+}
+
+.lag-adm-decision__boutons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.lag-adm-bouton-refus {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1.5px #E7B8B1;
+  font: 600 14px/1 var(--lag-police-texte);
+  color: var(--lag-danger);
+  cursor: pointer;
+}
+
+.lag-adm-bouton-refus:hover {
+  background: var(--lag-alerte-fond);
+}
+
+/* ===== Fenêtres de confirmation (écrans 14 et 15) ===== */
+/* Fenêtre placée en haut de l'écran (48 px), comme sur les PNG 14 et 15, et non au centre */
+.lag-adm-dialogue {
+  width: min(520px, calc(100vw - 32px));
+  margin: 48px auto auto;
+  padding: 24px;
+  border: 0;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 30px 70px rgba(0, 0, 0, .3);
+  color: var(--lag-texte);
+}
+
+#dialogue-refus {
+  width: min(560px, calc(100vw - 32px));
+}
+
+.lag-adm-dialogue::backdrop {
+  background: rgba(6, 32, 31, .6);
+  backdrop-filter: blur(3px);
+}
+
+.lag-adm-dialogue form {
+  margin: 0;
+}
+
+.lag-adm-dialogue__titre-ligne {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.lag-adm-dialogue__icone {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--lag-tache-active-fond);
+  color: var(--lag-primaire);
+}
+
+.lag-adm-dialogue__icone--refus {
+  background: var(--lag-danger-survol);
+  color: var(--lag-danger);
+}
+
+.lag-adm-dialogue__titre {
+  margin: 0;
+  font: 700 24px/1.2 var(--lag-police-titre);
+  letter-spacing: -.02em;
+  color: var(--lag-texte);
+}
+
+.lag-adm-dialogue__personne {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--lag-bandeau);
+}
+
+.lag-adm-dialogue__personne .lag-avatar {
+  width: 40px;
+  height: 40px;
+  font: 700 14px/1 var(--lag-police-texte);
+  box-shadow: none;
+}
+
+.lag-adm-dialogue__personne strong {
+  display: block;
+  font: 600 16px/1.5 var(--lag-police-texte);
+}
+
+.lag-adm-dialogue__detail {
+  display: block;
+  font: 400 14px/1.5 var(--lag-police-texte);
+  overflow-wrap: anywhere;
+  color: var(--lag-texte-2);
+}
+
+.lag-adm-dialogue__ligne {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  padding: 12px 4px;
+  border-bottom: 1px solid var(--lag-separateur);
+  font: 400 14px/1.5 var(--lag-police-texte);
+}
+
+.lag-adm-dialogue__ligne span {
+  color: var(--lag-texte-2);
+}
+
+.lag-adm-dialogue__ligne strong {
+  font-weight: 600;
+}
+
+.lag-adm-dialogue__alerte {
+  display: flex;
+  gap: 12px;
+  margin: 16px 0 0;
+  padding: 12px 16px;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 2px var(--lag-texte);
+  font: 400 14px/1.5 var(--lag-police-texte);
+}
+
+.lag-adm-dialogue__alerte[hidden] {
+  display: none;
+}
+
+.lag-adm-dialogue__alerte strong {
+  font-weight: 600;
+}
+
+.lag-adm-dialogue__alerte-icone {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--lag-texte);
+  color: #fff;
+}
+
+.lag-adm-dialogue__alerte-icone .lag-adm-triangle {
+  margin-top: 0;
+}
+
+.lag-adm-dialogue__texte {
+  margin: 16px 0 0;
+  font: 400 14px/1.5 var(--lag-police-texte);
+  color: var(--lag-texte-note);
+}
+
+.lag-adm-dialogue__boutons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+/* ===== Aucune demande (écran 17) ===== */
+.lag-adm-vide {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 48px 32px;
+  text-align: center;
+}
+
+.lag-adm-vide__icone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--lag-tache-active-fond);
+  color: var(--lag-primaire);
+}
+
+.lag-adm-vide__titre {
+  margin: 16px 0 0;
+  font: 600 16px/1.5 var(--lag-police-texte);
+  color: var(--lag-texte);
+}
+
+.lag-adm-vide__texte {
+  max-width: 440px;
+  margin: 4px 0 0;
+  font: 400 14px/1.5 var(--lag-police-texte);
+  color: var(--lag-texte-2);
+}
+
+.lag-adm-vide__lien {
+  margin-top: 16px;
+  font: 600 14px/1.5 var(--lag-police-texte);
+  color: var(--lag-primaire);
+}
+
+@media (max-width: 767.98px) {
+  .lag-adm-liste {
+    max-width: none;
+  }
+
+  .lag-adm-etapes {
+    grid-template-columns: 1fr;
+  }
+
+  .lag-adm-etape__trait {
+    display: none;
+  }
+
+  .lag-adm-demande__bloc--verif {
+    border-top: 1px solid var(--lag-bandeau-bord);
+    border-left: 0;
+  }
+
+  .lag-adm-demande__entete,
+  .lag-adm-demande__bloc,
+  .lag-adm-roles,
+  .lag-adm-decision__pied,
+  .lag-adm-carte__entete {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+
+  .lag-adm-decision__boutons,
+  .lag-adm-decision__boutons > * {
+    width: 100%;
+  }
+}

@@ -1,52 +1,56 @@
 {% extends "base.html" %}
-{% load static dates heures %}
+{% load static dates heures projet_vues %}
 {% comment %}
-  Feuille de temps de la semaine (carte J3 du Sprint 4), d'après la maquette v3, écrans 30 à 34, 38 et 39.
-  US-30 à US-38, US-43, US-44. Contrat : docs/sprint4/contrat_ecrans.md, section « Feuille de temps ».
-    A1 : annee, semaine, jours (7 dates, du lundi au dimanche), semaine_precedente, semaine_suivante.
-    A3 : lignes, feuilles, totaux_jours (7 totaux, dans l'ordre des jours), total_semaine, peut_soumettre, erreurs.
-  Une ligne : ligne.tache, ligne.modifiable, ligne.total, ligne.cases (7 cases : date, heures, note,
-  champ_heures, champ_note). Enregistrer : POST à la même adresse avec les champs h-… et n-… des cases.
-  Soumettre : formulaire POST vers feuille_soumettre, sans champ (toutes les feuilles en Brouillon ou Refusée).
-  Tant que A3 n'envoie pas « lignes » (None), la grille indique qu'elle arrive ; une liste vide est un vrai état vide.
-  static/js/feuille.js recalcule les totaux pendant la saisie et demande une confirmation avant de soumettre.
+  Feuille de temps de la semaine, d'après les PNG 30 à 34, 38 et 39 de la maquette v3. US-30 à US-38, US-43, US-44.
+  Contrat : docs/sprint4/contrat_ecrans.md, section « Feuille de temps » ; vue temps.vues_feuille.feuille_semaine.
+    annee, semaine, jours (7 dates), semaine_precedente, semaine_suivante,
+    lignes, feuilles, totaux_jours (7 totaux, dans l'ordre des jours), total_semaine, peut_soumettre, erreurs.
+  Une ligne : ligne.tache, ligne.modifiable, ligne.total, ligne.cases (7 cases : date, heures, note, champ_heures, champ_note).
+  Enregistrer : POST à la même adresse avec les champs h-… et n-… des cases.
+  Note d'une case : bulle « Note » sous la case (PNG 31), ouverte quand la case contient des heures et a le focus.
+  Soumettre pour approbation : formulaire POST vers feuille_soumettre, sans champ, après confirmation.
+  static/js/feuille.js : totaux, couleurs, bulles de note (Entrée, « Ajouter plus tard ») et liste « Avant de soumettre ».
 {% endcomment %}
 
 {% block titre_onglet %}Feuille de temps · semaine {{ semaine }}{% endblock %}
-{% block head %}<link href="{% static 'css/feuille.css' %}" rel="stylesheet">{% endblock %}
-{% block surtitre %}Feuille de temps · {{ annee }}{% endblock %}
-{% block titre %}Semaine {{ semaine }}{% endblock %}
-{% block sous_titre %}Du lundi {{ jours.0|date:"j F"|premier }} au dimanche {{ jours.6|date:"j F Y"|premier }}{% endblock %}
+{% block head %}
+  <link href="{% static 'css/projet_vues.css' %}" rel="stylesheet">
+  <link href="{% static 'css/feuille.css' %}" rel="stylesheet">
+{% endblock %}
+{% block surtitre %}Temps · Semaine {{ semaine }}{% endblock %}
+{% block titre %}Feuille de temps{% endblock %}
+{% block sous_titre %}Du lundi {{ jours.0|date:"j"|premier }} au dimanche {{ jours.6|date:"j N Y"|premier }}{% endblock %}
 {% block actions %}
-  <nav class="lag-semaines" aria-label="Changer de semaine">
-    <a class="lag-bouton-secondaire lag-semaines__fleche" href="{% url 'feuille_semaine' semaine_precedente.annee semaine_precedente.semaine %}">
-      <span aria-hidden="true">‹</span> <span><span class="lag-semaines__mot">Semaine </span>{{ semaine_precedente.semaine }}</span>
-    </a>
-    <a class="lag-bouton-secondaire" href="{% url 'feuille_temps' %}">Cette semaine</a>
-    <a class="lag-bouton-secondaire lag-semaines__fleche" href="{% url 'feuille_semaine' semaine_suivante.annee semaine_suivante.semaine %}">
-      <span><span class="lag-semaines__mot">Semaine </span>{{ semaine_suivante.semaine }}</span> <span aria-hidden="true">›</span>
-    </a>
+  <nav class="lag-semaine-nav" aria-label="Changer de semaine">
+    <a class="lag-semaine-nav__fleche" href="{% url 'feuille_semaine' semaine_precedente.annee semaine_precedente.semaine %}" aria-label="Semaine {{ semaine_precedente.semaine }}">‹</a>
+    <a class="lag-semaine-nav__courante" href="{% url 'feuille_temps' %}" title="Revenir à la semaine en cours">Semaine {{ semaine }}</a>
+    <a class="lag-semaine-nav__fleche" href="{% url 'feuille_semaine' semaine_suivante.annee semaine_suivante.semaine %}" aria-label="Semaine {{ semaine_suivante.semaine }}">›</a>
   </nav>
+  {% if peut_soumettre %}
+    <button class="lag-bouton-clair" type="submit" form="formulaire-soumettre">Soumettre pour approbation</button>
+  {% else %}
+    <span class="lag-bouton-clair" aria-disabled="true" title="{% if feuilles %}Rien à soumettre : les feuilles de la semaine sont soumises ou approuvées.{% else %}Enregistrez d'abord des heures.{% endif %}">Soumettre pour approbation</span>
+  {% endif %}
 {% endblock %}
 
 {% block contenu %}
 {% now "Y-m-d" as aujourdhui %}
 
-{# Bandeaux d'état, un par feuille (une feuille par projet) : écrans 34 (soumise), 38 (refusée) et 39 (verrouillée). #}
+{# Bandeaux d'état, un par feuille (une feuille par projet) : PNG 34 (soumise), 38 (refusée) et 39 (verrouillée). #}
 {% for feuille in feuilles %}
   {% if feuille.statut == "REFUSEE" %}
     <div class="lag-etat-feuille lag-etat-feuille--refusee" role="alert">
       <span class="lag-etat-feuille__icone" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14" focusable="false"><path d="M3.5 3.5l7 7M10.5 3.5l-7 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg></span>
       <span>
-        <strong>Feuille {{ feuille.projet.code_projet }} refusée{% if feuille.approbateur %} par {{ feuille.approbateur.get_full_name|default:feuille.approbateur }}{% endif %}{% if feuille.date_decision %} le {{ feuille.date_decision|date:"j F Y à G \h i" }}{% endif %}.</strong>
-        {% if feuille.commentaire_refus %}Motif : « {{ feuille.commentaire_refus }} »<br>{% endif %}Corrigez vos saisies, enregistrez, puis soumettez de nouveau la semaine.
+        <strong>Feuille {{ feuille.projet.code_projet }} refusée{% if feuille.approbateur %} par {{ feuille.approbateur.get_full_name|default:feuille.approbateur }}{% endif %}{% if feuille.date_decision %} le {{ feuille.date_decision|date:"j N Y à G \h i" }}{% endif %}.</strong>
+        {% if feuille.commentaire_refus %}Motif : « {{ feuille.commentaire_refus }} »<br>{% endif %}Corrigez vos saisies, puis renvoyez la feuille pour approbation.
       </span>
     </div>
   {% elif feuille.statut == "SOUMISE" %}
     <div class="lag-etat-feuille lag-etat-feuille--soumise" role="status">
       <span class="lag-etat-feuille__icone" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14" focusable="false"><circle cx="7" cy="7" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6"></circle><path d="M7 4v3.2l2 1.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg></span>
       <span>
-        <strong>Feuille {{ feuille.projet.code_projet }} soumise{% if feuille.date_soumission %} le {{ feuille.date_soumission|date:"j F Y à G \h i" }}{% endif %}.</strong>
+        <strong>Feuille {{ feuille.projet.code_projet }} soumise{% if feuille.date_soumission %} le {{ feuille.date_soumission|date:"j N Y à G \h i" }}{% endif %}.</strong>
         Elle attend la décision de {{ feuille.projet.gestionnaire.get_full_name|default:"votre gestionnaire" }} et n'est plus modifiable.
       </span>
     </div>
@@ -54,7 +58,7 @@
     <div class="lag-etat-feuille lag-etat-feuille--approuvee" role="status">
       <span class="lag-etat-feuille__icone" aria-hidden="true"><svg width="13" height="14" viewBox="0 0 12 13" focusable="false"><rect x="1.5" y="5.5" width="9" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"></rect><path d="M3.5 5.5V4a2.5 2.5 0 0 1 5 0v1.5" fill="none" stroke="currentColor" stroke-width="1.6"></path></svg></span>
       <span>
-        <strong>Feuille {{ feuille.projet.code_projet }} approuvée{% if feuille.approbateur %} par {{ feuille.approbateur.get_full_name|default:feuille.approbateur }}{% endif %}{% if feuille.date_decision %} le {{ feuille.date_decision|date:"j F Y à G \h i" }}{% endif %}.</strong>
+        <strong>Feuille {{ feuille.projet.code_projet }} approuvée{% if feuille.approbateur %} par {{ feuille.approbateur.get_full_name|default:feuille.approbateur }}{% endif %}{% if feuille.date_decision %} le {{ feuille.date_decision|date:"j N Y à G \h i" }}{% endif %}.</strong>
         Feuille verrouillée : aucune modification ni suppression possible.
       </span>
     </div>
@@ -75,7 +79,7 @@
   <section class="lag-carte lag-feuille__grille" aria-labelledby="titre-grille">
     <div class="lag-feuille__entete">
       <h2 class="lag-feuille__titre" id="titre-grille">Heures par tâche et par jour</h2>
-      <p class="lag-feuille__aide" id="aide-grille">Inscrivez des heures (par exemple 1,5), puis enregistrez. Plus de 0 h et au plus 24 h par jour.</p>
+      <p class="lag-feuille__aide" id="aide-grille">Tapez les heures dans une case. Tab : jour suivant. Entrée : valider et ajouter la note.</p>
     </div>
 
     {% if lignes is None %}
@@ -89,7 +93,7 @@
     {% else %}
       <form method="post" action="" id="formulaire-feuille" data-feuille>
         {% csrf_token %}
-        <div class="lag-tableau-defilement">
+        <div class="lag-tableau-defilement lag-feuille__defilement">
           <table class="lag-grille">
             <caption class="visually-hidden">Heures de la semaine {{ semaine }}, une ligne par tâche, une colonne par jour</caption>
             <thead>
@@ -107,57 +111,49 @@
             </thead>
             <tbody>
               {% for ligne in lignes %}
-                {% with tache=ligne.tache %}
-                <tr class="lag-grille__ligne{% if not ligne.modifiable %} lag-grille__ligne--lecture{% endif %}" id="ligne-t{{ tache.pk }}" data-ligne>
+                {% with tache=ligne.tache code=ligne.tache|code_wbs %}
+                <tr class="lag-grille__ligne{% if not ligne.modifiable %} lag-grille__ligne--lecture{% endif %}" id="ligne-t{{ tache.pk }}" data-ligne data-libelle="{{ code }} {{ tache.nom_tache }}">
                   <th scope="row" class="lag-grille__tache">
-                    <span class="lag-grille__nom">{{ tache.nom_tache }}</span>
+                    <span class="lag-grille__nom"><span class="lag-grille__code">{{ code }}</span>{{ tache.nom_tache }}</span>
                     <span class="lag-grille__projet">
                       <span class="lag-point lag-point--{{ tache.projet.pk|stringformat:'d'|slice:'-1:' }}" aria-hidden="true"></span>
-                      {{ tache.projet.code_projet }}{% if tache.tache_parente %} · {{ tache.tache_parente.nom_tache }}{% endif %}
+                      {{ tache.projet.code_projet }}
                       {% if tache.statut_tache == "TERMINEE" %}<span class="lag-grille__fermee">Fermée</span>{% endif %}
                     </span>
-                    {% if ligne.modifiable %}
-                      <button class="lag-grille__notes-bouton" type="button" aria-expanded="true" aria-controls="notes-t{{ tache.pk }}" data-basculer-notes hidden>Notes</button>
-                    {% endif %}
                   </th>
                   {% for case in ligne.cases %}
                     {% with h=case.heures %}
-                    <td class="lag-grille__case{% if h %}{% if h >= 4 %} lag-grille__case--forte{% elif h > 2 %} lag-grille__case--moyenne{% else %} lag-grille__case--faible{% endif %}{% endif %}{% if h and not case.note %} lag-grille__case--sans-note{% endif %}">
+                    <td class="lag-grille__case{% if h %} lag-grille__case--rempli{% if h >= 4 %} lag-grille__case--forte{% elif h > 2 %} lag-grille__case--moyenne{% else %} lag-grille__case--faible{% endif %}{% endif %}{% if h and not case.note %} lag-grille__case--sans-note{% endif %}">
                       {% if ligne.modifiable %}
                         <input class="lag-grille__heures" type="text" inputmode="decimal" autocomplete="off" maxlength="5"
                                id="{{ case.champ_heures }}" name="{{ case.champ_heures }}" value="{{ h|heures }}" data-jour="{{ forloop.counter0 }}"
+                               data-date="{{ case.date|date:'l j N'|capfirst }}" data-date-courte="{{ case.date|date:'D j N'|capfirst }}"
                                aria-label="{{ tache.nom_tache }}, {{ case.date|date:'l j F' }} : heures" aria-describedby="aide-grille">
+                        <span class="lag-grille__point-note" aria-hidden="true" title="Note manquante"></span>
+                        {# Bulle « Note » (PNG 31) #}
+                        <div class="lag-bulle">
+                          <label class="lag-bulle__titre" for="{{ case.champ_note }}">Note <span aria-hidden="true">*</span></label>
+                          <p class="lag-bulle__ou">{{ case.date|date:"D j N"|capfirst }} · {{ code }} {{ tache.nom_tache }}</p>
+                          <input class="lag-bulle__saisie" type="text" maxlength="255" id="{{ case.champ_note }}" name="{{ case.champ_note }}" value="{{ case.note|default:'' }}" placeholder="Ce que vous avez fait" tabindex="-1">
+                          <div class="lag-bulle__boutons">
+                            <button class="lag-bouton-secondaire" type="button" data-plus-tard tabindex="-1">Ajouter plus tard</button>
+                            <button class="lag-bouton-orange" type="submit" tabindex="-1">Enregistrer</button>
+                          </div>
+                        </div>
                       {% else %}
-                        <span class="lag-grille__lecture" data-heures="{{ h|heures }}" data-jour="{{ forloop.counter0 }}"{% if case.note %} title="{{ case.note }}"{% endif %}>{{ h|heures|default:"·" }}</span>
+                        <span class="lag-grille__lecture" data-heures="{{ h|heures }}" data-jour="{{ forloop.counter0 }}"{% if case.note %} title="{{ case.note }}"{% endif %}>{{ h|heures }}</span>
                       {% endif %}
-                      <span class="lag-grille__point-note" aria-hidden="true" title="Note manquante"></span>
                     </td>
                     {% endwith %}
                   {% endfor %}
                   <td class="lag-grille__total" data-total-ligne>{{ ligne.total|heures|default:"0" }}&nbsp;h</td>
                 </tr>
-                {% if ligne.modifiable %}
-                  {# Notes de la ligne, une par jour. Sans JavaScript, elles restent visibles ; avec feuille.js, le bouton « Notes » les montre. #}
-                  <tr class="lag-grille__notes" id="notes-t{{ tache.pk }}">
-                    <td colspan="9">
-                      <div class="lag-grille__notes-champs">
-                        {% for case in ligne.cases %}
-                          <label class="lag-grille__note">
-                            <span>{{ case.date|date:"D j"|cut:"." }}</span>
-                            <input type="text" maxlength="255" name="{{ case.champ_note }}" value="{{ case.note|default:'' }}" placeholder="Ce que vous avez fait"
-                                   aria-label="{{ tache.nom_tache }}, {{ case.date|date:'l j F' }} : note">
-                          </label>
-                        {% endfor %}
-                      </div>
-                    </td>
-                  </tr>
-                {% endif %}
                 {% endwith %}
               {% endfor %}
             </tbody>
             <tfoot>
               <tr>
-                <th scope="row" class="lag-grille__tache">Total par jour<span class="lag-grille__repere">Journée normale : 8 h</span></th>
+                <th scope="row" class="lag-grille__tache">Total par jour<span class="lag-grille__repere">Maximum : 8 h</span></th>
                 {% for total in totaux_jours %}
                   <td class="lag-grille__jour-total{% if total > 8 %} lag-grille__jour-total--depasse{% endif %}" data-total-jour="{{ forloop.counter0 }}">
                     <span class="lag-grille__jour-valeur">{{ total|heures|default:"0" }}&nbsp;h</span>
@@ -172,11 +168,13 @@
 
         <div class="lag-feuille__pied">
           <ul class="lag-legende" aria-label="Légende">
+            <li class="lag-legende__titre" aria-hidden="true">Légende</li>
             <li><span class="lag-legende__case" aria-hidden="true"></span>Vide</li>
             <li><span class="lag-legende__case lag-grille__case--faible" aria-hidden="true"></span>2 h et moins</li>
             <li><span class="lag-legende__case lag-grille__case--moyenne" aria-hidden="true"></span>De 2 à 4 h</li>
             <li><span class="lag-legende__case lag-grille__case--forte" aria-hidden="true"></span>4 h et plus</li>
             <li><span class="lag-legende__point" aria-hidden="true"></span>Note manquante</li>
+            <li><span class="lag-legende__case lag-legende__case--fermee" aria-hidden="true"></span>Tâche fermée</li>
           </ul>
           {# Bouton seulement si une ligne au moins est modifiable : triées par « modifiable », la dernière l'est alors. #}
           {% with derniere=lignes|dictsort:"modifiable"|last %}{% if derniere.modifiable %}
@@ -189,59 +187,59 @@
   </section>
 
   <aside class="lag-feuille__cote">
-    {# Résumé de la semaine et état de chaque feuille (une par projet). #}
+    {% with etat=feuilles|statut_semaine %}
+    {# Résumé de la semaine et étapes (PNG 31) #}
     <section class="lag-carte lag-resume" aria-labelledby="titre-resume">
-      <h2 class="lag-resume__titre" id="titre-resume">Semaine {{ semaine }}</h2>
+      <div class="lag-resume__entete">
+        <h2 class="lag-resume__titre" id="titre-resume">Semaine {{ semaine }}</h2>
+        <span class="lag-statut lag-statut--feuille-{{ etat.code|lower }}">{{ etat.libelle }}</span>
+      </div>
       <p class="lag-resume__total"><span data-total-semaine-resume>{{ total_semaine|heures|default:"0" }}&nbsp;h</span> <span class="lag-resume__sur">sur 40 h prévues</span></p>
-      <span class="lag-barre-progres lag-barre-progres--large" aria-hidden="true"><span style="width: {% widthratio total_semaine|default:0 40 100 %}%" data-barre-semaine></span></span>
-
-      {% if feuilles %}
-        <ul class="lag-resume__feuilles">
-          {% for feuille in feuilles %}
-            <li>
-              <span class="lag-resume__projet">
-                <span class="lag-point lag-point--{{ feuille.projet.pk|stringformat:'d'|slice:'-1:' }}" aria-hidden="true"></span>
-                <span>{{ feuille.projet.code_projet }}<span class="lag-resume__detail">{{ feuille.projet.titre }}</span></span>
-              </span>
-              <span class="lag-statut lag-statut--feuille-{{ feuille.statut|lower }}">{{ feuille.get_statut_display }}</span>
-              {% if feuille.pk and feuille.statut != "BROUILLON" %}<a class="lag-resume__lien" href="{% url 'feuille_detail' feuille.pk %}">Historique<span class="visually-hidden"> de la feuille {{ feuille.projet.code_projet }}</span></a>{% endif %}
-            </li>
-          {% endfor %}
-        </ul>
-      {% elif feuilles is not None %}
-        <p class="lag-resume__note">Aucune heure enregistrée cette semaine : la feuille de chaque projet se crée à votre premier enregistrement.</p>
-      {% endif %}
+      <span class="lag-resume__barre" aria-hidden="true"><span style="width: {% widthratio total_semaine|default:0 40 100 %}%" data-barre-semaine></span></span>
+      <ol class="lag-etapes-feuille">
+        <li class="lag-etape-feuille{% if etat.code == 'BROUILLON' or etat.code == 'REFUSEE' or etat.code == 'AUCUNE' %} lag-etape-feuille--courante{% else %} lag-etape-feuille--faite{% endif %}">
+          <span class="lag-etape-feuille__pastille" aria-hidden="true">1</span>
+          <span><strong>Brouillon</strong><span>{% if etat.code == "REFUSEE" %}Refusée : à corriger{% else %}Saisie en cours{% endif %}</span></span>
+        </li>
+        <li class="lag-etape-feuille{% if etat.code == 'SOUMISE' %} lag-etape-feuille--courante{% elif etat.code == 'APPROUVEE' %} lag-etape-feuille--faite{% endif %}">
+          <span class="lag-etape-feuille__pastille" aria-hidden="true">2</span>
+          <span><strong>Soumise</strong><span>Après votre envoi</span></span>
+        </li>
+        <li class="lag-etape-feuille{% if etat.code == 'APPROUVEE' %} lag-etape-feuille--courante{% endif %}">
+          <span class="lag-etape-feuille__pastille" aria-hidden="true">3</span>
+          <span><strong>Approuvée</strong><span>Décision de votre gestionnaire</span></span>
+        </li>
+      </ol>
     </section>
+    {% endwith %}
 
-    {# Soumettre la semaine (US-38, US-43) : toutes les feuilles encore en Brouillon ou Refusée. #}
-    <section class="lag-carte lag-soumettre" aria-labelledby="titre-soumettre">
-      <h2 class="lag-soumettre__titre" id="titre-soumettre">Soumettre la semaine</h2>
-      {% if peut_soumettre %}
-        <p class="lag-soumettre__texte">Vos heures enregistrées partent à votre gestionnaire. La feuille n'est plus modifiable tant qu'il n'a pas décidé.</p>
-        <form method="post" action="{% url 'feuille_soumettre' annee semaine %}" data-soumettre="dialogue-soumettre">
-          {% csrf_token %}
-          <button class="lag-bouton-orange lag-soumettre__bouton" type="submit">Soumettre la semaine {{ semaine }}</button>
-        </form>
-      {% elif peut_soumettre is None %}
-        <p class="lag-soumettre__texte">Le bouton de soumission s'affichera ici dès que l'écran sera relié à vos feuilles.</p>
-      {% elif feuilles %}
-        <p class="lag-soumettre__texte">Rien à soumettre : toutes les feuilles de la semaine sont soumises ou approuvées.</p>
-      {% else %}
-        <p class="lag-soumettre__texte">Enregistrez d'abord des heures : vous pourrez ensuite soumettre la semaine.</p>
-      {% endif %}
-    </section>
+    {# Avant de soumettre (PNG 31) : rempli par feuille.js à partir de la grille #}
+    {% if lignes %}
+      <section class="lag-carte lag-avant" aria-labelledby="titre-avant" data-avant>
+        <div class="lag-avant__entete">
+          <h2 class="lag-avant__titre" id="titre-avant">Avant de soumettre</h2>
+          <span class="lag-avant__nombre" data-avant-nombre></span>
+        </div>
+        <div data-avant-liste>
+          <p class="lag-avant__texte">Cette liste signale les jours vides, les notes manquantes et les jours au-dessus de 8 h.</p>
+        </div>
+      </section>
+    {% endif %}
   </aside>
 </div>
 
 {% if peut_soumettre %}
-  {# Confirmation avant de soumettre (maquette 34). Sans JavaScript, le formulaire est envoyé directement. #}
+  <form id="formulaire-soumettre" method="post" action="{% url 'feuille_soumettre' annee semaine %}" data-soumettre="dialogue-soumettre">
+    {% csrf_token %}
+  </form>
+  {# Confirmation avant de soumettre (PNG 34). Sans JavaScript, le formulaire est envoyé directement. #}
   <dialog class="lag-dialogue" id="dialogue-soumettre" aria-labelledby="titre-dialogue-soumettre" aria-describedby="texte-dialogue-soumettre">
     <span class="lag-dialogue__icone lag-dialogue__icone--envoi" aria-hidden="true">
       <svg width="28" height="28" viewBox="0 0 24 24" focusable="false"><path d="M4 12l16-8-6 16-2.5-6.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path></svg>
     </span>
     <h2 class="lag-dialogue__titre" id="titre-dialogue-soumettre">Soumettre la semaine {{ semaine }} ?</h2>
     <p class="lag-dialogue__texte" id="texte-dialogue-soumettre">
-      <span data-total-semaine-dialogue>{{ total_semaine|heures|default:"0" }}&nbsp;h</span> enregistrées du {{ jours.0|date:"j F"|premier }} au {{ jours.6|date:"j F Y" }}.
+      <span data-total-semaine-dialogue>{{ total_semaine|heures|default:"0" }}&nbsp;h</span> enregistrées du {{ jours.0|date:"j N"|premier }} au {{ jours.6|date:"j N Y" }}.
       Après l'envoi, vous ne pourrez plus modifier ces heures, sauf si votre gestionnaire refuse la feuille.
     </p>
     <p class="lag-dialogue__alerte" data-alerte-modifie hidden>Des heures ne sont pas enregistrées : la soumission ne les enverrait pas. Fermez cette fenêtre et cliquez sur « Enregistrer » d'abord.</p>

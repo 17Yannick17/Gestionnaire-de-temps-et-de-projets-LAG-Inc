@@ -105,10 +105,18 @@ def tache_creer(request, projet_id):
     exiger(peut_modifier_projet(request.user, projet), "Seul le gestionnaire de ce projet peut y ajouter des tâches.")
 
     # La tâche parente doit appartenir au même projet, sinon on pourrait rattacher une tâche à l'arbre d'un autre projet.
+    # Maquette 27 : elle vient de la liste « Lot parent » (champ parent du formulaire) ou de l'adresse (?parent=).
     parent = None
-    if "parent" in request.GET:
-        parent = get_object_or_404(Tache, pk=_identifiant(request.GET["parent"]), projet=projet)
+    if request.method == "POST" and "parent" in request.POST:
+        choix_parent = request.POST["parent"]
+    else:
+        choix_parent = request.GET.get("parent")
+    if choix_parent:
+        parent = get_object_or_404(Tache, pk=_identifiant(choix_parent), projet=projet)
 
+    developpeurs = list(
+        Utilisateur.objects.filter(is_active=True, role__code_role=Role.Code.DEVELOPPEUR).order_by("first_name", "last_name")
+    )
     if request.method == "POST":
         form = TacheForm(request.POST)
         if form.is_valid():
@@ -118,12 +126,56 @@ def tache_creer(request, projet_id):
             except ValidationError as erreur:
                 _reporter_erreurs(form, erreur)
             else:
+                # Équipe choisie à la création (maquette 27) : mêmes règles que l'écran Affectation (Y1).
+                choisis = {int(i) for i in request.POST.getlist("developpeurs") if i.isdigit()}
+                for developpeur in developpeurs:
+                    if developpeur.pk in choisis:
+                        try:
+                            services.affecter(acteur=request.user, tache=tache, developpeur=developpeur)
+                        except ValidationError as erreur:
+                            messages.error(request, _texte(erreur))
                 messages.success(request, f"Tâche « {tache.nom_tache} » créée.")
                 return redirect("tache_detail", tache_id=tache.pk)
     else:
         form = TacheForm()
 
-    return render(request, "projets/tache_creer.html", {"projet": projet, "parent": parent, "form": form})
+    contexte = {
+        "projet": projet,
+        "parent": parent,
+        "form": form,
+        "lots": _lots(projet),
+        "developpeurs": developpeurs,
+        "developpeurs_choisis": [int(i) for i in request.POST.getlist("developpeurs") if i.isdigit()],
+    }
+    return render(request, "projets/tache_creer.html", contexte)
+
+
+def _lots(projet):
+    """
+    Tâches qui peuvent recevoir une sous-tâche (non terminées), pour la liste « Lot parent » de la maquette 27,
+    avec leur numéro WBS, le numéro de la prochaine sous-tâche, et l'estimé et le réel du lot (carte « Impact sur le lot »).
+    """
+    from .templatetags.projet_vues import numeroter
+
+    racines, _ = services.arbre_du_projet(projet)
+    lots = []
+
+    def parcourir(noeuds):
+        for noeud in noeuds:
+            if noeud.tache.statut_tache != Tache.Statut.TERMINEE:
+                lots.append({
+                    "tache": noeud.tache,
+                    "code": noeud.code_wbs,
+                    "niveau": noeud.niveau,
+                    "prochain_code": f"{noeud.code_wbs}.{len(noeud.enfants) + 1}",
+                    "estime": noeud.estime_total,
+                    "reel": noeud.heures_saisies,
+                })
+            parcourir(noeud.enfants)
+
+    noeuds = numeroter(racines, projet)
+    parcourir(noeuds)
+    return {"liste": lots, "prochain_code_racine": str(len(noeuds) + 1)}
 
 
 # ---- Fiche d'une tâche ----
@@ -153,6 +205,12 @@ def tache_detail(request, tache_id):
         "heures_saisies": noeud.heures_saisies,
         "statuts": Tache.Statut.choices,
     }
+    # Maquette 28 : « Ajouter un développeur » directement sur la fiche.
+    deja = [a.utilisateur_id for a in contexte["affectations"]]
+    contexte["developpeurs_disponibles"] = list(
+        Utilisateur.objects.filter(is_active=True, role__code_role=Role.Code.DEVELOPPEUR)
+        .exclude(pk__in=deja).order_by("first_name", "last_name")
+    )
     return render(request, "projets/tache_detail.html", contexte)
 
 
@@ -168,7 +226,8 @@ def tache_affectations(request, tache_id):
     if request.method == "POST":
         _traiter_affectation(request, tache)
         # Redirection après l'envoi : actualiser la page ne renvoie pas le formulaire une deuxième fois.
-        return redirect("tache_affectations", tache_id=tache.pk)
+        # « next » : la fiche de la tâche affecte et retire aussi (maquette 28) et y revient.
+        return _retour(request, defaut=reverse("tache_affectations", args=[tache.pk]))
 
     affectations = _affectations_actives(tache)
     disponibles = (

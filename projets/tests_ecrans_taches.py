@@ -51,9 +51,11 @@ class EcransTachesTests(TestCase):
     def test_nouvelle_sous_tache(self):
         self.client.force_login(self.gestionnaire)
         reponse = self.client.get(reverse("tache_creer", args=[self.projet.pk]) + f"?parent={self.parent.pk}")
-        self.assertContains(reponse, "Nouvelle sous-tâche")
-        self.assertContains(reponse, "Sous-tâche de « Développement »")
-        self.assertContains(reponse, "Créer la sous-tâche")
+        # PNG 27 : le lot parent est choisi dans la liste « Lot parent », déjà positionné sur la tâche de l'adresse.
+        self.assertContains(reponse, "Nouvelle tâche")
+        self.assertContains(reponse, f'<option value="{self.parent.pk}"')
+        self.assertRegex(reponse.content.decode(), rf'<option value="{self.parent.pk}"[^>]* selected>')
+        self.assertContains(reponse, "Créer la tâche")
 
     def test_fiche_pour_le_gestionnaire(self):
         self.client.force_login(self.gestionnaire)
@@ -69,7 +71,7 @@ class EcransTachesTests(TestCase):
         reponse = self.client.get(reverse("tache_detail", args=[self.tache.pk]))
         self.assertEqual(reponse.status_code, 200)
         self.assertNotContains(reponse, reverse("tache_statut", args=[self.tache.pk]))
-        self.assertContains(reponse, "Seul le gestionnaire du projet peut modifier cette tâche.")
+        self.assertContains(reponse, "Seul le gestionnaire du projet peut modifier cette fiche.")
 
     def test_affectation(self):
         self.client.force_login(self.gestionnaire)
@@ -103,7 +105,7 @@ class EcransTachesTests(TestCase):
         self.assertIn("Écran Demandes", html)
         self.assertIn("Julien Zongo", html)
         self.assertIn("15,5 h", html)
-        self.assertIn("55&nbsp;%", html)  # 15,5 h sur 28 h
+        self.assertIn("· 55 %", html)  # 15,5 h sur 28 h
 
     def test_affectation_avec_les_donnees_de_A2(self):
         autre = Utilisateur.objects.create_user(
