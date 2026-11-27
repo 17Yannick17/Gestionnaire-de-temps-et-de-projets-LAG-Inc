@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load static heures projet_vues %}
+{% comment %}
+  Écran 42 · Modifier le projet (US-05, US-06), PNG « 42 Modifier le projet » de la maquette v3.
+  Route projet_modifier (GET : formulaire prérempli ; POST : enregistre, puis retour à l'arborescence avec un message).
+  Réservé au gestionnaire responsable du projet (US-66).
+  Contexte :
+    projet    Projet modifié (code, gestionnaire)
+    form      champs titre, description, statut, heures_estimees_totales, date_debut, date_echeance
+    contenu   dict : taches (nombre de tâches et sous-tâches), heures_saisies (Decimal), developpeurs (nombre de
+              développeurs affectés), feuilles_approuvees (nombre de feuilles approuvées, donc verrouillées)
+  Le code du projet est affiché, jamais envoyé : il ne peut pas être modifié.
+  ?etat=TERMINE (bouton « Passer à Terminé » de l'écran 43) présélectionne l'état Terminé ; il faut encore enregistrer.
+  Le bloc modale reçoit les fenêtres 43 et 44 (gabarit projets/projet_supprimer.html).
+{% endcomment %}
+
+{% block titre_onglet %}Modifier le projet · {{ projet.code_projet }}{% endblock %}
+{% block head %}
+  <link href="{% static 'css/projet_vues.css' %}" rel="stylesheet">
+  <link href="{% static 'css/projets.css' %}" rel="stylesheet">
+  <link href="{% static 'css/projet_modifier.css' %}" rel="stylesheet">
+{% endblock %}
+{% block surtitre %}
+  <nav class="lag-fil-projet" aria-label="Fil d'Ariane">
+    <a href="{% url 'projets_liste' %}">Projets</a>
+    <span aria-hidden="true">/</span>
+    <a href="{% url 'projet_arborescence' projet.pk %}">{{ projet.code_projet }}</a>
+    <span aria-hidden="true">/</span>
+    <span class="lag-fil-projet__courant" aria-current="page">Modifier</span>
+  </nav>
+{% endblock %}
+{% block titre %}Modifier le projet{% endblock %}
+{% block sous_titre %}{{ projet.code_projet }} · seul le gestionnaire responsable peut modifier ces informations.{% endblock %}
+{% block actions %}
+  <a class="lag-bouton-clair" href="{% url 'projet_arborescence' projet.pk %}">Annuler</a>
+  <button class="lag-bouton-clair" type="submit" form="formulaire-projet">Enregistrer</button>
+{% endblock %}
+
+{% block contenu %}
+{% url "projet_modifier" projet.pk as u_modifier %}
+{% url "projet_supprimer" projet.pk as u_supprimer %}
+{% if request.GET.etat == "TERMINE" and not form.is_bound %}{% with "TERMINE" as etat_choisi %}{% include "projets/partials/projet_modifier_formulaire.html" %}{% endwith %}{% else %}{% with form.statut.value as etat_choisi %}{% include "projets/partials/projet_modifier_formulaire.html" %}{% endwith %}{% endif %}
+
+{# Fenêtres 43 et 44, ouvertes par-dessus le formulaire (gabarit projets/projet_supprimer.html). #}
+{% block modale %}{% endblock %}
+{% endblock %}
+
+{% block scripts %}<script src="{% static 'js/projet_modifier.js' %}" defer></script>{% endblock %}

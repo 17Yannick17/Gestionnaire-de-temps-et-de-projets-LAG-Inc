@@ -1,0 +1,8 @@
+{% load heures %}
+{# Quatre lignes « Contenu du projet » des écrans 42 à 44. Reçoit contenu (dict) et classe (classe CSS de la liste). #}
+<dl class="{{ classe }}">
+  <div><dt>Tâches et sous-tâches</dt><dd>{{ contenu.taches|default:0 }}</dd></div>
+  <div><dt>Heures saisies</dt><dd>{{ contenu.heures_saisies|default:0|heures }} h</dd></div>
+  <div><dt>Développeurs affectés</dt><dd>{{ contenu.developpeurs|default:0 }}</dd></div>
+  <div><dt>Feuilles approuvées</dt><dd>{% if contenu.feuilles_approuvees %}Oui, verrouillées{% else %}Aucune{% endif %}</dd></div>
+</dl>

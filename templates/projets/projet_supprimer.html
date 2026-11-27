@@ -1,0 +1,52 @@
+{% extends "projets/projet_modifier.html" %}
+{% comment %}
+  Écrans 43 · Suppression refusée et 44 · Suppression de projet (US-07, US-65), PNG 43 et 44 de la maquette v3.
+  Route projet_supprimer (GET : confirmation par-dessus l'écran 42 ; POST : supprime si c'est permis, puis retour
+  à la liste des projets avec un message). Réservé au gestionnaire responsable du projet.
+  Contexte : celui de l'écran 42 (projet, form, contenu), plus motif_refus (texte de la règle qui interdit la
+  suppression, vide si elle est permise : écran 43 si non vide, écran 44 sinon).
+  « Passer à Terminé » ramène à l'écran 42 avec l'état Terminé coché (?etat=TERMINE) : rien n'est enregistré
+  avant « Enregistrer », comme sur la maquette.
+{% endcomment %}
+
+{% block titre_onglet %}Supprimer le projet · {{ projet.code_projet }}{% endblock %}
+
+{% block modale %}
+{% url "projet_modifier" projet.pk as u_retour %}
+<div class="lag-pm-fond" data-fond-modale aria-hidden="true"></div>
+<dialog class="lag-pm-dialogue" open aria-modal="true" aria-labelledby="titre-modale" data-modale-serveur data-retour="{{ u_retour }}">
+  <div class="lag-pm-dialogue__titre-ligne">
+    <span class="lag-pm-dialogue__icone" aria-hidden="true"><svg width="16" height="18" viewBox="0 0 16 18" focusable="false"><path d="M2 4.5h12M6 4.5V3a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v1.5M3.5 4.5l.8 10.2a1.5 1.5 0 0 0 1.5 1.3h4.4a1.5 1.5 0 0 0 1.5-1.3l.8-10.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+    <h2 class="lag-pm-dialogue__titre" id="titre-modale">Supprimer le projet {{ projet.code_projet }} ?</h2>
+  </div>
+
+  <div class="lag-pm-dialogue__projet">
+    <strong>{{ projet.titre }}</strong>
+    <span>Gestionnaire : {{ projet.gestionnaire.get_full_name|default:projet.gestionnaire.email }}</span>
+  </div>
+
+  {% include "projets/partials/contenu_projet.html" with classe="lag-pm-dialogue__faits" %}
+
+  {% if motif_refus %}
+    {# Écran 43 : le projet contient des heures à conserver ; il peut passer à l'état Terminé. #}
+    <div class="lag-pm-dialogue__alerte" role="alert">
+      <span class="lag-pm-dialogue__alerte-icone" aria-hidden="true">!</span>
+      <span><strong>Suppression impossible.</strong> {{ motif_refus }}</span>
+    </div>
+    <div class="lag-pm-dialogue__boutons">
+      <a class="lag-bouton-secondaire" href="{{ u_retour }}" data-fermer-modale>Fermer</a>
+      {% if projet.statut != "TERMINE" %}<a class="lag-bouton-orange" href="{{ u_retour }}?etat=TERMINE">Passer à Terminé</a>{% endif %}
+    </div>
+  {% else %}
+    {# Écran 44 : ni tâche ni heure saisie, la suppression est permise. #}
+    <p class="lag-pm-dialogue__texte">Ce projet ne contient ni tâche ni heure saisie. Sa suppression est définitive et ne peut pas être annulée.</p>
+    <form method="post" action="{% url 'projet_supprimer' projet.pk %}">
+      {% csrf_token %}
+      <div class="lag-pm-dialogue__boutons">
+        <a class="lag-bouton-secondaire" href="{{ u_retour }}" data-fermer-modale>Annuler</a>
+        <button class="lag-bouton-rouge" type="submit">Supprimer le projet</button>
+      </div>
+    </form>
+  {% endif %}
+</dialog>
+{% endblock %}
