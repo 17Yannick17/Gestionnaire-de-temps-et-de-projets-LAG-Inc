@@ -267,3 +267,48 @@ button.lag-adm-action:hover {
     width: 100%;
   }
 }
+
+/* Écran 20 après l'envoi : lien de réinitialisation à transmettre (décision D2 du Sprint 5) */
+.lag-cpt-lien {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.lag-cpt-lien__libelle {
+  font: 600 14px/1.4 var(--lag-police-texte);
+  color: var(--lag-texte);
+}
+
+.lag-cpt-lien__ligne {
+  display: flex;
+  gap: 8px;
+}
+
+.lag-cpt-lien__champ {
+  flex: 1;
+  min-width: 0;
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 13px;
+  background: var(--lag-fond);
+}
+
+.lag-cpt-lien__copier {
+  flex: none;
+}
+
+.lag-cpt-lien__copier[hidden] {
+  display: none;
+}
+
+.lag-cpt-lien__etat {
+  margin: 0;
+  min-height: 1.5em;
+  font: 600 14px/1.5 var(--lag-police-texte);
+  color: var(--lag-primaire);
+}
+
+.lag-cpt-lien__etat:empty {
+  min-height: 0;
+}

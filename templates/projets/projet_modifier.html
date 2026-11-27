@@ -3,10 +3,11 @@
 {% comment %}
   Écran 42 · Modifier le projet (US-05, US-06), PNG « 42 Modifier le projet » de la maquette v3.
   Route projet_modifier (GET : formulaire prérempli ; POST : enregistre, puis retour à l'arborescence avec un message).
-  Réservé au gestionnaire responsable du projet (US-66).
+  Réservé au gestionnaire responsable du projet (US-66) et, depuis la décision D9, à l'administrateur.
   Contexte :
     projet    Projet modifié (code, gestionnaire)
-    form      champs titre, description, statut, heures_estimees_totales, date_debut, date_echeance
+    form      champs titre, description, statut, heures_estimees_totales, date_debut, date_echeance ;
+              plus gestionnaire (ModelChoiceField des gestionnaires actifs) seulement pour l'administrateur (décision D9)
     contenu   dict : taches (nombre de tâches et sous-tâches), heures_saisies (Decimal), developpeurs (nombre de
               développeurs affectés), feuilles_approuvees (nombre de feuilles approuvées, donc verrouillées)
   Le code du projet est affiché, jamais envoyé : il ne peut pas être modifié.
@@ -30,7 +31,7 @@
   </nav>
 {% endblock %}
 {% block titre %}Modifier le projet{% endblock %}
-{% block sous_titre %}{{ projet.code_projet }} · seul le gestionnaire responsable peut modifier ces informations.{% endblock %}
+{% block sous_titre %}{{ projet.code_projet }} · {% if form.gestionnaire %}en tant qu'administrateur, vous pouvez aussi changer le gestionnaire responsable.{% else %}seul le gestionnaire responsable peut modifier ces informations.{% endif %}{% endblock %}
 {% block actions %}
   <a class="lag-bouton-clair" href="{% url 'projet_arborescence' projet.pk %}">Annuler</a>
   <button class="lag-bouton-clair" type="submit" form="formulaire-projet">Enregistrer</button>

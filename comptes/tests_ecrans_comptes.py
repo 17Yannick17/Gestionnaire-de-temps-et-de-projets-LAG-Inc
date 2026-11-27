@@ -21,7 +21,7 @@ from django.urls import path, reverse
 from config.urls import urlpatterns as routes_depot
 
 from .models import Role, Utilisateur
-from .templatetags.roles import de_nom
+from .templatetags.roles import de_nom, jours_lien_reinitialisation
 
 MOT_DE_PASSE_TEST = "motdepasse-test-j1"
 
@@ -117,15 +117,45 @@ class EcransComptesTests(TestCase):
         html = self.ecran("comptes/compte_mot_de_passe.html", cible=self.julien)
         self.assertIn("Réinitialiser le mot de passe de Julien Zongo ?", html)
         self.assertIn("julien.zongo@lag.example · Développeur", html)
-        self.assertIn("Un lien de réinitialisation est envoyé à <strong>julien.zongo@lag.example</strong>.", html)
+        # Décision D2 : pas de courriel, le lien est créé puis transmis par l'administrateur.
+        self.assertIn("Un lien de réinitialisation est créé pour <strong>julien.zongo@lag.example</strong>. "
+                      "Vous le transmettez à la personne, qui y choisit elle-même son nouveau mot de passe.", html)
+        self.assertNotIn("envoyé à", html)
         self.assertIn("L'ancien mot de passe cesse de fonctionner immédiatement.", html)
         self.assertIn("seul leur hachage est enregistré.", html)
         self.assertEqual(html.count('class="lag-cpt-etapes__numero"'), 3)
-        self.assertIn(">Réinitialiser et envoyer le lien</button>", html)
+        self.assertIn(">Réinitialiser et afficher le lien</button>", html)
+        self.assertNotIn("data-lien-a-copier", html)
         # Ni le mot de passe ni son hachage ne sont envoyés au navigateur (US-57).
         self.assertNotIn(MOT_DE_PASSE_TEST, html)
         self.assertNotIn(self.julien.password, html)
         self.assertNotIn("pbkdf2", html)
+
+    def test_20_lien_affiche_apres_l_envoi(self):
+        lien = "http://testserver/comptes/reinitialiser/Mw/cb1z9x-0123456789abcdef/"
+        html = self.ecran("comptes/compte_mot_de_passe.html", cible=self.julien, lien_reinitialisation=lien)
+        self.assertIn('id="titre-modale">Lien de réinitialisation créé</h2>', html)
+        self.assertIn("julien.zongo@lag.example · Développeur", html)
+        self.assertIn('for="lien-reinitialisation">Lien à transmettre à Julien Zongo</label>', html)
+        self.assertIn(f'value="{lien}" readonly aria-describedby="aide-lien" data-lien-a-copier>', html)
+        # « Copier » n'apparaît qu'avec JavaScript ; l'état de la copie est annoncé aux lecteurs d'écran.
+        self.assertIn('type="button" data-copier-lien hidden>Copier</button>', html)
+        self.assertIn('role="status" data-etat-copie>', html)
+        self.assertIn("Il ne sert qu'une seule fois et expire dans 3 jours.", html)
+        self.assertIn("L'ancien mot de passe ne fonctionne déjà plus.", html)
+        self.assertIn("(8 caractères au moins)", html)
+        self.assertIn(f'<a class="lag-bouton-orange" href="{reverse("compte_creer")}" data-fermer-modale>Terminer</a>', html)
+        # Plus de formulaire : un second envoi créerait un autre lien.
+        self.assertNotIn('<form method="post">', html.split('id="titre-modale"')[1])
+        self.assertNotIn("Réinitialiser et afficher le lien", html)
+        self.assertNotIn(MOT_DE_PASSE_TEST, html)
+        self.assertNotIn(self.julien.password, html)
+
+    @override_settings(PASSWORD_RESET_TIMEOUT=60 * 60 * 24)
+    def test_20_duree_du_lien_au_singulier(self):
+        html = self.ecran("comptes/compte_mot_de_passe.html", cible=self.arda, lien_reinitialisation="http://testserver/x/")
+        self.assertIn("expire dans 1 jour.", html)
+        self.assertIn("Lien à transmettre à Arda Guler", html)
 
     # ----- Écran 21 · Suppression de compte -----
 
@@ -195,6 +225,11 @@ class EcransComptesTests(TestCase):
 
 
 class OutilsComptesTests(TestCase):
+    def test_jours_lien_reinitialisation(self):
+        self.assertEqual(jours_lien_reinitialisation(), 3)  # réglage par défaut de Django
+        with self.settings(PASSWORD_RESET_TIMEOUT=3600):
+            self.assertEqual(jours_lien_reinitialisation(), 1)
+
     def test_de_nom_elide_devant_une_voyelle(self):
         self.assertEqual(de_nom("Arda Guler"), "d'Arda Guler")
         self.assertEqual(de_nom("Oussama Jebbar"), "d'Oussama Jebbar")

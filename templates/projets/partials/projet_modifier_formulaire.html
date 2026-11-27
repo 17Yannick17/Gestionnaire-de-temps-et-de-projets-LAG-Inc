@@ -50,6 +50,22 @@
                   {% if form.description.errors %}aria-invalid="true" aria-describedby="erreur-description"{% endif %}>{{ form.description.value|default_if_none:'' }}</textarea>
         {% for erreur in form.description.errors %}<p class="lag-erreur-champ" id="erreur-description">{{ erreur }}</p>{% endfor %}
       </div>
+      {% if form.gestionnaire %}
+        {# Décision D9 du Sprint 5, écran 42b de la maquette : le formulaire n'a ce champ que pour l'administrateur (la vue vérifie le droit). #}
+        {% with champ=form.gestionnaire %}
+        <div class="lag-groupe">
+          <label class="lag-libelle" for="{{ champ.id_for_label }}">Gestionnaire responsable <span aria-hidden="true">*</span></label>
+          <select class="lag-champ{% if champ.errors %} lag-champ--erreur{% endif %}" id="{{ champ.id_for_label }}" name="{{ champ.html_name }}" required
+                  aria-describedby="{% if champ.errors %}erreur-gestionnaire {% endif %}aide-gestionnaire"{% if champ.errors %} aria-invalid="true"{% endif %}>
+            {% for personne in champ.field.queryset %}
+              <option value="{{ personne.pk }}"{% if personne.pk|stringformat:'s' == champ.value|stringformat:'s' %} selected{% endif %}>{{ personne.get_full_name|default:personne.email }}</option>
+            {% endfor %}
+          </select>
+          {% for erreur in champ.errors %}<p class="lag-erreur-champ" id="erreur-gestionnaire" role="alert">{{ erreur }}</p>{% endfor %}
+          <p class="lag-np__aide" id="aide-gestionnaire">Réservé à l'administrateur. Réaffectez les projets d'un gestionnaire avant de le désactiver ou de changer son rôle.</p>
+        </div>
+        {% endwith %}
+      {% endif %}
     </fieldset>
 
     {# 2. État et budget #}

@@ -11,6 +11,7 @@ Utilisation dans un gabarit :
 """
 
 from django import template
+from django.conf import settings
 
 register = template.Library()
 
@@ -40,3 +41,12 @@ def de_nom(nom):
     if nom[:1].lower() in VOYELLES:
         return f"d'{nom}"
     return f"de {nom}"
+
+
+@register.simple_tag
+def jours_lien_reinitialisation():
+    """
+    Durée de validité d'un lien de réinitialisation, en jours entiers (écran 20, décision D2 du Sprint 5).
+    Lue dans le réglage PASSWORD_RESET_TIMEOUT de Django (3 jours par défaut) ; au moins 1.
+    """
+    return max(1, int(settings.PASSWORD_RESET_TIMEOUT) // 86400)
