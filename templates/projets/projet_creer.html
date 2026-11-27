@@ -5,14 +5,17 @@
   Vue projets.views.projet_creer, variable « form » (ProjetForm, contrat C0, section 5) :
   code_projet, titre, description, date_debut, date_echeance, heures_estimees_totales.
   Le gestionnaire du projet est toujours l'utilisateur connecté : il est affiché, jamais envoyé.
-  La section « Modèle » de la maquette viendra avec les modèles de projet : le panneau de droite montre
-  donc la variante « Aucun modèle choisi ».
+  Section 4 « Modèle (facultatif) » (carte J3 du Sprint 5, US-19, US-22, US-23) : liste « modele » (identifiant d'un
+  modèle, ou vide) et case « enregistrer_modele ». Contexte en plus : modeles (modèles de projets, comme l'écran 24).
+  Le modèle est présélectionné par ?modele=<id> (bouton « Créer un projet » de l'écran 24) ou par la valeur envoyée.
+  Le panneau de droite montre l'aperçu du modèle choisi ; static/js/modeles.js le met à jour quand le choix change.
 {% endcomment %}
 
 {% block titre_onglet %}Nouveau projet{% endblock %}
 {% block head %}
   <link href="{% static 'css/projet_vues.css' %}" rel="stylesheet">
   <link href="{% static 'css/projets.css' %}" rel="stylesheet">
+  <link href="{% static 'css/modeles.css' %}" rel="stylesheet">
 {% endblock %}
 {% block surtitre %}
   <nav class="lag-fil-projet" aria-label="Fil d'Ariane">
@@ -29,6 +32,7 @@
 {% endblock %}
 
 {% block contenu %}
+{% firstof request.POST.modele request.GET.modele as modele_demande %}
 <div class="lag-np">
   <form class="lag-carte lag-np__formulaire" id="formulaire-projet" method="post" action="{% url 'projet_creer' %}" novalidate aria-labelledby="titre-nouveau-projet">
     {% csrf_token %}
@@ -115,6 +119,24 @@
       </div>
     </fieldset>
 
+    {# 4. Modèle (facultatif) #}
+    <fieldset class="lag-np__section">
+      <legend class="lag-np__legende"><span class="lag-np__numero" aria-hidden="true">4</span><span>Modèle <span class="lag-np__facultatif">(facultatif)</span></span></legend>
+      <div class="lag-groupe lag-np__modele">
+        <label class="lag-libelle" for="id_modele">Créer à partir d'un modèle</label>
+        <select class="lag-champ" id="id_modele" name="modele" data-choix-modele>
+          <option value="">Aucun modèle</option>
+          {% for modele in modeles %}
+            <option value="{{ modele.pk }}"{% if modele.pk|stringformat:"d" == modele_demande %} selected{% endif %}>{{ modele.code_projet }} · {{ modele.titre }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <label class="lag-np__case">
+        <input type="checkbox" name="enregistrer_modele" value="1"{% if request.POST.enregistrer_modele %} checked{% endif %}>
+        Enregistrer aussi ce projet comme modèle
+      </label>
+    </fieldset>
+
     <div class="lag-np__pied">
       <a class="lag-bouton-secondaire" href="{% url 'projets_liste' %}">Annuler</a>
       <button class="lag-bouton-orange" type="submit">Créer le projet</button>
@@ -122,17 +144,43 @@
   </form>
 
   <aside class="lag-np__cote" aria-label="Structure du projet">
-    <section class="lag-np__apercu">
-      <h2 class="lag-np__apercu-titre">Aperçu du modèle</h2>
-      <div class="lag-np__apercu-carte">
-        <p class="lag-np__apercu-nom">Aucun modèle choisi</p>
-        <p class="lag-np__apercu-texte">Le projet démarre sans tâche, au statut Actif. Vous les ajouterez ensuite dans l'arborescence.</p>
+    <section class="lag-np__apercu" aria-label="Aperçu du modèle">
+      {# Un bloc par modèle, plus « Aucun modèle choisi » : seul celui du modèle choisi est visible (modeles.js suit la liste). #}
+      {% for modele in modeles %}
+        {% with structure=modele|structure_modele %}
+        <div class="lag-np__apercu-bloc" data-apercu-modele="{{ modele.pk }}"{% if modele.pk|stringformat:"d" != modele_demande %} hidden{% endif %}>
+          <div class="lag-np__apercu-entete">
+            <h2 class="lag-np__apercu-titre">Aperçu du modèle</h2>
+            <span class="lag-mod-apercu__code">{{ modele.code_projet }}</span>
+          </div>
+          <div class="lag-np__apercu-carte">
+            <p class="lag-np__apercu-nom">{{ modele.titre }}</p>
+            {% if structure.lignes %}
+              {% include "projets/partials/arbre_modele.html" %}
+            {% else %}
+              <p class="lag-np__apercu-texte">La structure complète du modèle est copiée à la création du projet.</p>
+            {% endif %}
+            <p class="lag-np__apercu-meta">{{ structure.nombre }} tâche{% if structure.nombre > 1 %}s{% endif %} · {{ structure.niveaux }} niveau{% if structure.niveaux > 1 %}x{% endif %} · estimations reprises du modèle</p>
+          </div>
+        </div>
+        {% endwith %}
+      {% endfor %}
+      <div class="lag-np__apercu-bloc" data-apercu-modele=""{% if modele_demande %}{% for modele in modeles %}{% if modele.pk|stringformat:"d" == modele_demande %} hidden{% endif %}{% endfor %}{% endif %}>
+        <div class="lag-np__apercu-entete">
+          <h2 class="lag-np__apercu-titre">Aperçu du modèle</h2>
+        </div>
+        <div class="lag-np__apercu-carte">
+          <p class="lag-np__apercu-nom">Aucun modèle choisi</p>
+          <p class="lag-np__apercu-texte">Le projet démarre sans tâche. Vous les ajouterez ensuite dans l'arborescence.</p>
+        </div>
       </div>
     </section>
     <p class="lag-np__info">
       <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"></circle><path d="M8 7v4M8 4.6v.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg>
-      <span><strong>Budget d'heures.</strong> Total estimé pour tout le projet ; le tableau de bord compare ensuite les heures saisies à ce budget.</span>
+      <span><strong>Copie indépendante.</strong> La structure de tâches est copiée dans le nouveau projet. Celui-ci reçoit son propre code et n'est plus lié au modèle.</span>
     </p>
   </aside>
 </div>
 {% endblock %}
+
+{% block scripts %}<script src="{% static 'js/modeles.js' %}" defer></script>{% endblock %}

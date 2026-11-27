@@ -7,6 +7,7 @@ Utilisation dans un gabarit : {% load projet_vues %}
   {{ colonne.taches|totaux }}    {"reel", "estime", "pourcent"} d'une liste de tâches
   {{ projet|equipe }}            gestionnaire puis développeurs affectés à une tâche du projet
   {{ compte|initiales }}         « JZ » ; {{ compte|nom_court }} « Julien Z. »
+  {{ modele|structure_modele }}  arbre d'un modèle de projet (lignes, nombre, niveaux), écrans 24 et 25
 
 Si la vue (carte A2) annote déjà tache.heures_saisies ou précharge les affectations, ces valeurs sont reprises :
 sinon, chaque filtre lit la base (une requête par tâche, sans conséquence pour la taille des projets du cours).
@@ -127,6 +128,29 @@ def kanban_maquette(colonnes):
         resultat.append(type("Colonne", (), {"code": colonne.code, "libelle": colonne.libelle,
                                              "taches": sorted(feuilles, key=cle)}))
     return resultat
+
+
+@register.filter
+def structure_modele(projet):
+    """
+    Structure de tâches d'un modèle de projet (maquette v3, écrans 24 et 25, carte J3 du Sprint 5), dans l'ordre WBS :
+    {"lignes": [{"code", "nom", "niveau", "libelle"}], "nombre": nombre de tâches, "niveaux": profondeur}.
+    Libellé comme la maquette : « 1 · Analyse » pour un lot de premier niveau, « 1.1 Ateliers client » ensuite.
+    """
+    from projets.models import Tache
+
+    codes = codes_wbs(projet)
+    noms = dict(Tache.objects.filter(projet=projet).values_list("pk", "nom_tache"))
+    lignes = []
+    for pk, code in sorted(codes.items(), key=lambda paire: [int(n) for n in paire[1].split(".")]):
+        niveau = code.count(".")
+        separateur = " · " if niveau == 0 else " "
+        lignes.append({"code": code, "nom": noms.get(pk, ""), "niveau": niveau, "libelle": f"{code}{separateur}{noms.get(pk, '')}"})
+    return {
+        "lignes": lignes,
+        "nombre": len(lignes),
+        "niveaux": max((ligne["niveau"] for ligne in lignes), default=-1) + 1,
+    }
 
 
 @register.filter

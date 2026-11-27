@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% load static projet_vues %}
+{% comment %}
+  Écran 24 · Modèles (US-20, US-21, US-24), PNG « 24 Modèles » de la maquette v3 (la liste est floue sur le PNG :
+  textes et mesures pris dans la source de la maquette).
+  Route modeles_liste (GET). Réservé aux gestionnaires.
+  Contexte :
+    modeles         modèles de projets (Projet avec est_template=True), avec leur gestionnaire (« créé par »)
+    modele_choisi   modèle montré dans l'aperçu (?modele=<id>, sinon le premier ; None s'il n'y a aucun modèle)
+  Chaque modèle : code_projet (« MOD-WEB »), titre, gestionnaire. La structure vient du filtre structure_modele.
+  « Supprimer » seulement pour ses propres modèles ; les autres sont en « Lecture seule ».
+  « Créer un projet » ouvre l'écran 25 avec ce modèle déjà choisi (?modele=<id>).
+  Le bloc modale reçoit la fenêtre de suppression (gabarit projets/modele_supprimer.html).
+{% endcomment %}
+
+{% block titre_onglet %}Modèles de projets{% endblock %}
+{% block head %}
+  <link href="{% static 'css/projet_vues.css' %}" rel="stylesheet">
+  <link href="{% static 'css/modeles.css' %}" rel="stylesheet">
+{% endblock %}
+{% block surtitre %}Gestion de projets · {{ modeles|length }} modèle{% if modeles|length > 1 %}s{% endif %}{% endblock %}
+{% block titre %}Modèles de projets{% endblock %}
+{% block sous_titre %}Structures de tâches réutilisables{% endblock %}
+{% block actions %}<a class="lag-bouton-clair" href="{% url 'projet_creer' %}">+ Créer un projet</a>{% endblock %}
+
+{% block contenu %}
+{% url "modeles_liste" as u_modeles %}
+<div class="lag-mod">
+  <section class="lag-carte lag-mod-liste" aria-labelledby="titre-modeles">
+    <div class="lag-mod-liste__entete">
+      <h2 class="lag-mod-liste__titre" id="titre-modeles">Modèles disponibles</h2>
+      <p class="lag-mod-liste__note">Vous pouvez supprimer seulement vos propres modèles.</p>
+    </div>
+    {% if modeles %}
+      <ul class="lag-mod-liste__items">
+        {% for modele in modeles %}
+          {% with structure=modele|structure_modele %}
+          {% url "modele_supprimer" modele.pk as u_supprimer %}
+          <li class="lag-mod-ligne{% if modele == modele_choisi %} lag-mod-ligne--choisie{% endif %}">
+            <span class="lag-mod-code">{{ modele.code_projet }}</span>
+            <div class="lag-mod-ligne__texte">
+              <p class="lag-mod-ligne__nom">{{ modele.titre }}</p>
+              <p class="lag-mod-ligne__meta">
+                <span>{{ structure.nombre }} tâche{% if structure.nombre > 1 %}s{% endif %} · {{ structure.niveaux }} niveau{% if structure.niveaux > 1 %}x{% endif %}</span>
+                <span class="lag-mod-ligne__point" aria-hidden="true">·</span>
+                <span class="lag-mod-ligne__auteur"><span class="lag-avatar lag-avatar--{{ modele.gestionnaire.pk|stringformat:'d'|slice:'-1:' }}" aria-hidden="true">{{ modele.gestionnaire|initiales }}</span><span class="visually-hidden">Créé par </span>{{ modele.gestionnaire.get_full_name }}</span>
+              </p>
+            </div>
+            <div class="lag-mod-ligne__actions">
+              <a class="lag-mod-action lag-mod-action--apercu" href="{{ u_modeles }}?modele={{ modele.pk }}"{% if modele == modele_choisi %} aria-current="true"{% endif %} aria-label="Voir l'aperçu de {{ modele.code_projet }}">Voir l'aperçu</a>
+              <a class="lag-mod-action lag-mod-action--creer" href="{% url 'projet_creer' %}?modele={{ modele.pk }}" aria-label="Créer un projet avec {{ modele.code_projet }}">Créer un projet</a>
+              {% if modele.gestionnaire_id == user.pk %}
+                {% if u_supprimer %}<a class="lag-mod-action lag-mod-action--supprimer" href="{{ u_supprimer }}" aria-label="Supprimer {{ modele.code_projet }}">Supprimer</a>{% else %}<span class="lag-mod-action lag-mod-action--supprimer" aria-disabled="true" title="Écran à venir">Supprimer</span>{% endif %}
+              {% else %}
+                <span class="lag-mod-lecture">Lecture seule</span>
+              {% endif %}
+            </div>
+          </li>
+          {% endwith %}
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="lag-mod-vide">Cette liste montre d'habitude les modèles de projets. Aucun projet n'a encore été enregistré comme modèle. Ouvrez un projet, puis cliquez sur « Enregistrer comme modèle ».</p>
+    {% endif %}
+  </section>
+
+  <aside class="lag-mod-cote" aria-label="Aperçu du modèle">
+    {% if modele_choisi %}
+      {% with structure=modele_choisi|structure_modele %}
+      <section class="lag-mod-apercu" aria-labelledby="titre-apercu">
+        <div class="lag-mod-apercu__entete">
+          <h2 class="lag-mod-apercu__titre" id="titre-apercu">Aperçu</h2>
+          <span class="lag-mod-apercu__code">{{ modele_choisi.code_projet }}</span>
+        </div>
+        <div class="lag-mod-apercu__carte">
+          <p class="lag-mod-apercu__nom">{{ modele_choisi.titre }}</p>
+          <p class="lag-mod-apercu__auteur">Créé par {{ modele_choisi.gestionnaire.get_full_name }}</p>
+          {% if structure.lignes %}
+            {% include "projets/partials/arbre_modele.html" %}
+          {% else %}
+            <p class="lag-mod-apercu__vide">Ce modèle ne contient aucune tâche.</p>
+          {% endif %}
+          <a class="lag-bouton-secondaire lag-mod-apercu__bouton" href="{% url 'projet_creer' %}?modele={{ modele_choisi.pk }}">Créer un projet avec ce modèle</a>
+        </div>
+      </section>
+      {% endwith %}
+    {% endif %}
+  </aside>
+</div>
+
+{# Fenêtre de suppression, ouverte par-dessus la liste (gabarit projets/modele_supprimer.html). #}
+{% block modale %}{% endblock %}
+{% endblock %}
+
+{% block scripts %}<script src="{% static 'js/modeles.js' %}" defer></script>{% endblock %}

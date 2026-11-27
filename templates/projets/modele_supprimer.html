@@ -1,0 +1,39 @@
+{% extends "projets/modeles.html" %}
+{% comment %}
+  Écran 24 · Supprimer un modèle (US-24), fenêtre nette du PNG « 24 Modèles » de la maquette v3.
+  Route modele_supprimer (GET : fenêtre par-dessus la liste ; POST : supprime si le champ « code » correspond exactement
+  au code du modèle, puis retour à la liste avec un message). Seul le gestionnaire qui a créé le modèle peut le supprimer.
+  Contexte : celui de l'écran 24 (modeles, modele_choisi), plus modele (le modèle à supprimer) et, après un POST refusé,
+  erreur_code (texte de l'erreur).
+  static/js/modeles.js garde le bouton désactivé tant que le code saisi ne correspond pas ; le serveur vérifie aussi.
+{% endcomment %}
+
+{% block titre_onglet %}Supprimer le modèle {{ modele.code_projet }}{% endblock %}
+
+{% block modale %}
+{% url "modeles_liste" as u_retour %}
+<div class="lag-mod-fond" data-fond-modale aria-hidden="true"></div>
+<dialog class="lag-mod-dialogue" open aria-modal="true" aria-labelledby="titre-modale" aria-describedby="texte-modale" data-modale-serveur data-retour="{{ u_retour }}">
+  <form method="post" action="{% url 'modele_supprimer' modele.pk %}" novalidate data-confirmer-code="{{ modele.code_projet }}">
+    {% csrf_token %}
+    <div class="lag-mod-dialogue__titre-ligne">
+      <span class="lag-mod-dialogue__icone" aria-hidden="true"><svg width="16" height="18" viewBox="0 0 16 18" focusable="false"><path d="M2 4.5h12M6 4.5V3a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v1.5M3.5 4.5l.8 10.2a1.5 1.5 0 0 0 1.5 1.3h4.4a1.5 1.5 0 0 0 1.5-1.3l.8-10.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+      <h2 class="lag-mod-dialogue__titre" id="titre-modale">Supprimer le modèle <span class="lag-mod-insecable">{{ modele.code_projet }}</span> ?</h2>
+    </div>
+    <p class="lag-mod-dialogue__texte" id="texte-modale">Cette action est définitive et ne peut pas être annulée. Les projets déjà créés à partir de ce modèle ne sont pas modifiés.</p>
+
+    <div class="lag-mod-dialogue__champ">
+      <label class="lag-libelle" for="code-confirmation">Pour confirmer, saisissez le code du modèle : <strong class="lag-mod-dialogue__code">{{ modele.code_projet }}</strong></label>
+      <input class="lag-champ lag-mod-dialogue__saisie{% if erreur_code %} lag-champ--erreur{% endif %}" id="code-confirmation" name="code" type="text" autocomplete="off" spellcheck="false" required
+             aria-describedby="{% if erreur_code %}erreur-code {% endif %}aide-code"{% if erreur_code %} aria-invalid="true"{% endif %}>
+      {% if erreur_code %}<p class="lag-erreur-champ" id="erreur-code" role="alert">{{ erreur_code }}</p>{% endif %}
+      <p class="lag-mod-dialogue__aide" id="aide-code">Le bouton de suppression s'active seulement si le code saisi correspond exactement.</p>
+    </div>
+
+    <div class="lag-mod-dialogue__boutons">
+      <a class="lag-bouton-secondaire" href="{{ u_retour }}" data-fermer-modale>Annuler</a>
+      <button class="lag-bouton-rouge lag-mod-dialogue__supprimer" type="submit" data-bouton-supprimer>Supprimer définitivement</button>
+    </div>
+  </form>
+</dialog>
+{% endblock %}

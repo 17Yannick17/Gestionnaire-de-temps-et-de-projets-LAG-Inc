@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load static %}
+{% comment %}
+  Enregistrer un projet comme modèle (US-19, carte J3 du Sprint 5). Pas de PNG dans la maquette.
+  Route projet_modele (GET : ce formulaire ; POST : crée le modèle, puis retour à l'écran 24 avec un message).
+  Réservé au gestionnaire du projet. Contexte : projet et, après un envoi refusé, form (code_projet, titre).
+  Dans l'arborescence, le même formulaire s'ouvre en fenêtre (static/js/modeles.js) : cette page sert sans JavaScript,
+  ou quand le serveur renvoie le formulaire avec ses erreurs.
+{% endcomment %}
+
+{% block titre_onglet %}Enregistrer comme modèle · {{ projet.code_projet }}{% endblock %}
+{% block head %}
+  <link href="{% static 'css/projet_vues.css' %}" rel="stylesheet">
+  <link href="{% static 'css/modeles.css' %}" rel="stylesheet">
+{% endblock %}
+{% block surtitre %}
+  <nav class="lag-fil-projet" aria-label="Fil d'Ariane">
+    <a href="{% url 'projets_liste' %}">Projets</a>
+    <span aria-hidden="true">/</span>
+    <a href="{% url 'projet_arborescence' projet.pk %}">{{ projet.code_projet }}</a>
+    <span aria-hidden="true">/</span>
+    <span class="lag-fil-projet__courant" aria-current="page">Enregistrer comme modèle</span>
+  </nav>
+{% endblock %}
+{% block titre %}Enregistrer comme modèle{% endblock %}
+{% block sous_titre %}{{ projet.code_projet }} · {{ projet.titre }}{% endblock %}
+
+{% block contenu %}
+<section class="lag-carte lag-mod-page" aria-labelledby="titre-enregistrer-modele">
+  {% include "projets/partials/enregistrer_modele.html" %}
+</section>
+{% endblock %}

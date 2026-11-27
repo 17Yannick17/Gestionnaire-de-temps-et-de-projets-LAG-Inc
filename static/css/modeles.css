@@ -1,0 +1,487 @@
+/*
+  Modèles de projets (carte J3 du Sprint 5) : écran 24 (liste, aperçu, suppression), section 4 « Modèle » de l'écran 25
+  et fenêtre « Enregistrer comme modèle » de l'arborescence (sans PNG).
+  Chargé par projets/modeles.html, projets/projet_creer.html (après projets.css), projets/arborescence.html
+  et projets/projet_modele.html. Mesures prises dans la source de la maquette (LAG Maquettes v3.dc.html).
+*/
+
+/* ===== Écran 24 · mise en page ===== */
+.lag-mod {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.lag-mod-liste {
+  flex: 999 1 620px;
+  min-width: 0;
+}
+
+.lag-mod-cote {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+/* ===== Écran 24 · liste des modèles ===== */
+.lag-mod-liste__entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 24px 24px 16px;
+}
+
+.lag-mod-liste__titre {
+  margin: 0;
+  font: 600 16px var(--lag-police-texte);
+  letter-spacing: -.01em;
+  color: var(--lag-texte);
+}
+
+.lag-mod-liste__note {
+  margin: 0;
+  font-size: 14px;
+  color: var(--lag-texte-2);
+}
+
+.lag-mod-liste__items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lag-mod-ligne {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 24px;
+  border-top: 1px solid var(--lag-separateur);
+}
+
+.lag-mod-ligne--choisie {
+  background: var(--lag-bandeau);
+}
+
+/* Code du modèle, en police à chasse fixe (« MOD-WEB ») */
+.lag-mod-code {
+  flex: none;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: var(--lag-doux);
+  font: 600 14px/1.5 var(--lag-police-mono);
+  color: var(--lag-primaire);
+}
+
+.lag-mod-ligne__texte {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.lag-mod-ligne__nom {
+  margin: 0;
+  font: 600 16px/1.5 var(--lag-police-texte);
+  color: var(--lag-texte);
+}
+
+.lag-mod-ligne__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: var(--lag-texte-2);
+}
+
+.lag-mod-ligne__auteur {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lag-mod-ligne__auteur .lag-avatar {
+  width: 24px;
+  height: 24px;
+  box-shadow: none;
+  font: 700 12px var(--lag-police-texte);
+}
+
+.lag-mod-ligne__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.lag-mod-action {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font: 600 14px var(--lag-police-texte);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.lag-mod-action--apercu {
+  border: 1px solid var(--lag-lisere);
+  background: #fff;
+  color: var(--lag-texte);
+}
+
+.lag-mod-action--apercu:hover,
+.lag-mod-action--apercu[aria-current="true"] {
+  background: var(--lag-bandeau);
+  color: var(--lag-texte);
+}
+
+.lag-mod-action--creer {
+  background: var(--lag-doux);
+  color: #0F5F58;
+}
+
+.lag-mod-action--creer:hover {
+  background: #D5ECE7;
+  color: #0F5F58;
+}
+
+.lag-mod-action--supprimer {
+  color: var(--lag-danger);
+}
+
+a.lag-mod-action--supprimer:hover {
+  background: var(--lag-danger-survol);
+  color: var(--lag-danger);
+}
+
+.lag-mod-action[aria-disabled="true"] {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+.lag-mod-lecture {
+  padding: 0 12px;
+  font: 600 12px var(--lag-police-texte);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--lag-etiquette);
+}
+
+.lag-mod-vide {
+  margin: 0;
+  padding: 32px 24px;
+  border-top: 1px solid var(--lag-separateur);
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: center;
+  color: var(--lag-texte-2);
+}
+
+/* ===== Écran 24 · aperçu (panneau sapin) ===== */
+.lag-mod-apercu {
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--lag-sapin);
+  box-shadow: 0 24px 48px -28px rgba(14, 79, 75, .6);
+}
+
+.lag-mod-apercu__entete,
+.lag-np__apercu-entete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 4px 12px;
+}
+
+.lag-mod-apercu__titre {
+  margin: 0;
+  font: 600 12px var(--lag-police-texte);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--lag-surtitre);
+}
+
+.lag-mod-apercu__code {
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, .12);
+  font: 600 14px/1.5 var(--lag-police-mono);
+  color: #fff;
+}
+
+.lag-mod-apercu__carte {
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--lag-carte);
+}
+
+.lag-mod-apercu__nom {
+  margin: 0;
+  font: 600 16px/1.5 var(--lag-police-texte);
+  letter-spacing: -.01em;
+  color: var(--lag-texte);
+}
+
+.lag-mod-apercu__auteur {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: var(--lag-texte-2);
+}
+
+.lag-mod-apercu__vide {
+  margin: 12px 0 0;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--lag-bandeau);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--lag-texte-info);
+}
+
+.lag-mod-apercu__bouton {
+  width: 100%;
+  margin-top: 16px;
+}
+
+/* Arbre des tâches d'un modèle (écrans 24 et 25) */
+.lag-mod-arbre {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lag-mod-arbre__ligne {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0 4px calc(var(--niveau, 0) * 16px);
+  font: 500 14px/1.5 var(--lag-police-texte);
+  color: var(--lag-texte);
+}
+
+.lag-mod-arbre__ligne::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #9FD3C8;
+}
+
+.lag-mod-arbre__ligne--lot {
+  font-weight: 700;
+}
+
+.lag-mod-arbre__ligne--lot::before {
+  background: var(--lag-primaire);
+}
+
+/* ===== Écran 25 · section 4 « Modèle » et aperçu à droite ===== */
+.lag-np__facultatif {
+  font: 500 14px/1.5 var(--lag-police-texte);
+  color: var(--lag-texte-2);
+}
+
+.lag-np__modele {
+  max-width: 420px;
+}
+
+.lag-np__case {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: fit-content;
+  font-size: 14px;
+  color: var(--lag-texte);
+  cursor: pointer;
+}
+
+.lag-np__case input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--lag-primaire);
+}
+
+.lag-np__apercu-entete .lag-np__apercu-titre {
+  padding: 0;
+}
+
+.lag-np__apercu-bloc[hidden] {
+  display: none;
+}
+
+.lag-np__apercu-meta {
+  margin: 12px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--lag-separateur);
+  font: 500 14px/1.5 var(--lag-police-texte);
+  color: var(--lag-etiquette);
+}
+
+/* ===== Fenêtres : supprimer un modèle (écran 24), enregistrer comme modèle ===== */
+.lag-mod-fond {
+  position: fixed;
+  inset: 0;
+  z-index: 1050;
+  background: rgba(6, 32, 31, .6);
+  backdrop-filter: blur(3px);
+}
+
+.lag-mod-dialogue {
+  width: min(480px, calc(100vw - 32px));
+  max-height: calc(100vh - 64px);
+  margin: 48px auto auto;
+  padding: 24px;
+  overflow-y: auto;
+  border: 0;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 30px 70px rgba(0, 0, 0, .3);
+  color: var(--lag-texte);
+}
+
+.lag-mod-dialogue::backdrop {
+  background: rgba(6, 32, 31, .6);
+  backdrop-filter: blur(3px);
+}
+
+/* Fenêtre ouverte par le serveur, avant JavaScript */
+.lag-mod-dialogue[open]:not(:modal) {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 1051;
+}
+
+.lag-mod-dialogue form {
+  margin: 0;
+}
+
+.lag-mod-dialogue__titre-ligne {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.lag-mod-dialogue__icone {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--lag-danger-survol);
+  color: var(--lag-danger);
+}
+
+.lag-mod-dialogue__icone--modele {
+  background: var(--lag-doux);
+  color: var(--lag-primaire);
+}
+
+.lag-mod-dialogue__titre {
+  margin: 0;
+  font: 700 24px/1.15 var(--lag-police-titre);
+  letter-spacing: -.02em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  color: var(--lag-texte);
+}
+
+.lag-mod-dialogue__texte {
+  margin: 16px 0 0;
+  font: 400 14px/1.5 var(--lag-police-texte);
+  color: var(--lag-texte-2);
+}
+
+.lag-mod-dialogue__champ {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.lag-mod-dialogue__code {
+  font: 600 14px/1.5 var(--lag-police-mono);
+}
+
+.lag-mod-dialogue__saisie {
+  font-weight: 600;
+}
+
+.lag-mod-dialogue__aide {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--lag-texte-2);
+}
+
+.lag-mod-dialogue__boutons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+/* « Supprimer définitivement » reste gris tant que le code saisi ne correspond pas (maquette) */
+.lag-mod-dialogue__supprimer:disabled {
+  background: var(--lag-bandeau-bord);
+  color: var(--lag-texte-2);
+  cursor: not-allowed;
+}
+
+/* Page de secours « Enregistrer comme modèle » (sans JavaScript) */
+.lag-mod-page {
+  max-width: 560px;
+  padding: 24px;
+}
+
+/* ===== Téléphone (375 px) ===== */
+@media (max-width: 479.98px) {
+  /* L'auteur passe à la ligne : le point séparateur resterait seul en fin de ligne */
+  .lag-mod-ligne__point {
+    display: none;
+  }
+
+  .lag-mod-ligne__meta {
+    row-gap: 4px;
+  }
+
+  .lag-mod-liste__entete,
+  .lag-mod-ligne {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+
+  .lag-mod-dialogue {
+    margin-top: 16px;
+    padding: 20px 16px;
+  }
+
+  .lag-mod-dialogue__titre {
+    font-size: 20px;
+  }
+
+  .lag-mod-dialogue__boutons {
+    flex-direction: column-reverse;
+  }
+
+  .lag-mod-dialogue__boutons > * {
+    width: 100%;
+  }
+}
+
+/* Un code (« PRJ-2026-014 », « MOD-WEB ») ne se coupe jamais en fin de ligne */
+.lag-mod-insecable {
+  white-space: nowrap;
+}
