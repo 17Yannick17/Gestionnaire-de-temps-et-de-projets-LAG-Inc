@@ -1,0 +1,54 @@
+{% extends "comptes/modale_compte.html" %}
+{% load roles %}
+{% comment %}
+  Écran 19 · Modifier un compte (US-54), PNG « 19 Modifier un compte » de la maquette v3.
+  Route compte_modifier (GET : fenêtre préremplie ; POST : enregistre, puis retour à la liste avec un message).
+  Contexte : celui de la liste des comptes, plus cible (Utilisateur) et form (champs first_name, last_name, email).
+  Le rôle ne se change pas ici : il se change directement dans la liste (route compte_role).
+{% endcomment %}
+
+{% block titre_onglet %}Modifier le compte · Utilisateurs{% endblock %}
+{% block classe_modale %} lag-cpt-dialogue--large{% endblock %}
+
+{% block corps_modale %}
+<form method="post" novalidate>
+  {% csrf_token %}
+  <div class="lag-adm-dialogue__titre-ligne">
+    <span class="lag-avatar lag-cpt-dialogue__avatar lag-avatar--{{ cible.pk|stringformat:'d'|slice:'-1:' }}" aria-hidden="true">{{ cible.first_name|slice:":1"|upper }}{{ cible.last_name|slice:":1"|upper }}</span>
+    <div>
+      <h2 class="lag-adm-dialogue__titre" id="titre-modale">Modifier le compte</h2>
+      <p class="lag-cpt-dialogue__sous-titre">{{ cible.role|libelle_role }} · le rôle se change directement dans la liste</p>
+    </div>
+  </div>
+
+  {% for erreur in form.non_field_errors %}
+    <p class="lag-erreur-champ lag-cpt-erreur" role="alert">{{ erreur }}</p>
+  {% endfor %}
+
+  <div class="lag-cpt-grille">
+    <div class="lag-cpt-groupe">
+      <label class="lag-libelle" for="{{ form.first_name.id_for_label }}">Prénom *</label>
+      <input class="lag-champ{% if form.first_name.errors %} lag-champ--erreur{% endif %}" id="{{ form.first_name.id_for_label }}" name="{{ form.first_name.html_name }}" type="text" value="{{ form.first_name.value|default_if_none:'' }}" autocomplete="off" required{% if form.first_name.field.max_length %} maxlength="{{ form.first_name.field.max_length }}"{% endif %}{% if form.first_name.errors %} aria-invalid="true" aria-describedby="erreur-prenom"{% endif %}>
+    </div>
+    <div class="lag-cpt-groupe">
+      <label class="lag-libelle" for="{{ form.last_name.id_for_label }}">Nom *</label>
+      <input class="lag-champ{% if form.last_name.errors %} lag-champ--erreur{% endif %}" id="{{ form.last_name.id_for_label }}" name="{{ form.last_name.html_name }}" type="text" value="{{ form.last_name.value|default_if_none:'' }}" autocomplete="off" required{% if form.last_name.field.max_length %} maxlength="{{ form.last_name.field.max_length }}"{% endif %}{% if form.last_name.errors %} aria-invalid="true" aria-describedby="erreur-nom"{% endif %}>
+    </div>
+  </div>
+  {# Comme sur la maquette, les erreurs du prénom et du nom s'affichent sous les deux champs. #}
+  {% for erreur in form.first_name.errors %}<p class="lag-erreur-champ lag-cpt-erreur" id="erreur-prenom" role="alert">{{ erreur }}</p>{% endfor %}
+  {% for erreur in form.last_name.errors %}<p class="lag-erreur-champ lag-cpt-erreur" id="erreur-nom" role="alert">{{ erreur }}</p>{% endfor %}
+
+  <div class="lag-cpt-groupe lag-cpt-groupe--courriel">
+    <label class="lag-libelle" for="{{ form.email.id_for_label }}">Courriel de connexion *</label>
+    <input class="lag-champ{% if form.email.errors %} lag-champ--erreur{% endif %}" id="{{ form.email.id_for_label }}" name="{{ form.email.html_name }}" type="email" value="{{ form.email.value|default_if_none:'' }}" autocomplete="off" required aria-describedby="{% if form.email.errors %}erreur-courriel {% endif %}aide-courriel"{% if form.email.errors %} aria-invalid="true"{% endif %}>
+    {% for erreur in form.email.errors %}<p class="lag-erreur-champ" id="erreur-courriel" role="alert">{{ erreur }}</p>{% endfor %}
+    <p class="lag-cpt-aide" id="aide-courriel">Le nouveau courriel servira à la prochaine connexion.</p>
+  </div>
+
+  <div class="lag-adm-dialogue__boutons">
+    <a class="lag-bouton-secondaire" href="{{ u_liste }}" data-fermer-modale>Annuler</a>
+    <button class="lag-bouton-orange" type="submit">Enregistrer</button>
+  </div>
+</form>
+{% endblock %}

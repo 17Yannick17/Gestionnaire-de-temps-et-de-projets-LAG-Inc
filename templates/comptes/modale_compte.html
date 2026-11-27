@@ -1,0 +1,16 @@
+{% extends "comptes/compte_creer.html" %}
+{% comment %}
+  Squelette commun des fenêtres 19 à 22 (carte J1 du Sprint 5), ouvertes par-dessus l'onglet Comptes de l'écran 12.
+  La vue rend le gabarit de l'écran avec le contexte de la liste (onglet « comptes ») et la variable cible (le compte visé).
+  Sans JavaScript, la fenêtre est déjà ouverte et le fond assombri est un simple calque ; avec static/js/comptes.js,
+  elle devient une vraie fenêtre modale (focus retenu, Échap ou clic sur le fond pour revenir à la liste).
+  Taille et placement d'après la source de la maquette : 500 px de large (520 px pour l'écran 19), 48 px du haut.
+{% endcomment %}
+
+{% block modale %}
+{% url "compte_creer" as u_liste %}
+<div class="lag-cpt-fond" data-fond-modale aria-hidden="true"></div>
+<dialog class="lag-adm-dialogue lag-cpt-dialogue{% block classe_modale %}{% endblock %}" open aria-modal="true" aria-labelledby="titre-modale" data-modale-serveur data-retour="{{ u_liste }}">
+  {% block corps_modale %}{% endblock %}
+</dialog>
+{% endblock %}

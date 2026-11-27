@@ -1,0 +1,59 @@
+{% extends "comptes/modale_compte.html" %}
+{% load roles heures %}
+{% comment %}
+  Écrans 21 · Suppression de compte et 22 · Compte avec historique (US-58), PNG 21 et 22 de la maquette v3.
+  Route compte_supprimer (GET : confirmation ; POST : supprime si c'est permis, puis retour à la liste avec un message).
+  Contexte : celui de la liste des comptes, plus :
+    cible            Utilisateur visé
+    liens            dict : heures_saisies (Decimal), taches_affectees, projets_geres, feuilles_approuvees (entiers)
+    motif_refus      texte de la règle qui interdit la suppression (vide si elle est permise) : écran 22 si non vide
+    peut_desactiver  vrai si « Désactiver le compte » est proposé (compte actif, ni le sien, ni gestionnaire de projets)
+  « Désactiver le compte » envoie un POST à compte_activer (même action que dans la liste).
+{% endcomment %}
+
+{% block titre_onglet %}Supprimer le compte · Utilisateurs{% endblock %}
+
+{% block corps_modale %}
+{% url "compte_supprimer" cible.pk as u_supprimer %}
+{% url "compte_activer" cible.pk as u_activer %}
+<div class="lag-adm-dialogue__titre-ligne">
+  <span class="lag-adm-dialogue__icone lag-adm-dialogue__icone--refus" aria-hidden="true"><svg width="16" height="18" viewBox="0 0 16 18" focusable="false"><path d="M2 4.5h12M6 4.5V3a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v1.5M3.5 4.5l.8 10.2a1.5 1.5 0 0 0 1.5 1.3h4.4a1.5 1.5 0 0 0 1.5-1.3l.8-10.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+  <h2 class="lag-adm-dialogue__titre" id="titre-modale">Supprimer le compte {{ cible.get_full_name|de_nom }} ?</h2>
+</div>
+
+{% include "comptes/partials/carte_compte.html" %}
+
+<dl class="lag-cpt-faits">
+  <div><dt>Heures saisies</dt><dd>{% if liens.heures_saisies %}{{ liens.heures_saisies|heures }} h{% else %}Aucune{% endif %}</dd></div>
+  <div><dt>Tâches affectées</dt><dd>{% if liens.taches_affectees %}{{ liens.taches_affectees }}{% else %}Aucune{% endif %}</dd></div>
+  <div><dt>Projets gérés</dt><dd>{% if liens.projets_geres %}{{ liens.projets_geres }}{% else %}Aucun{% endif %}</dd></div>
+  <div><dt>Feuilles approuvées</dt><dd>{% if liens.feuilles_approuvees %}{{ liens.feuilles_approuvees }}{% else %}Aucune{% endif %}</dd></div>
+</dl>
+
+{% if motif_refus %}
+  {# Écran 22 : la suppression est refusée ; la désactivation est proposée à la place. #}
+  <div class="lag-cpt-alerte" role="alert">
+    <span class="lag-cpt-alerte__icone" aria-hidden="true">!</span>
+    <span><strong>Suppression impossible.</strong> {{ motif_refus }}</span>
+  </div>
+  <div class="lag-adm-dialogue__boutons">
+    <a class="lag-bouton-secondaire" href="{{ u_liste }}" data-fermer-modale>Fermer</a>
+    {% if peut_desactiver and u_activer %}
+      <form method="post" action="{{ u_activer }}">
+        {% csrf_token %}
+        <button class="lag-bouton-orange" type="submit">Désactiver le compte</button>
+      </form>
+    {% endif %}
+  </div>
+{% else %}
+  {# Écran 21 : aucune donnée liée, la suppression est permise. #}
+  <p class="lag-adm-dialogue__texte lag-cpt-texte">Ce compte n'a aucune donnée liée. La suppression est définitive : la personne ne pourra plus se connecter et le compte disparaîtra de la liste.</p>
+  <form method="post" action="{{ u_supprimer }}">
+    {% csrf_token %}
+    <div class="lag-adm-dialogue__boutons">
+      <a class="lag-bouton-secondaire" href="{{ u_liste }}" data-fermer-modale>Annuler</a>
+      <button class="lag-bouton-rouge" type="submit">Supprimer le compte</button>
+    </div>
+  </form>
+{% endif %}
+{% endblock %}

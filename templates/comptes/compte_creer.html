@@ -4,9 +4,11 @@
   Écran Utilisateurs de l'administrateur, d'après les PNG de la maquette v3 : écrans 12 (Comptes), 13 (Demandes),
   14 (Confirmer l'approbation), 15 (Refuser la demande), 16 (Après une décision), 17 (Aucune demande), 18 (Historique).
   Onglet Comptes : comptes approuvés (US-52), administrateur, gestionnaires puis développeurs, comptes inactifs en dernier.
-    Les actions Modifier, Réinitialiser, Désactiver ou Activer, Supprimer et le changement de rôle (US-54 à US-58)
+    Les actions Modifier, Réinitialiser, Désactiver ou Activer, Supprimer et le changement de rôle (US-54 à US-58, US-64)
     s'affichent comme sur la maquette ; elles restent inactives tant que leurs routes n'existent pas
     (compte_modifier, compte_mot_de_passe, compte_activer, compte_supprimer, compte_role).
+    Modifier, Réinitialiser et Supprimer ouvrent les fenêtres 19 à 22 (gabarits comptes/compte_*.html, bloc modale) ;
+    Désactiver ou Activer et le rôle partent directement en POST.
   Onglet Demandes : demandes au statut En attente. « Approuver et activer » ouvre une confirmation (écran 14), puis envoie
     le rôle choisi (champ « role ») à demande_approuver ; « Refuser la demande… » ouvre la confirmation (écran 15), puis
     demande_refuser. Après une décision, la vue revient ici avec un message sous les onglets (écran 16).
@@ -15,7 +17,7 @@
 {% endcomment %}
 
 {% block titre_onglet %}{% if onglet == "demandes" %}Demandes de compte{% elif onglet == "historique" %}Historique des demandes{% else %}Utilisateurs{% endif %}{% endblock %}
-{% block head %}<link href="{% static 'css/admin.css' %}" rel="stylesheet">{% endblock %}
+{% block head %}<link href="{% static 'css/admin.css' %}" rel="stylesheet"><link href="{% static 'css/comptes.css' %}" rel="stylesheet">{% endblock %}
 {% block surtitre %}Administration · {{ total_comptes }}{% endblock %}
 {% block titre %}Utilisateurs{% endblock %}
 {% block sous_titre %}{% if onglet == "demandes" %}Demandes de compte à approuver ou refuser{% elif onglet == "historique" %}Décisions prises sur les demandes de compte{% else %}Comptes, rôles et accès{% endif %}{% endblock %}
@@ -326,12 +328,24 @@
               </th>
               <td class="lag-adm-comptes__courriel">{{ compte.email }}</td>
               <td>
-                {# Rôle actuel. Le changement de rôle s'activera avec la route compte_role. #}
-                <select class="lag-adm-comptes__role" aria-label="Rôle de {{ compte.first_name }} {{ compte.last_name }}"{% if not u_role %} disabled title="Changement de rôle à venir"{% endif %}>
-                  {% for code, libelle, description in roles_demande %}
-                    <option value="{{ code }}"{% if compte.role.code_role == code %} selected{% endif %}>{{ libelle }}</option>
-                  {% endfor %}
-                </select>
+                {# Rôle actuel (US-64). Le choix part dès qu'il change (static/js/comptes.js) ; sans JavaScript, bouton « Changer ». #}
+                {% if u_role %}
+                  <form class="lag-cpt-role" method="post" action="{{ u_role }}" data-role-auto>
+                    {% csrf_token %}
+                    <select class="lag-adm-comptes__role" name="role" aria-label="Rôle de {{ compte.first_name }} {{ compte.last_name }}">
+                      {% for code, libelle, description in roles_demande %}
+                        <option value="{{ code }}"{% if compte.role.code_role == code %} selected{% endif %}>{{ libelle }}</option>
+                      {% endfor %}
+                    </select>
+                    <button class="lag-cpt-role__valider" type="submit" data-sans-js>Changer</button>
+                  </form>
+                {% else %}
+                  <select class="lag-adm-comptes__role" aria-label="Rôle de {{ compte.first_name }} {{ compte.last_name }}" disabled title="Changement de rôle à venir">
+                    {% for code, libelle, description in roles_demande %}
+                      <option value="{{ code }}"{% if compte.role.code_role == code %} selected{% endif %}>{{ libelle }}</option>
+                    {% endfor %}
+                  </select>
+                {% endif %}
               </td>
               <td>
                 {% if compte.is_active %}
@@ -343,7 +357,8 @@
               <td class="lag-adm-actions">
                 {% if u_modifier %}<a class="lag-adm-action" href="{{ u_modifier }}">Modifier</a>{% else %}<span class="lag-adm-action" aria-disabled="true" title="Écran à venir">Modifier</span>{% endif %}
                 {% if u_mot_de_passe %}<a class="lag-adm-action" href="{{ u_mot_de_passe }}" aria-label="Réinitialiser le mot de passe de {{ compte.first_name }} {{ compte.last_name }}">Réinitialiser</a>{% else %}<span class="lag-adm-action" aria-disabled="true" title="Écran à venir">Réinitialiser</span>{% endif %}
-                {% if u_activer %}<a class="lag-adm-action" href="{{ u_activer }}">{% if compte.is_active %}Désactiver{% else %}Activer{% endif %}</a>{% else %}<span class="lag-adm-action" aria-disabled="true" title="Écran à venir">{% if compte.is_active %}Désactiver{% else %}Activer{% endif %}</span>{% endif %}
+                {# Activer ou désactiver (US-55, US-56) : action directe en POST, sans fenêtre, comme sur la maquette. #}
+                {% if u_activer %}<form class="lag-cpt-action" method="post" action="{{ u_activer }}">{% csrf_token %}<button class="lag-adm-action" type="submit"{% if compte.is_active %} aria-label="Désactiver le compte de {{ compte.first_name }} {{ compte.last_name }}"{% else %} aria-label="Activer le compte de {{ compte.first_name }} {{ compte.last_name }}"{% endif %}>{% if compte.is_active %}Désactiver{% else %}Activer{% endif %}</button></form>{% else %}<span class="lag-adm-action" aria-disabled="true" title="Écran à venir">{% if compte.is_active %}Désactiver{% else %}Activer{% endif %}</span>{% endif %}
                 {% if u_supprimer %}<a class="lag-adm-action lag-adm-action--danger" href="{{ u_supprimer }}">Supprimer</a>{% else %}<span class="lag-adm-action lag-adm-action--danger" aria-disabled="true" title="Écran à venir">Supprimer</span>{% endif %}
               </td>
             </tr>
@@ -354,6 +369,9 @@
   </section>
 
 {% endif %}
+
+{# Fenêtres des écrans 19 à 22, ouvertes par-dessus la liste des comptes (gabarits comptes/compte_*.html). #}
+{% block modale %}{% endblock %}
 {% endblock %}
 
-{% block scripts %}<script src="{% static 'js/demandes.js' %}" defer></script>{% endblock %}
+{% block scripts %}<script src="{% static 'js/demandes.js' %}" defer></script><script src="{% static 'js/comptes.js' %}" defer></script>{% endblock %}

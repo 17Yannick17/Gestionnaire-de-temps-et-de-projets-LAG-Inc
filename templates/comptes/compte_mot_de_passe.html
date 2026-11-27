@@ -1,0 +1,33 @@
+{% extends "comptes/modale_compte.html" %}
+{% load roles %}
+{% comment %}
+  Écran 20 · Mot de passe (US-57), PNG « 20 Mot de passe » de la maquette v3.
+  Route compte_mot_de_passe (GET : confirmation ; POST : réinitialise et envoie le lien, puis retour à la liste avec un message).
+  Contexte : celui de la liste des comptes, plus cible (Utilisateur).
+  Aucun mot de passe ni hachage n'est envoyé au gabarit : la personne choisit le nouveau par le lien reçu.
+{% endcomment %}
+
+{% block titre_onglet %}Réinitialiser le mot de passe · Utilisateurs{% endblock %}
+
+{% block corps_modale %}
+<form method="post">
+  {% csrf_token %}
+  <div class="lag-adm-dialogue__titre-ligne">
+    <span class="lag-adm-dialogue__icone lag-cpt-icone--cle" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 18 18" focusable="false"><circle cx="6" cy="9" r="3.5" fill="none" stroke="currentColor" stroke-width="1.6"></circle><path d="M9.5 9H16M13.5 9v2.5M15.5 9v2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg></span>
+    <h2 class="lag-adm-dialogue__titre" id="titre-modale">Réinitialiser le mot de passe {{ cible.get_full_name|de_nom }} ?</h2>
+  </div>
+
+  {% include "comptes/partials/carte_compte.html" %}
+
+  <ol class="lag-cpt-etapes">
+    <li><span class="lag-cpt-etapes__numero" aria-hidden="true">1</span><span>Un lien de réinitialisation est envoyé à <strong>{{ cible.email }}</strong>. La personne y choisit elle-même son nouveau mot de passe.</span></li>
+    <li><span class="lag-cpt-etapes__numero" aria-hidden="true">2</span><span>L'ancien mot de passe cesse de fonctionner immédiatement.</span></li>
+    <li><span class="lag-cpt-etapes__numero" aria-hidden="true">3</span><span>Ni l'ancien ni le nouveau mot de passe ne s'affichent : seul leur hachage est enregistré.</span></li>
+  </ol>
+
+  <div class="lag-adm-dialogue__boutons">
+    <a class="lag-bouton-secondaire" href="{{ u_liste }}" data-fermer-modale>Annuler</a>
+    <button class="lag-bouton-orange" type="submit">Réinitialiser et envoyer le lien</button>
+  </div>
+</form>
+{% endblock %}

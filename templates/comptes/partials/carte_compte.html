@@ -1,0 +1,6 @@
+{% load roles %}
+{# Carte du compte visé dans les fenêtres 20 à 22 : avatar, nom, puis « courriel · rôle ». Reçoit cible (Utilisateur). #}
+<div class="lag-adm-dialogue__personne lag-cpt-personne">
+  <span class="lag-avatar lag-avatar--{{ cible.pk|stringformat:'d'|slice:'-1:' }}" aria-hidden="true">{{ cible.first_name|slice:":1"|upper }}{{ cible.last_name|slice:":1"|upper }}</span>
+  <span class="lag-cpt-personne__texte"><strong>{{ cible.first_name }} {{ cible.last_name }}</strong><span class="lag-adm-dialogue__detail">{{ cible.email }} · {{ cible.role|libelle_role }}</span></span>
+</div>
