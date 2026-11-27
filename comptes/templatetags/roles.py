@@ -25,3 +25,18 @@ def libelle_role(role):
     """Reçoit un objet Role ou un code de rôle ; tout autre code s'affiche « Développeur »."""
     code = getattr(role, "code_role", role)
     return LIBELLES.get(code, "Développeur")
+
+
+VOYELLES = "aeiouàâäéèêëîïôöûü"
+
+
+@register.filter
+def de_nom(nom):
+    """
+    Complément « de » devant un nom, élidé devant une voyelle (carte J1 du Sprint 5, écrans 20 à 22) :
+    « de Julien Zongo », « d'Arda Guler », « de Yannick Hien ». Même règle que la maquette.
+    """
+    nom = str(nom or "").strip()
+    if nom[:1].lower() in VOYELLES:
+        return f"d'{nom}"
+    return f"de {nom}"

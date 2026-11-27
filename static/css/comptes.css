@@ -1,0 +1,269 @@
+/*
+  Gestion des comptes par l'administrateur (carte J1 du Sprint 5) : écrans 19 à 22 de la maquette v3,
+  plus le rôle et l'activation en POST dans la liste de l'écran 12.
+  Chargé par templates/comptes/compte_creer.html, après admin.css dont il reprend les fenêtres (.lag-adm-dialogue).
+  Mesures prises dans la source de la maquette (LAG Maquettes v3.dc.html).
+*/
+
+/* ===== Liste des comptes (écran 12) : rôle et activation ===== */
+.lag-cpt-role {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+.lag-cpt-role__valider {
+  flex: none;
+  height: 38px;
+  padding: 0 12px;
+  border: 1.5px solid var(--lag-bordure);
+  border-radius: 999px;
+  background: var(--lag-carte);
+  font: 600 14px var(--lag-police-texte);
+  color: var(--lag-texte);
+  cursor: pointer;
+}
+
+/* Le bouton « Changer » ne sert que sans JavaScript (comptes.js envoie le choix dès qu'il change). */
+.lag-cpt-role__valider[hidden] {
+  display: none;
+}
+
+.lag-cpt-action {
+  display: inline;
+  margin: 0;
+}
+
+button.lag-adm-action {
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+button.lag-adm-action:hover {
+  background: var(--lag-doux);
+  color: var(--lag-primaire);
+}
+
+/* ===== Fenêtres 19 à 22 ===== */
+/* Fond assombri sans JavaScript ; avec comptes.js, la fenêtre devient modale et ::backdrop prend le relais. */
+.lag-cpt-fond {
+  position: fixed;
+  inset: 0;
+  z-index: 1050;
+  background: rgba(6, 32, 31, .6);
+  backdrop-filter: blur(3px);
+}
+
+.lag-cpt-dialogue {
+  width: min(500px, calc(100vw - 32px));
+  max-height: calc(100vh - 64px);
+  overflow-y: auto;
+}
+
+.lag-cpt-dialogue--large {
+  width: min(520px, calc(100vw - 32px));
+}
+
+/* Fenêtre ouverte par le serveur, avant JavaScript : placée au-dessus du fond, à 48 px du haut. */
+.lag-cpt-dialogue[open]:not(:modal) {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 1051;
+}
+
+/* Titre sur deux lignes équilibrées, comme les PNG 20 et 22 (« Supprimer le compte / de Julien Zongo ? ») */
+.lag-cpt-dialogue .lag-adm-dialogue__titre {
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+/* Écran 19 : avatar rond du compte à la place de l'icône */
+.lag-cpt-dialogue__avatar {
+  width: 40px;
+  height: 40px;
+  font: 700 14px/1 var(--lag-police-texte);
+  box-shadow: none;
+}
+
+.lag-cpt-dialogue__sous-titre {
+  margin: 4px 0 0;
+  font: 400 14px/1.5 var(--lag-police-texte);
+  color: var(--lag-texte-2);
+}
+
+.lag-cpt-grille {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.lag-cpt-groupe {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lag-cpt-groupe--courriel {
+  margin-top: 16px;
+}
+
+.lag-cpt-erreur {
+  margin-top: 8px;
+}
+
+.lag-cpt-aide {
+  margin: 0;
+  font: 400 14px/1.5 var(--lag-police-texte);
+  color: var(--lag-texte-2);
+}
+
+/* Écrans 20 à 22 : carte du compte (avatar de 38 px) */
+.lag-cpt-personne .lag-avatar {
+  width: 38px;
+  height: 38px;
+}
+
+.lag-cpt-personne__texte {
+  min-width: 0;
+}
+
+/* Écran 20 : icône de clé et trois étapes numérotées */
+.lag-cpt-icone--cle {
+  background: var(--lag-doux);
+  color: var(--lag-primaire);
+}
+
+.lag-cpt-etapes {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+  font: 400 14px/1.5 var(--lag-police-texte);
+  color: var(--lag-texte-info);
+}
+
+.lag-cpt-etapes li {
+  display: flex;
+  gap: 12px;
+}
+
+.lag-cpt-etapes strong {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  color: var(--lag-texte);
+}
+
+.lag-cpt-etapes__numero {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--lag-doux);
+  font: 700 12px var(--lag-police-texte);
+  color: var(--lag-primaire);
+}
+
+/* Écrans 21 et 22 : données liées au compte */
+.lag-cpt-faits {
+  display: flex;
+  flex-direction: column;
+  margin: 8px 0 0;
+}
+
+.lag-cpt-faits div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 4px;
+  border-bottom: 1px solid var(--lag-separateur);
+  font: 400 14px/1.5 var(--lag-police-texte);
+}
+
+.lag-cpt-faits dt {
+  font-weight: 400;
+  color: var(--lag-texte-2);
+}
+
+.lag-cpt-faits dd {
+  margin: 0;
+  font-weight: 600;
+  color: var(--lag-texte);
+}
+
+.lag-cpt-texte {
+  color: var(--lag-texte-2);
+}
+
+/* Écran 22 : suppression impossible */
+.lag-cpt-alerte {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 12px 16px;
+  border: 1px solid var(--lag-alerte-bord);
+  border-radius: 12px;
+  background: var(--lag-alerte-fond);
+  font: 400 14px/1.5 var(--lag-police-texte);
+  color: var(--lag-alerte-texte);
+}
+
+.lag-cpt-alerte strong {
+  font-weight: 600;
+}
+
+.lag-cpt-alerte__icone {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--lag-danger);
+  font: 700 14px/1 var(--lag-police-texte);
+  color: #fff;
+}
+
+/* Un formulaire placé parmi les boutons ne crée pas de boîte : le bouton s'aligne avec les autres. */
+.lag-cpt-dialogue .lag-adm-dialogue__boutons form {
+  display: contents;
+}
+
+/* ===== Téléphone (375 px) ===== */
+@media (max-width: 479.98px) {
+  .lag-cpt-dialogue {
+    margin-top: 16px;
+    padding: 20px 16px;
+  }
+
+  .lag-cpt-dialogue[open]:not(:modal) {
+    inset: 0 0 auto;
+  }
+
+  .lag-cpt-grille {
+    grid-template-columns: 1fr;
+  }
+
+  .lag-cpt-dialogue .lag-adm-dialogue__titre {
+    font-size: 20px;
+  }
+
+  /* Boutons empilés sur toute la largeur, l'action principale en premier */
+  .lag-cpt-dialogue .lag-adm-dialogue__boutons {
+    flex-direction: column-reverse;
+  }
+
+  .lag-cpt-dialogue .lag-adm-dialogue__boutons > *,
+  .lag-cpt-dialogue .lag-adm-dialogue__boutons form > * {
+    width: 100%;
+  }
+}
