@@ -63,11 +63,13 @@ def _tache_modifier(request, tache_id):
 
 
 # Routes du Sprint 5 telles que proposées pour le contrat A1 (dans projets/urls.py, donc sous /projets/).
-urlpatterns = list(routes_depot) + [
+# Vues simulées placées AVANT les routes du dépôt : Django prend la première adresse qui correspond,
+# donc ces tests gardent leurs vues simulées même quand les vraies vues existent (carte A1).
+urlpatterns = [
     path("projets/<int:projet_id>/modifier/", _projet_modifier, name="projet_modifier"),
     path("projets/<int:projet_id>/supprimer/", _projet_supprimer, name="projet_supprimer"),
     path("projets/taches/<int:tache_id>/modifier/", _tache_modifier, name="tache_modifier"),
-]
+] + list(routes_depot)
 
 
 @override_settings(ROOT_URLCONF="projets.tests_ecrans_modifier")

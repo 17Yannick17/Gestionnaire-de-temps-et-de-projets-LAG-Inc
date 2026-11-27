@@ -47,3 +47,13 @@ def exiger(autorise, message):
     """Refuse l'accès (page 403 avec ce message) si la condition est fausse."""
     if not autorise:
         raise PermissionDenied(message)
+
+
+def peut_gerer_modeles(utilisateur):
+    """Onglet Modèles, enregistrer un modèle : les gestionnaires et l'admin (Sprint 5, US-19 à 21)."""
+    return est_admin(utilisateur) or est_gestionnaire(utilisateur)
+
+
+def peut_supprimer_modele(utilisateur, modele):
+    """Supprimer un modèle : le gestionnaire qui l'a créé, ou l'admin (US-24, décision D12)."""
+    return est_admin(utilisateur) or modele.gestionnaire_id == utilisateur.pk

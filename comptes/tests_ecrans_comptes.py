@@ -31,13 +31,15 @@ def _vide(request, pk):
 
 
 # Routes du Sprint 5 telles que proposées pour le contrat A1 (dans comptes/urls.py : utilisateurs/<pk>/...).
-urlpatterns = list(routes_depot) + [
+# Vues simulées placées AVANT les routes du dépôt : Django prend la première adresse qui correspond,
+# donc ces tests gardent leurs vues simulées même quand les vraies vues existent (carte A1).
+urlpatterns = [
     path("comptes/utilisateurs/<int:pk>/modifier/", _vide, name="compte_modifier"),
     path("comptes/utilisateurs/<int:pk>/mot-de-passe/", _vide, name="compte_mot_de_passe"),
     path("comptes/utilisateurs/<int:pk>/supprimer/", _vide, name="compte_supprimer"),
     path("comptes/utilisateurs/<int:pk>/activer/", _vide, name="compte_activer"),
     path("comptes/utilisateurs/<int:pk>/role/", _vide, name="compte_role"),
-]
+] + list(routes_depot)
 
 
 class FormulaireCompte(forms.ModelForm):

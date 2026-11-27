@@ -1,6 +1,6 @@
 from django.urls import path
 from django.contrib.auth import views as auth_views
-from . import views
+from . import views, vues_admin
 from .formulaire_connexion import FormulaireConnexion
 
 urlpatterns = [
@@ -42,5 +42,11 @@ urlpatterns = [
         "utilisateurs/",
         views.compte_creer,
         name="compte_creer"
-    )
+    ),
+    # Sprint 5 : gestion des comptes par l'administrateur (carte A1 ; contrat : docs/sprint5/contrat_ecrans.md)
+    path("utilisateurs/<int:pk>/modifier/", vues_admin.compte_modifier, name="compte_modifier"),
+    path("utilisateurs/<int:pk>/mot-de-passe/", vues_admin.compte_mot_de_passe, name="compte_mot_de_passe"),
+    path("utilisateurs/<int:pk>/supprimer/", vues_admin.compte_supprimer, name="compte_supprimer"),
+    path("utilisateurs/<int:pk>/activer/", vues_admin.compte_activer, name="compte_activer"),
+    path("utilisateurs/<int:pk>/role/", vues_admin.compte_role, name="compte_role"),
 ]

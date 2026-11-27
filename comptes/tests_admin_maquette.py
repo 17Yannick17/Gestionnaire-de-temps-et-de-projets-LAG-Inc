@@ -43,7 +43,9 @@ class EcranAdminMaquetteTests(TestCase):
         self.assertIn("Demandes (2)", html)
         self.assertIn(">Historique</a>", html)
         self.assertIn("Réinitialiser", html)
-        self.assertIn(">Activer</span>", html)  # action de Mark Carney, inactive tant que la route manque
+        # Action de Mark Carney : depuis la carte A1 du Sprint 5, un formulaire POST vers compte_activer.
+        self.assertIn(f'action="{reverse("compte_activer", args=[self.mark.pk])}"', html)
+        self.assertIn(">Activer</button>", html)
 
     def test_demandes_avec_confirmations(self):
         html = self.client.get(reverse("compte_creer") + "?onglet=demandes").content.decode()

@@ -57,6 +57,14 @@ def compte_creer(request):
     if request.method != "GET":
         return HttpResponseNotAllowed(["GET"])
 
+    return render(request, "comptes/compte_creer.html", contexte_comptes(request))
+
+
+def contexte_comptes(request, onglet=None):
+    """
+    Données de l'écran Utilisateurs : onglets Comptes, Demandes et Historique.
+    Partagées avec les fenêtres 19 à 22 (comptes/vues_admin.py, Sprint 5), qui s'ouvrent par-dessus l'onglet Comptes.
+    """
     # Sprint 3 (cartes J2 et Y2, maquette v3 écrans 12, 13 et 17) : onglets Comptes et Demandes.
     # Demandes : comptes inactifs au statut En attente. Comptes : comptes au statut Approuvée.
     # Un compte refusé n'apparaît dans aucun des deux onglets (ses données sont conservées).
@@ -91,7 +99,7 @@ def compte_creer(request):
         nombres[code if code in nombres else "AUTRE"] += 1
 
     # Onglet demandé par ?onglet=demandes ; l'onglet Comptes par défaut.
-    onglet = request.GET.get("onglet")
+    onglet = onglet or request.GET.get("onglet")
     if onglet not in ("demandes", "historique"):
         onglet = "comptes"
 
@@ -121,7 +129,7 @@ def compte_creer(request):
             (Role.Code.ADMIN, "Administrateur", "Gère les comptes, les rôles et les demandes de compte."),
         ],
     }
-    return render(request, "comptes/compte_creer.html", contexte)
+    return contexte
 
 def inscription(request):
 

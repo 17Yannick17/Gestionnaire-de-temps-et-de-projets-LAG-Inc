@@ -53,11 +53,13 @@ def _projet_modele(request, projet_id):
 
 
 # Routes du Sprint 5 telles que proposées pour le contrat A1 (dans projets/urls.py, donc sous /projets/).
-urlpatterns = list(routes_depot) + [
+# Vues simulées placées AVANT les routes du dépôt : Django prend la première adresse qui correspond,
+# donc ces tests gardent leurs vues simulées même quand les vraies vues existent (carte A1).
+urlpatterns = [
     path("projets/modeles/", _modeles_liste, name="modeles_liste"),
     path("projets/modeles/<int:modele_id>/supprimer/", _modele_supprimer, name="modele_supprimer"),
     path("projets/<int:projet_id>/modele/", _projet_modele, name="projet_modele"),
-]
+] + list(routes_depot)
 
 
 @override_settings(ROOT_URLCONF="projets.tests_ecrans_modeles")

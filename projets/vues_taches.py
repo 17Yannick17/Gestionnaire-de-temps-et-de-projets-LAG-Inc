@@ -330,3 +330,18 @@ def projet_kanban(request, projet_id):
         "colonnes": colonnes,
     }
     return render(request, "projets/kanban.html", contexte)
+
+
+# ---- Modifier une tâche (Sprint 5) ----
+
+
+@login_required
+def tache_modifier(request, tache_id):
+    """Nom, description, estimation et échéance d'une tâche (US-13). Carte A1 : droits ; carte A3 : formulaire."""
+    tache = get_object_or_404(Tache.objects.select_related("projet", "tache_parente"), pk=tache_id)
+    exiger(peut_modifier_projet(request.user, tache.projet), "Seul le gestionnaire de ce projet peut modifier ses tâches.")
+    if request.method == "POST":
+        # Provisoire (A1) : l'enregistrement arrive avec la carte A3.
+        messages.info(request, "La modification de la tâche arrive avec la carte A3.")
+        return redirect("tache_detail", tache_id=tache.pk)
+    return render(request, "projets/tache_modifier.html", {"projet": tache.projet, "tache": tache})
