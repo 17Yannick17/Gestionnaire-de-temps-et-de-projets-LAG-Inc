@@ -33,6 +33,18 @@ class FormulaireProjet(forms.ModelForm):
         fields = ["titre", "description", "statut", "heures_estimees_totales", "date_debut", "date_echeance"]
 
 
+class FormulaireProjetAdmin(FormulaireProjet):
+    """Décision D9 : pour l'administrateur seulement, le formulaire ajoute le gestionnaire responsable."""
+
+    class Meta(FormulaireProjet.Meta):
+        fields = FormulaireProjet.Meta.fields + ["gestionnaire"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["gestionnaire"].queryset = Utilisateur.objects.filter(
+            role__code_role=Role.Code.GESTIONNAIRE, is_active=True).order_by("first_name")
+
+
 class FormulaireTache(forms.ModelForm):
     class Meta:
         model = Tache
@@ -41,7 +53,8 @@ class FormulaireTache(forms.ModelForm):
 
 def _projet_modifier(request, projet_id):
     projet = get_object_or_404(Projet, pk=projet_id)
-    form = FormulaireProjet(request.POST or None, instance=projet)
+    classe = FormulaireProjetAdmin if CONTENU.get("admin") else FormulaireProjet
+    form = classe(request.POST or None, instance=projet)
     if request.method == "POST":
         form.is_valid()
     return render(request, "projets/projet_modifier.html", {"projet": projet, "form": form, "contenu": CONTENU})
@@ -159,6 +172,44 @@ class EcransModifierTests(TestCase):
     def test_arborescence_mene_a_l_ecran_42(self):
         html = self.client.get(reverse("projet_arborescence", args=[self.projet.pk])).content.decode()
         self.assertIn(f'<a class="lag-bouton-clair" href="{reverse("projet_modifier", args=[self.projet.pk])}">Modifier le projet</a>', html)
+
+    # ----- Écran 42 · gestionnaire changé par l'administrateur (décision D9) -----
+
+    def test_42_sans_champ_gestionnaire_pour_le_gestionnaire(self):
+        html = self.client.get(reverse("projet_modifier", args=[self.projet.pk])).content.decode()
+        self.assertNotIn('name="gestionnaire"', html)
+        self.assertIn("Gestionnaire responsable : <strong>Mickael Brassard</strong>", html)
+
+    def test_42_admin_choisit_le_gestionnaire(self):
+        luis = Utilisateur.objects.create_user(
+            "luis.andre@lag.example", MOT_DE_PASSE_TEST, first_name="Luis", last_name="André",
+            role=Role.objects.get(code_role=Role.Code.GESTIONNAIRE))
+        Utilisateur.objects.create_user(
+            "mark.carney@lag.example", MOT_DE_PASSE_TEST, first_name="Mark", last_name="Carney", is_active=False,
+            role=Role.objects.get(code_role=Role.Code.GESTIONNAIRE))
+        CONTENU["admin"] = True
+        html = self.client.get(reverse("projet_modifier", args=[self.projet.pk])).content.decode()
+        self.assertIn('for="id_gestionnaire">Gestionnaire responsable <span aria-hidden="true">*</span></label>', html)
+        self.assertIn('<select class="lag-champ" id="id_gestionnaire" name="gestionnaire" required', html)
+        self.assertIn(f'<option value="{self.mickael.pk}" selected>Mickael Brassard</option>', html)
+        self.assertIn(f'<option value="{luis.pk}">Luis André</option>', html)
+        self.assertIn("PRJ-2026-014 · en tant qu'administrateur, vous pouvez aussi changer le gestionnaire responsable.", html)
+        self.assertNotIn("Mark Carney", html)  # compte inactif
+        self.assertNotIn("Julien Zongo</option>", html)  # pas gestionnaire
+        self.assertIn("Réservé à l'administrateur. Réaffectez les projets d'un gestionnaire avant de le désactiver", html)
+        # Le champ est dans la section 1, avant la section 2
+        self.assertLess(html.index('name="gestionnaire"'), html.index(">État et budget</legend>"))
+
+    def test_42_admin_gestionnaire_invalide(self):
+        CONTENU["admin"] = True
+        donnees = {"titre": "Portail client LAG", "description": "", "statut": "ACTIF", "heures_estimees_totales": "240",
+                   "date_debut": "2026-09-07", "date_echeance": "2026-12-18", "gestionnaire": str(self.julien.pk)}
+        html = self.client.post(reverse("projet_modifier", args=[self.projet.pk]), donnees).content.decode()
+        self.assertIn("Les modifications n'ont pas été enregistrées.", html)
+        self.assertIn('href="#id_gestionnaire">Gestionnaire', html)
+        self.assertIn('class="lag-champ lag-champ--erreur" id="id_gestionnaire"', html)
+        self.assertIn('aria-describedby="erreur-gestionnaire aide-gestionnaire" aria-invalid="true"', html)
+        self.assertIn('id="erreur-gestionnaire" role="alert"', html)
 
     # ----- Écran 43 · Suppression refusée -----
 
