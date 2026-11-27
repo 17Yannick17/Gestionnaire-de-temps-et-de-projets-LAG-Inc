@@ -6,14 +6,15 @@
     tache, projet, peut_modifier, chemin, sous_taches, affectations, heures_saisies, statuts, developpeurs_disponibles.
   Enregistrer : envoie le statut choisi à tache_statut (champs statut et next), puis revient sur la fiche.
   Retirer et Affecter : formulaires POST vers tache_affectations (champs action, utilisateur, next).
-  Le nom, la description et l'estimation s'affichent comme sur la maquette mais ne sont pas encore modifiables :
-  aucune route ne les enregistre pour l'instant.
+  Le nom, la description et l'estimation se changent dans l'écran Modifier la tâche (route tache_modifier, carte J2
+  du Sprint 5) : lien « Modifier » à côté du titre de la carte, pour le gestionnaire du projet.
 {% endcomment %}
 
 {% block titre_onglet %}{{ tache.nom_tache }}{% endblock %}
 {% block head %}
   <link href="{% static 'css/projet_vues.css' %}" rel="stylesheet">
   <link href="{% static 'css/taches.css' %}" rel="stylesheet">
+  <link href="{% static 'css/projet_modifier.css' %}" rel="stylesheet">
 {% endblock %}
 {% block surtitre %}
   {% with code=tache|code_wbs %}
@@ -47,7 +48,11 @@
     {% else %}
     <section class="lag-carte lag-fiche__carte" aria-labelledby="titre-infos">
     {% endif %}
-      <h2 class="lag-fiche__titre" id="titre-infos">Informations de la tâche</h2>
+      <div class="lag-tm-entete">
+        <h2 class="lag-fiche__titre" id="titre-infos">Informations de la tâche</h2>
+        {% url "tache_modifier" tache.pk as u_modifier_tache %}
+        {% if peut_modifier and u_modifier_tache %}<a class="lag-tm-entete__lien" href="{{ u_modifier_tache }}" aria-label="Modifier le nom, la description ou l'estimation de la tâche">Modifier</a>{% endif %}
+      </div>
 
       <div class="lag-nouvelle__champ">
         <label class="lag-nouvelle__libelle" for="fiche-nom">Nom de la tâche <span aria-hidden="true">*</span></label>

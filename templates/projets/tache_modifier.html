@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% load static heures projet_vues %}
+{% comment %}
+  Modifier une tâche (US-13) : la maquette n'a pas de PNG pour cet écran ; il reprend la mise en page de l'écran 27
+  Nouvelle tâche (mêmes sections, mêmes champs, aperçu Kanban à droite).
+  Route tache_modifier (GET : formulaire prérempli ; POST : enregistre, puis retour à la fiche de tâche avec un message).
+  Réservé au gestionnaire du projet.
+  Contexte : projet, tache, form (nom_tache, description, heures_estimees, date_echeance), heures_saisies (Decimal).
+  Le lot parent et le code WBS sont affichés sans pouvoir être changés ; le statut se change dans la fiche (écran 28)
+  ou le Kanban, l'équipe dans l'écran Affectation.
+{% endcomment %}
+
+{% block titre_onglet %}Modifier la tâche · {{ projet.code_projet }}{% endblock %}
+{% block head %}
+  <link href="{% static 'css/projet_vues.css' %}" rel="stylesheet">
+  <link href="{% static 'css/taches.css' %}" rel="stylesheet">
+  <link href="{% static 'css/projet_modifier.css' %}" rel="stylesheet">
+{% endblock %}
+{% block surtitre %}
+  <nav class="lag-fil-projet" aria-label="Fil d'Ariane">
+    <a href="{% url 'projets_liste' %}">Projets</a>
+    <span aria-hidden="true">/</span>
+    <a href="{% url 'projet_arborescence' projet.pk %}">{{ projet.code_projet }}</a>
+    <span aria-hidden="true">/</span>
+    <a href="{% url 'tache_detail' tache.pk %}">Tâche {{ tache|code_wbs }}</a>
+    <span aria-hidden="true">/</span>
+    <span class="lag-fil-projet__courant" aria-current="page">Modifier</span>
+  </nav>
+{% endblock %}
+{% block titre %}Modifier la tâche{% endblock %}
+{% block sous_titre %}{{ tache|code_wbs }} · {{ tache.nom_tache }}{% endblock %}
+{% block actions %}
+  <a class="lag-bouton-clair" href="{% url 'tache_detail' tache.pk %}">Annuler</a>
+  <button class="lag-bouton-clair" type="submit" form="formulaire-tache">Enregistrer</button>
+{% endblock %}
+
+{% block contenu %}
+{% with code=tache|code_wbs parent=tache.tache_parente %}
+<div class="lag-nouvelle">
+  <form class="lag-carte lag-nouvelle__formulaire" id="formulaire-tache" method="post" action="" novalidate aria-label="Modifier la tâche {{ code }}">
+    {% csrf_token %}
+
+    {% if form.errors %}
+      <div class="lag-formulaire__alerte" role="alert">
+        <span class="lag-message__icone" aria-hidden="true">!</span>
+        <div>
+          <strong>Les modifications n'ont pas été enregistrées.</strong> Corrigez les champs indiqués en rouge.
+          <ul class="lag-projet__resume">
+            {% for erreur in form.non_field_errors %}<li>{{ erreur }}</li>{% endfor %}
+            {% for champ in form %}
+              {% if champ.errors %}<li><a href="#{{ champ.id_for_label }}">{{ champ.label }} : {{ champ.errors.0 }}</a></li>{% endif %}
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    {% endif %}
+
+    {# 1. Identification #}
+    <fieldset class="lag-nouvelle__section">
+      <legend class="lag-nouvelle__legende"><span class="lag-nouvelle__numero" aria-hidden="true">1</span>Identification</legend>
+
+      <div class="lag-nouvelle__ligne lag-nouvelle__ligne--lot">
+        <div class="lag-nouvelle__champ">
+          <span class="lag-nouvelle__libelle" id="libelle-lot">Lot parent</span>
+          <span class="lag-nouvelle__saisie lag-tm__lecture" role="textbox" aria-readonly="true" aria-labelledby="libelle-lot">{% if parent %}{{ parent|code_wbs }}{% if not parent.tache_parente %} · {% else %} {% endif %}{{ parent.nom_tache }}{% else %}Aucun : lot de premier niveau{% endif %}</span>
+        </div>
+        <div class="lag-nouvelle__champ lag-nouvelle__champ--code">
+          <span class="lag-nouvelle__libelle" id="libelle-code">Code</span>
+          <output class="lag-nouvelle__code" aria-labelledby="libelle-code">{{ code }}</output>
+        </div>
+      </div>
+      <p class="lag-nouvelle__aide lag-tm__aide">Le lot parent et le code ne changent pas : ils situent la tâche dans l'arborescence.</p>
+
+      <div class="lag-nouvelle__champ">
+        <label class="lag-nouvelle__libelle" for="id_nom_tache">Nom de la tâche <span aria-hidden="true">*</span></label>
+        <input class="lag-nouvelle__saisie lag-nouvelle__saisie--nom{% if form.nom_tache.errors %} lag-champ--erreur{% endif %}" id="id_nom_tache" name="nom_tache" type="text" maxlength="100" required
+               value="{{ form.nom_tache.value|default_if_none:'' }}"
+               {% if form.nom_tache.errors %}aria-invalid="true" aria-describedby="erreur-nom_tache" autofocus{% endif %}>
+        {% for erreur in form.nom_tache.errors %}<p class="lag-erreur-champ" id="erreur-nom_tache">{{ erreur }}</p>{% endfor %}
+      </div>
+
+      <div class="lag-nouvelle__champ">
+        <label class="lag-nouvelle__libelle" for="id_description">Description</label>
+        <textarea class="lag-nouvelle__saisie lag-nouvelle__saisie--zone" id="id_description" name="description" rows="3" placeholder="Ce qui doit être livré et les critères de fin">{{ form.description.value|default_if_none:'' }}</textarea>
+      </div>
+    </fieldset>
+
+    {# 2. Planification #}
+    <fieldset class="lag-nouvelle__section">
+      <legend class="lag-nouvelle__legende"><span class="lag-nouvelle__numero" aria-hidden="true">2</span>Planification</legend>
+      <div class="lag-nouvelle__ligne">
+        <div class="lag-nouvelle__champ lag-nouvelle__champ--heures">
+          <label class="lag-nouvelle__libelle" for="id_heures_estimees">Heures estimées <span aria-hidden="true">*</span></label>
+          <span class="lag-nouvelle__unite{% if form.heures_estimees.errors %} lag-champ--erreur{% endif %}">
+            <input id="id_heures_estimees" name="heures_estimees" type="number" min="0" step="0.5" inputmode="decimal" required
+                   value="{% if form.is_bound %}{{ form.heures_estimees.value|default_if_none:'' }}{% else %}{{ form.heures_estimees.value|floatformat:'-2u' }}{% endif %}" placeholder="0"
+                   {% if form.heures_estimees.errors %}aria-invalid="true" aria-describedby="erreur-heures_estimees"{% endif %}>
+            <span aria-hidden="true">h</span>
+          </span>
+          {% for erreur in form.heures_estimees.errors %}<p class="lag-erreur-champ" id="erreur-heures_estimees">{{ erreur }}</p>{% endfor %}
+        </div>
+        <div class="lag-nouvelle__champ lag-nouvelle__champ--date">
+          <label class="lag-nouvelle__libelle" for="id_date_echeance">Échéance</label>
+          <input class="lag-nouvelle__saisie{% if form.date_echeance.errors %} lag-champ--erreur{% endif %}" id="id_date_echeance" name="date_echeance" type="date" value="{{ form.date_echeance.value|default_if_none:''|stringformat:'s' }}">
+          {% for erreur in form.date_echeance.errors %}<p class="lag-erreur-champ">{{ erreur }}</p>{% endfor %}
+        </div>
+      </div>
+      <p class="lag-nouvelle__aide">Déjà saisi sur cette tâche : <strong>{{ heures_saisies|default:0|heures }} h</strong>. Les heures saisies ne changent pas avec l'estimation.</p>
+    </fieldset>
+
+    <div class="lag-nouvelle__pied">
+      <a class="lag-bouton-secondaire" href="{% url 'tache_detail' tache.pk %}">Annuler</a>
+      <button class="lag-bouton-orange" type="submit">Enregistrer les modifications</button>
+    </div>
+  </form>
+
+  <aside class="lag-nouvelle__cote" aria-label="Aperçu">
+    {# Aperçu Kanban : la carte telle qu'elle apparaît aujourd'hui #}
+    <section class="lag-apercu-kanban" aria-label="Aperçu Kanban">
+      <div class="lag-apercu-kanban__entete">
+        <span>Aperçu Kanban</span>
+        <span class="lag-apercu-kanban__statut"><span class="lag-icone-statut lag-icone-statut--{{ tache.statut_tache|lower }}" aria-hidden="true"></span>{{ tache.get_statut_tache_display }}</span>
+      </div>
+      <div class="lag-apercu-kanban__carte">
+        <span class="lag-apercu-kanban__code">{{ code }}</span>
+        <p class="lag-apercu-kanban__nom">{{ tache.nom_tache }}</p>
+        <div class="lag-apercu-kanban__ligne">
+          <span class="lag-apercu-kanban__gens">{% with gens=tache|affectes %}{% if gens %}{% for g in gens %}{{ g|nom_court }}{% if not forloop.last %}, {% endif %}{% endfor %}{% else %}Non affectée{% endif %}{% endwith %}</span>
+          <span class="lag-apercu-kanban__heures">{{ heures_saisies|default:0|heures }} / {{ tache.heures_estimees|heures|default:"0" }} h</span>
+        </div>
+        {# Barre : part de l'estimation déjà saisie, en rouge au-delà de l'estimation (comme le Kanban, écran 41) #}
+        <span class="lag-apercu-kanban__barre" aria-hidden="true"><span class="lag-tm-barre{% if tache|depassement %} lag-tm-barre--depasse{% endif %}" style="width: {{ tache|avancement }}%"></span></span>
+      </div>
+    </section>
+
+    <p class="lag-nouvelle__info">
+      <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.6"></circle><path d="M10 9v5M10 6.2v.1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg>
+      <span><strong>Statut et équipe.</strong> Le statut se change dans la <a href="{% url 'tache_detail' tache.pk %}">fiche de la tâche</a> ou le Kanban ; les développeurs, dans l'écran <a href="{% url 'tache_affectations' tache.pk %}">Affectation</a>.</span>
+    </p>
+  </aside>
+</div>
+{% endwith %}
+{% endblock %}

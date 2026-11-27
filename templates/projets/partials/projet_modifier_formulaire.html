@@ -1,0 +1,144 @@
+{% load heures projet_vues %}
+{% comment %}
+  Corps de l'écran 42 (formulaire et colonne de droite). Reçoit le contexte de projets/projet_modifier.html,
+  plus etat_choisi (code de l'état coché : ACTIF, EN_ATTENTE ou TERMINE), u_modifier et u_supprimer.
+{% endcomment %}
+<div class="lag-np lag-pm">
+  <form class="lag-carte lag-np__formulaire" id="formulaire-projet" method="post" action="{{ u_modifier }}" novalidate aria-label="Modifier le projet {{ projet.code_projet }}">
+    {% csrf_token %}
+
+    {% if form.errors %}
+      {# Résumé des erreurs : chaque lien mène au champ à corriger. #}
+      <div class="lag-np__alerte" role="alert">
+        <span class="lag-np__alerte-icone" aria-hidden="true">!</span>
+        <div>
+          <strong>Les modifications n'ont pas été enregistrées.</strong> Corrigez les champs indiqués en rouge.
+          <ul class="lag-np__resume">
+            {% for erreur in form.non_field_errors %}<li>{{ erreur }}</li>{% endfor %}
+            {% for champ in form %}
+              {% if champ.errors %}<li><a href="#{{ champ.id_for_label }}">{% if champ.name == "titre" %}Nom{% else %}{{ champ.label }}{% endif %} : {{ champ.errors.0 }}</a></li>{% endif %}
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    {% endif %}
+
+    {# 1. Identification #}
+    <fieldset class="lag-np__section">
+      <legend class="lag-np__legende"><span class="lag-np__numero" aria-hidden="true">1</span>Identification</legend>
+      <div class="lag-np__grille">
+        <div class="lag-groupe">
+          <span class="lag-libelle" id="libelle-code">Code du projet</span>
+          <span class="lag-pm__code" role="textbox" aria-readonly="true" aria-labelledby="libelle-code" aria-describedby="aide-code">{{ projet.code_projet }}</span>
+          <p class="lag-np__aide" id="aide-code">Le code est unique et ne peut pas être modifié.</p>
+        </div>
+        {% with champ=form.titre %}
+        <div class="lag-groupe">
+          <label class="lag-libelle" for="{{ champ.id_for_label }}">Nom <span aria-hidden="true">*</span></label>
+          <input class="lag-champ lag-pm__nom{% if champ.errors %} lag-champ--erreur{% endif %}" id="{{ champ.id_for_label }}" name="{{ champ.html_name }}"
+                 type="text" autocomplete="off" required maxlength="{{ champ.field.max_length|default:100 }}"
+                 value="{{ champ.value|default_if_none:'' }}"
+                 {% if champ.errors %}aria-invalid="true" aria-describedby="erreur-titre" autofocus{% endif %}>
+          {% for erreur in champ.errors %}<p class="lag-erreur-champ" id="erreur-titre" role="alert">{{ erreur }}</p>{% endfor %}
+        </div>
+        {% endwith %}
+      </div>
+      <div class="lag-groupe">
+        <label class="lag-libelle" for="{{ form.description.id_for_label }}">Description</label>
+        <textarea class="lag-champ lag-champ--zone{% if form.description.errors %} lag-champ--erreur{% endif %}"
+                  id="{{ form.description.id_for_label }}" name="{{ form.description.html_name }}" rows="3"
+                  {% if form.description.errors %}aria-invalid="true" aria-describedby="erreur-description"{% endif %}>{{ form.description.value|default_if_none:'' }}</textarea>
+        {% for erreur in form.description.errors %}<p class="lag-erreur-champ" id="erreur-description">{{ erreur }}</p>{% endfor %}
+      </div>
+    </fieldset>
+
+    {# 2. État et budget #}
+    <fieldset class="lag-np__section">
+      <legend class="lag-np__legende"><span class="lag-np__numero" aria-hidden="true">2</span>État et budget</legend>
+      <div class="lag-pm__ligne">
+        <fieldset class="lag-groupe lag-pm__etat">
+          <legend class="lag-libelle">État du projet</legend>
+          <div class="lag-pm-etats">
+            <label class="lag-pm-etat"><input type="radio" name="{{ form.statut.html_name }}" value="ACTIF"{% if etat_choisi == "ACTIF" %} checked{% endif %}><span class="lag-pm-etat__icone lag-pm-etat__icone--actif" aria-hidden="true"></span>Actif</label>
+            <label class="lag-pm-etat"><input type="radio" name="{{ form.statut.html_name }}" value="EN_ATTENTE"{% if etat_choisi == "EN_ATTENTE" %} checked{% endif %}><span class="lag-pm-etat__icone lag-pm-etat__icone--en_attente" aria-hidden="true"></span>En attente</label>
+            <label class="lag-pm-etat"><input type="radio" name="{{ form.statut.html_name }}" value="TERMINE"{% if etat_choisi == "TERMINE" %} checked{% endif %}><span class="lag-pm-etat__icone lag-pm-etat__icone--termine" aria-hidden="true"></span>Terminé</label>
+          </div>
+          {% for erreur in form.statut.errors %}<p class="lag-erreur-champ" role="alert">{{ erreur }}</p>{% endfor %}
+          <p class="lag-np__aide">Un projet Terminé reste consultable mais n'accepte plus de saisie.</p>
+          {% if request.GET.etat == "TERMINE" and not form.is_bound %}
+            {# Après « Passer à Terminé » (écran 43) : rien n'est enregistré tant que le gestionnaire ne confirme pas. #}
+            <p class="lag-pm__note" role="status">État passé à Terminé. Enregistrez pour confirmer : le projet reste consultable et n'accepte plus de saisie.</p>
+          {% endif %}
+        </fieldset>
+
+        {% with champ=form.heures_estimees_totales %}
+        <div class="lag-groupe">
+          <label class="lag-libelle" for="{{ champ.id_for_label }}">Budget d'heures <span aria-hidden="true">*</span></label>
+          <div class="lag-np__unite{% if champ.errors %} lag-np__unite--erreur{% endif %}">
+            <input id="{{ champ.id_for_label }}" name="{{ champ.html_name }}"
+                   type="number" min="0" step="any" inputmode="decimal" autocomplete="off" required
+                   value="{% if form.is_bound %}{{ champ.value|default_if_none:'' }}{% else %}{{ champ.value|floatformat:'-2u' }}{% endif %}"
+                   {% if champ.errors %}aria-invalid="true" aria-describedby="erreur-{{ champ.html_name }}"{% endif %}>
+            <span aria-hidden="true">h</span>
+          </div>
+          {% for erreur in champ.errors %}<p class="lag-erreur-champ" id="erreur-{{ champ.html_name }}" role="alert">{{ erreur }}</p>{% endfor %}
+        </div>
+        {% endwith %}
+      </div>
+    </fieldset>
+
+    {# 3. Calendrier #}
+    <fieldset class="lag-np__section">
+      <legend class="lag-np__legende"><span class="lag-np__numero" aria-hidden="true">3</span>Calendrier</legend>
+      <div class="lag-np__dates">
+        {% with champ=form.date_debut %}
+        <div class="lag-groupe">
+          <label class="lag-libelle" for="{{ champ.id_for_label }}">Date de début</label>
+          <input class="lag-champ{% if champ.errors %} lag-champ--erreur{% endif %}" id="{{ champ.id_for_label }}" name="{{ champ.html_name }}" type="date"
+                 value="{{ champ.value|default_if_none:''|stringformat:'s' }}"{% if champ.errors %} aria-invalid="true"{% endif %}>
+        </div>
+        {% endwith %}
+        {% with champ=form.date_echeance %}
+        <div class="lag-groupe">
+          <label class="lag-libelle" for="{{ champ.id_for_label }}">Date d'échéance</label>
+          <input class="lag-champ{% if champ.errors %} lag-champ--erreur{% endif %}" id="{{ champ.id_for_label }}" name="{{ champ.html_name }}" type="date"
+                 value="{{ champ.value|default_if_none:''|stringformat:'s' }}"{% if champ.errors %} aria-invalid="true" aria-describedby="erreur-dates"{% endif %}>
+        </div>
+        {% endwith %}
+        {# Erreurs du calendrier, sous les deux dates comme sur la maquette #}
+        {% if form.date_debut.errors or form.date_echeance.errors %}
+          <div class="lag-pm__alerte-dates" id="erreur-dates" role="alert">
+            <span class="lag-pm__alerte-icone" aria-hidden="true">!</span>
+            <span>{% for erreur in form.date_debut.errors %}{{ erreur }} {% endfor %}{% for erreur in form.date_echeance.errors %}{{ erreur }} {% endfor %}</span>
+          </div>
+        {% endif %}
+      </div>
+    </fieldset>
+
+    <div class="lag-np__pied">
+      <a class="lag-bouton-secondaire" href="{% url 'projet_arborescence' projet.pk %}">Annuler</a>
+      <button class="lag-bouton-orange" type="submit">Enregistrer les modifications</button>
+    </div>
+  </form>
+
+  <aside class="lag-np__cote" aria-label="Contenu et suppression du projet">
+    <section class="lag-pm-contenu" aria-labelledby="titre-contenu">
+      <h2 class="lag-pm-contenu__titre" id="titre-contenu">Contenu du projet</h2>
+      {% include "projets/partials/contenu_projet.html" with classe="lag-pm-contenu__faits" %}
+      <p class="lag-pm-contenu__gestionnaire">
+        <span class="lag-avatar lag-avatar--{{ projet.gestionnaire.pk|stringformat:'d'|slice:'-1:' }}" aria-hidden="true">{{ projet.gestionnaire|initiales }}</span>
+        <span>Gestionnaire responsable : <strong>{{ projet.gestionnaire.get_full_name|default:projet.gestionnaire.email }}</strong></span>
+      </p>
+    </section>
+
+    <section class="lag-pm-danger" aria-labelledby="titre-supprimer">
+      <h2 class="lag-pm-danger__titre" id="titre-supprimer">Supprimer le projet</h2>
+      <p class="lag-pm-danger__texte">La suppression est définitive. Elle est refusée si le projet contient des heures qui doivent être conservées.</p>
+      {% if u_supprimer %}
+        <a class="lag-pm-danger__bouton" href="{{ u_supprimer }}">Supprimer ce projet…</a>
+      {% else %}
+        <span class="lag-pm-danger__bouton" aria-disabled="true" title="Écran à venir">Supprimer ce projet…</span>
+      {% endif %}
+    </section>
+  </aside>
+</div>

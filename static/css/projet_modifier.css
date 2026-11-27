@@ -1,0 +1,480 @@
+/*
+  Modifier le projet (écran 42), fenêtres de suppression (écrans 43 et 44) et Modifier une tâche (carte J2 du Sprint 5).
+  Chargé après projets.css (mise en page .lag-np de l'écran 25, reprise telle quelle) ou taches.css (écran 27).
+  Mesures prises dans la source de la maquette (LAG Maquettes v3.dc.html).
+*/
+
+/* ===== Écran 42 · Identification ===== */
+.lag-pm__code {
+  display: flex;
+  align-items: center;
+  height: 44px;
+  padding: 0 16px;
+  border-radius: 12px;
+  background: var(--lag-bandeau);
+  font: 600 14px/1.5 var(--lag-police-mono);
+  color: var(--lag-primaire);
+}
+
+.lag-pm__nom {
+  font-weight: 600;
+}
+
+/* ===== Écran 42 · État et budget ===== */
+.lag-pm__ligne {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.lag-pm__etat {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.lag-pm__etat > legend {
+  float: left;
+  width: 100%;
+  margin: 0 0 8px;
+  padding: 0;
+}
+
+.lag-pm__etat > legend + * {
+  clear: both;
+}
+
+/* Pastilles Actif · En attente · Terminé : 36 px de haut, la pastille choisie en blanc */
+.lag-pm-etats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  width: fit-content;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--lag-doux);
+}
+
+.lag-pm-etat {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font: 500 14px var(--lag-police-texte);
+  color: var(--lag-texte);
+  cursor: pointer;
+}
+
+.lag-pm-etat input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.lag-pm-etat:has(input:checked) {
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(14, 79, 75, .14);
+  font-weight: 600;
+}
+
+.lag-pm-etat:has(input:focus-visible) {
+  outline: 3px solid var(--lag-focus);
+  outline-offset: 1px;
+}
+
+.lag-pm-etat__icone {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  background: currentColor;
+  -webkit-mask: var(--lag-icone-etat) center / 12px 12px no-repeat;
+  mask: var(--lag-icone-etat) center / 12px 12px no-repeat;
+}
+
+.lag-pm-etat__icone--actif {
+  --lag-icone-etat: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='black' d='M3.5 2.2v7.6L9.8 6z'/%3E%3C/svg%3E");
+  color: #12403C;
+}
+
+.lag-pm-etat__icone--en_attente {
+  --lag-icone-etat: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='black' stroke-width='2' stroke-linecap='round' d='M4.2 3v6M7.8 3v6'/%3E%3C/svg%3E");
+}
+
+.lag-pm-etat__icone--termine {
+  --lag-icone-etat: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round' d='M3 10.6V1.8h6l-1.3 2.2L9 6.2H3'/%3E%3C/svg%3E");
+}
+
+.lag-pm__etat .lag-np__aide,
+.lag-pm__etat .lag-erreur-champ {
+  margin-top: 8px;
+}
+
+/* Après « Passer à Terminé » (écran 43) : rappel d'enregistrer */
+.lag-pm__note {
+  margin: 8px 0 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--lag-doux);
+  font: 600 14px/1.5 var(--lag-police-texte);
+  color: var(--lag-texte-info);
+}
+
+/* ===== Écran 42 · Calendrier : erreur sous les deux dates ===== */
+.lag-pm__alerte-dates {
+  display: flex;
+  flex: 1 1 100%;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--lag-alerte-fond);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--lag-alerte-texte);
+}
+
+.lag-pm__alerte-icone {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--lag-danger);
+  font: 700 12px/1 var(--lag-police-texte);
+  color: #fff;
+}
+
+/* ===== Écran 42 · colonne de droite ===== */
+.lag-pm-contenu {
+  padding: 24px;
+  border: 1px solid var(--lag-lisere);
+  border-radius: 12px;
+  background: var(--lag-carte);
+}
+
+.lag-pm-contenu__titre {
+  margin: 0;
+  font: 600 12px var(--lag-police-texte);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--lag-etiquette);
+}
+
+.lag-pm-contenu__faits {
+  display: flex;
+  flex-direction: column;
+  margin: 8px 0 0;
+}
+
+.lag-pm-contenu__faits div,
+.lag-pm-dialogue__faits div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--lag-separateur);
+  font: 400 14px/1.5 var(--lag-police-texte);
+}
+
+.lag-pm-contenu__faits div {
+  padding: 12px 0;
+}
+
+.lag-pm-contenu__faits dt,
+.lag-pm-dialogue__faits dt {
+  font-weight: 400;
+  color: var(--lag-texte-2);
+}
+
+.lag-pm-contenu__faits dd,
+.lag-pm-dialogue__faits dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+  color: var(--lag-texte);
+}
+
+.lag-pm-contenu__gestionnaire {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--lag-texte);
+}
+
+.lag-pm-contenu__gestionnaire .lag-avatar {
+  width: 28px;
+  height: 28px;
+  box-shadow: none;
+  font: 700 12px var(--lag-police-texte);
+}
+
+.lag-pm-contenu__gestionnaire strong {
+  font-weight: 600;
+}
+
+.lag-pm-danger {
+  padding: 24px;
+  border: 1px solid #F3D3CD;
+  border-radius: 12px;
+  background: #FFF8F6;
+}
+
+.lag-pm-danger__titre {
+  margin: 0;
+  font: 600 16px var(--lag-police-texte);
+  letter-spacing: -.01em;
+  color: var(--lag-alerte-texte);
+}
+
+.lag-pm-danger__texte {
+  margin: 8px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #5F3B36;
+}
+
+.lag-pm-danger__bouton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 44px;
+  margin-top: 16px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1.5px #E7B8B1;
+  font: 600 14px var(--lag-police-texte);
+  color: var(--lag-danger);
+  text-decoration: none;
+}
+
+a.lag-pm-danger__bouton:hover {
+  background: var(--lag-alerte-fond);
+  color: var(--lag-danger);
+}
+
+.lag-pm-danger__bouton[aria-disabled="true"] {
+  opacity: .55;
+  cursor: not-allowed;
+}
+
+/* ===== Fenêtres 43 et 44 ===== */
+.lag-pm-fond {
+  position: fixed;
+  inset: 0;
+  z-index: 1050;
+  background: rgba(6, 32, 31, .6);
+  backdrop-filter: blur(3px);
+}
+
+.lag-pm-dialogue {
+  width: min(500px, calc(100vw - 32px));
+  max-height: calc(100vh - 64px);
+  margin: 48px auto auto;
+  padding: 24px;
+  overflow-y: auto;
+  border: 0;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 30px 70px rgba(0, 0, 0, .3);
+  color: var(--lag-texte);
+}
+
+.lag-pm-dialogue::backdrop {
+  background: rgba(6, 32, 31, .6);
+  backdrop-filter: blur(3px);
+}
+
+/* Fenêtre ouverte par le serveur, avant JavaScript */
+.lag-pm-dialogue[open]:not(:modal) {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 1051;
+}
+
+.lag-pm-dialogue__titre-ligne {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.lag-pm-dialogue__icone {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--lag-danger-survol);
+  color: var(--lag-danger);
+}
+
+.lag-pm-dialogue__titre {
+  margin: 0;
+  font: 700 24px/1.15 var(--lag-police-titre);
+  letter-spacing: -.02em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  color: var(--lag-texte);
+}
+
+.lag-pm-dialogue__projet {
+  margin-top: 16px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--lag-bandeau);
+}
+
+.lag-pm-dialogue__projet strong {
+  display: block;
+  font: 600 16px/1.5 var(--lag-police-texte);
+}
+
+.lag-pm-dialogue__projet span {
+  display: block;
+  margin-top: 4px;
+  font: 400 14px/1.5 var(--lag-police-texte);
+  color: var(--lag-texte-2);
+}
+
+.lag-pm-dialogue__faits {
+  display: flex;
+  flex-direction: column;
+  margin: 8px 0 0;
+}
+
+.lag-pm-dialogue__faits div {
+  padding: 8px 4px;
+}
+
+.lag-pm-dialogue__alerte {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 12px 16px;
+  border: 1px solid var(--lag-alerte-bord);
+  border-radius: 12px;
+  background: var(--lag-alerte-fond);
+  font: 400 14px/1.5 var(--lag-police-texte);
+  color: var(--lag-alerte-texte);
+}
+
+.lag-pm-dialogue__alerte strong {
+  font-weight: 600;
+}
+
+.lag-pm-dialogue__alerte-icone {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--lag-danger);
+  font: 700 14px/1 var(--lag-police-texte);
+  color: #fff;
+}
+
+.lag-pm-dialogue__texte {
+  margin: 16px 0 0;
+  font: 400 14px/1.5 var(--lag-police-texte);
+  color: var(--lag-texte-2);
+}
+
+.lag-pm-dialogue__boutons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+/* ===== Modifier une tâche (mise en page de l'écran 27) ===== */
+.lag-tm__lecture {
+  display: flex;
+  align-items: center;
+  background: var(--lag-bandeau);
+  color: var(--lag-texte);
+}
+
+.lag-tm__aide {
+  margin-top: -8px;
+}
+
+/* ===== Téléphone (375 px) ===== */
+@media (max-width: 479.98px) {
+  .lag-pm-dialogue {
+    margin-top: 16px;
+    padding: 20px 16px;
+  }
+
+  .lag-pm-dialogue__titre {
+    font-size: 20px;
+  }
+
+  .lag-pm-dialogue__boutons {
+    flex-direction: column-reverse;
+  }
+
+  .lag-pm-dialogue__boutons > *,
+  .lag-pm-dialogue__boutons form > * {
+    width: 100%;
+  }
+
+  .lag-pm-etats {
+    width: 100%;
+  }
+
+  .lag-pm-etat {
+    flex: 1 1 auto;
+    justify-content: center;
+    padding: 0 12px;
+  }
+}
+
+/* ===== Fiche de tâche (écran 28) : lien « Modifier » à côté du titre de la carte ===== */
+.lag-tm-entete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.lag-tm-entete__lien {
+  display: inline-flex;
+  align-items: center;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font: 600 14px var(--lag-police-texte);
+  color: var(--lag-primaire);
+  text-decoration: none;
+}
+
+.lag-tm-entete__lien:hover {
+  background: var(--lag-doux);
+  color: var(--lag-primaire);
+}
+
+/* ===== Modifier une tâche : barre de l'aperçu Kanban ===== */
+.lag-tm-barre {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--lag-primaire);
+}
+
+.lag-tm-barre--depasse {
+  background: var(--lag-danger);
+}
