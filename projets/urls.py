@@ -1,5 +1,5 @@
 from django.urls import path
-from . import views, vues_taches
+from . import views, vues_modeles, vues_projets, vues_taches
 
 urlpatterns = [
     path(
@@ -26,4 +26,11 @@ urlpatterns = [
     path("taches/<int:tache_id>/statut/", vues_taches.tache_statut, name="tache_statut"),
     path("<int:projet_id>/arborescence/", vues_taches.projet_arborescence, name="projet_arborescence"),
     path("<int:projet_id>/kanban/", vues_taches.projet_kanban, name="projet_kanban"),
+    # Sprint 5 : modifier ou supprimer un projet, modifier une tâche, modèles (carte A1 ; contrat : docs/sprint5/contrat_ecrans.md)
+    path("<int:projet_id>/modifier/", vues_projets.projet_modifier, name="projet_modifier"),
+    path("<int:projet_id>/supprimer/", vues_projets.projet_supprimer, name="projet_supprimer"),
+    path("taches/<int:tache_id>/modifier/", vues_taches.tache_modifier, name="tache_modifier"),
+    path("modeles/", vues_modeles.modeles_liste, name="modeles_liste"),
+    path("modeles/<int:modele_id>/supprimer/", vues_modeles.modele_supprimer, name="modele_supprimer"),
+    path("<int:projet_id>/modele/", vues_modeles.projet_modele, name="projet_modele"),
 ]
