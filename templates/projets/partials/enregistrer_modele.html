@@ -1,0 +1,39 @@
+{% load projet_vues %}
+{% comment %}
+  Formulaire « Enregistrer comme modèle » (US-19, carte J3 du Sprint 5). Pas de PNG : style des confirmations des écrans 14 et 43.
+  Reçoit projet et, après un envoi refusé, form (champs code_projet et titre du modèle, avec leurs erreurs).
+  Envoyé en POST à la route projet_modele. Utilisé dans la fenêtre de l'arborescence et dans la page de secours
+  projets/projet_modele.html (sans JavaScript).
+{% endcomment %}
+{% url "projet_modele" projet.pk as u_enregistrer_modele %}
+{% with structure=projet|structure_modele %}
+<form method="post" action="{{ u_enregistrer_modele }}" novalidate>
+  {% csrf_token %}
+  <div class="lag-mod-dialogue__titre-ligne">
+    <span class="lag-mod-dialogue__icone lag-mod-dialogue__icone--modele" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 18 18" focusable="false"><rect x="2" y="2" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"></rect><path d="M7 14.5V15a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1h-.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg></span>
+    <h2 class="lag-mod-dialogue__titre" id="titre-enregistrer-modele">Enregistrer <span class="lag-mod-insecable">{{ projet.code_projet }}</span> comme modèle ?</h2>
+  </div>
+  <p class="lag-mod-dialogue__texte">La structure du projet ({{ structure.nombre }} tâche{% if structure.nombre > 1 %}s{% endif %} sur {{ structure.niveaux }} niveau{% if structure.niveaux > 1 %}x{% endif %}, avec les estimations) est copiée dans un nouveau modèle. Le projet n'est pas modifié et les heures saisies ne sont pas copiées.</p>
+
+  {% for erreur in form.non_field_errors %}<p class="lag-erreur-champ" role="alert">{{ erreur }}</p>{% endfor %}
+
+  <div class="lag-mod-dialogue__champ">
+    <label class="lag-libelle" for="modele-code">Code du modèle <span aria-hidden="true">*</span></label>
+    <input class="lag-champ lag-mod-dialogue__saisie{% if form.code_projet.errors %} lag-champ--erreur{% endif %}" id="modele-code" name="code_projet" type="text" maxlength="20" autocomplete="off" spellcheck="false" required placeholder="MOD-WEB"
+           value="{{ form.code_projet.value|default_if_none:'' }}" aria-describedby="{% if form.code_projet.errors %}erreur-modele-code {% endif %}aide-modele-code"{% if form.code_projet.errors %} aria-invalid="true"{% endif %}>
+    {% for erreur in form.code_projet.errors %}<p class="lag-erreur-champ" id="erreur-modele-code" role="alert">{{ erreur }}</p>{% endfor %}
+    <p class="lag-mod-dialogue__aide" id="aide-modele-code">Un code unique, par exemple MOD-WEB.</p>
+  </div>
+  <div class="lag-mod-dialogue__champ">
+    <label class="lag-libelle" for="modele-titre">Nom du modèle <span aria-hidden="true">*</span></label>
+    <input class="lag-champ{% if form.titre.errors %} lag-champ--erreur{% endif %}" id="modele-titre" name="titre" type="text" maxlength="100" autocomplete="off" required
+           value="{% if form %}{{ form.titre.value|default_if_none:'' }}{% else %}{{ projet.titre }}{% endif %}"{% if form.titre.errors %} aria-invalid="true" aria-describedby="erreur-modele-titre"{% endif %}>
+    {% for erreur in form.titre.errors %}<p class="lag-erreur-champ" id="erreur-modele-titre" role="alert">{{ erreur }}</p>{% endfor %}
+  </div>
+
+  <div class="lag-mod-dialogue__boutons">
+    <a class="lag-bouton-secondaire" href="{% url 'projet_arborescence' projet.pk %}" data-fermer-modale>Annuler</a>
+    <button class="lag-bouton-orange" type="submit">Enregistrer le modèle</button>
+  </div>
+</form>
+{% endwith %}

@@ -1,0 +1,6 @@
+{# Arbre des tâches d'un modèle (écrans 24 et 25) : lots de premier niveau en gras, sous-tâches en retrait de 16 px par niveau. Reçoit structure (filtre structure_modele). #}
+<ul class="lag-mod-arbre">
+  {% for ligne in structure.lignes %}
+    <li class="lag-mod-arbre__ligne lag-mod-arbre__ligne--{% if ligne.niveau %}sous{% else %}lot{% endif %}" style="--niveau: {{ ligne.niveau }}">{{ ligne.libelle }}</li>
+  {% endfor %}
+</ul>

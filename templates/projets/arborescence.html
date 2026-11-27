@@ -16,6 +16,7 @@
 {% block head %}
   <link href="{% static 'css/projet_vues.css' %}" rel="stylesheet">
   <link href="{% static 'css/arborescence.css' %}" rel="stylesheet">
+  <link href="{% static 'css/modeles.css' %}" rel="stylesheet">
 {% endblock %}
 {% block surtitre %}
   {# En-tête commun avec le Kanban (maquette 26 et 41) : fil d'Ariane, équipe, bascule Arborescence / Kanban. #}
@@ -113,6 +114,14 @@
     </div>
   {% endif %}
 </section>
+
+{# Enregistrer comme modèle (US-19, carte J3 du Sprint 5) : fenêtre ouverte par le bouton de l'en-tête. #}
+{% url "projet_modele" projet.pk as u_projet_modele %}
+{% if peut_modifier and u_projet_modele %}
+  <dialog class="lag-mod-dialogue" id="dialogue-modele" aria-labelledby="titre-enregistrer-modele">
+    {% include "projets/partials/enregistrer_modele.html" %}
+  </dialog>
+{% endif %}
 {% endblock %}
 
-{% block scripts %}<script src="{% static 'js/arborescence.js' %}" defer></script>{% endblock %}
+{% block scripts %}<script src="{% static 'js/arborescence.js' %}" defer></script><script src="{% static 'js/modeles.js' %}" defer></script>{% endblock %}
