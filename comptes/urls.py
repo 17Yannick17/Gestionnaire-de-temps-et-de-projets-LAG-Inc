@@ -1,4 +1,4 @@
-from django.urls import path
+from django.urls import path, reverse_lazy
 from django.contrib.auth import views as auth_views
 from . import views, vues_admin
 from .formulaire_connexion import FormulaireConnexion
@@ -49,4 +49,11 @@ urlpatterns = [
     path("utilisateurs/<int:pk>/supprimer/", vues_admin.compte_supprimer, name="compte_supprimer"),
     path("utilisateurs/<int:pk>/activer/", vues_admin.compte_activer, name="compte_activer"),
     path("utilisateurs/<int:pk>/role/", vues_admin.compte_role, name="compte_role"),
+    # Écrans 45 et 46 (D2) : la personne choisit son nouveau mot de passe par le lien transmis par l'administrateur.
+    path(
+        "reinitialiser/<uidb64>/<token>/",
+        auth_views.PasswordResetConfirmView.as_view(success_url=reverse_lazy("password_reset_complete")),
+        name="password_reset_confirm"
+    ),
+    path("reinitialiser/termine/", auth_views.PasswordResetCompleteView.as_view(), name="password_reset_complete"),
 ]
