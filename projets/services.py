@@ -1,14 +1,15 @@
 
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
+from django.db.models.deletion import ProtectedError
 from dataclasses import dataclass, field
 from decimal import Decimal
 from django.db.models import Sum
-from temps.models import SaisieTemps
 
-from .models import Tache, Affectation
-from comptes.models import Role
-from .acces import peut_modifier_projet
+from temps.models import SaisieTemps
+from .models import Projet, Tache, Affectation
+from comptes.models import Role, Utilisateur
+from .acces import est_admin, peut_modifier_projet
 
 
 @transaction.atomic
@@ -284,3 +285,251 @@ def arbre_du_projet(projet):
 
     return racines, total_saisi
 
+def _projet_y2(acteur, projet_id):
+    """
+    Relit les droits et verrouille le projet
+    pendant l'opération.
+    """
+
+    if (
+        not getattr(acteur, "is_authenticated", False)
+        or acteur.pk is None
+    ):
+        raise PermissionDenied("Connexion obligatoire.")
+
+    utilisateur = Utilisateur.objects.select_related("role").filter(
+        pk=acteur.pk,
+        is_active=True,
+        statut_demande=Utilisateur.StatutDemande.APPROUVEE,
+    ).first()
+
+    if utilisateur is None:
+        raise PermissionDenied(
+            "Compte inactif ou non approuvé."
+        )
+
+    projet = Projet.objects.select_for_update().filter(
+        pk=projet_id
+    ).first()
+
+    if projet is None or projet.est_template:
+        raise ValidationError(
+            "Ce projet n'existe pas ou est un modèle."
+        )
+
+    if not est_admin(utilisateur) and not (
+        utilisateur.role.code_role == Role.Code.GESTIONNAIRE
+        and projet.gestionnaire_id == utilisateur.pk
+    ):
+        raise PermissionDenied(
+            "Vous ne pouvez pas modifier ce projet."
+        )
+
+    return utilisateur, projet
+
+
+@transaction.atomic
+def modifier_projet(
+    *,
+    acteur,
+    projet,
+    titre,
+    description,
+    date_debut,
+    date_echeance,
+    heures_estimees_totales,
+    statut,
+    gestionnaire=None
+):
+    """
+    Modifie les informations et le statut d'un projet.
+    US-05, US-06, US-66.
+
+    Si gestionnaire=None, conserve le responsable actuel.
+    """
+
+    utilisateur, projet = _projet_y2(
+        acteur, projet.pk
+    )
+
+    # Seul l'administrateur peut transférer un projet.
+    if (
+        gestionnaire is not None
+        and gestionnaire.pk != projet.gestionnaire_id
+    ):
+        if not est_admin(utilisateur):
+            raise PermissionDenied(
+                "Seul l'administrateur peut changer "
+                "le gestionnaire."
+            )
+
+        nouveau = Utilisateur.objects.filter(
+            pk=gestionnaire.pk,
+            is_active=True,
+            role__code_role=Role.Code.GESTIONNAIRE,
+            statut_demande=Utilisateur.StatutDemande.APPROUVEE,
+        ).first()
+
+        if nouveau is None:
+            raise ValidationError({
+                "gestionnaire":
+                    "Choisissez un gestionnaire actif et approuvé."
+            })
+
+        projet.gestionnaire = nouveau
+
+    # Modifier uniquement les champs autorisés.
+    projet.titre = titre.strip()
+    projet.description = description
+    projet.date_debut = date_debut
+    projet.date_echeance = date_echeance
+    projet.heures_estimees_totales = heures_estimees_totales
+    projet.statut = statut
+
+    # Vérifier les contraintes du modèle.
+    projet.full_clean()
+
+    projet.save(update_fields=[
+        "titre",
+        "description",
+        "date_debut",
+        "date_echeance",
+        "heures_estimees_totales",
+        "statut",
+        "gestionnaire",
+    ])
+
+    return projet
+
+
+def projet_a_des_donnees(projet):
+    """
+    Vérifie si le projet possède des feuilles
+    de temps ou des heures saisies.
+    D10.
+    """
+
+    return (
+        projet.feuilles_temps.exists()
+        or SaisieTemps.objects.filter(
+            tache__projet=projet
+        ).exists()
+    )
+
+
+@transaction.atomic
+def supprimer_projet(*, acteur, projet):
+    """
+    Supprime un projet sans données de temps.
+    US-07, US-65.
+    """
+
+    _, projet = _projet_y2(
+        acteur, projet.pk
+    )
+
+    message = (
+        "Ce projet possède des feuilles de temps ou "
+        "des heures saisies : utilisez le statut Terminé."
+    )
+
+    if projet_a_des_donnees(projet):
+        raise ValidationError(message)
+
+    # Récupérer et verrouiller la hiérarchie des tâches.
+    taches = dict(
+        Tache.objects.select_for_update()
+        .filter(projet=projet)
+        .values_list("pk", "tache_parente_id")
+    )
+
+    try:
+        # Supprimer les affectations en premier.
+        Affectation.objects.filter(
+            tache__projet=projet
+        ).delete()
+
+        # Supprimer les tâches de bas en haut.
+        while taches:
+
+            parents = set(taches.values())
+            feuilles = set(taches) - parents
+
+            if not feuilles:
+                raise ValidationError(
+                    "La hiérarchie des tâches contient un cycle."
+                )
+
+            Tache.objects.filter(
+                pk__in=feuilles
+            ).delete()
+
+            for pk in feuilles:
+                del taches[pk]
+
+        # Supprimer le projet.
+        projet.delete()
+
+    except ProtectedError as exc:
+        raise ValidationError(
+            "Des données liées empêchent "
+            "la suppression de ce projet."
+        ) from exc
+
+
+@transaction.atomic
+def modifier_tache(
+    *,
+    acteur,
+    tache,
+    nom_tache,
+    description,
+    heures_estimees,
+    date_echeance
+):
+    """
+    Modifie les informations d'une tâche.
+    US-13.
+
+    Le projet, le parent et le statut restent inchangés.
+    """
+
+    # Relire le projet réel de la tâche.
+    projet_id = Tache.objects.filter(
+        pk=tache.pk
+    ).values_list(
+        "projet_id", flat=True
+    ).first()
+
+    _, projet = _projet_y2(
+        acteur, projet_id
+    )
+
+    # Verrouiller la tâche.
+    tache = Tache.objects.select_for_update().filter(
+        pk=tache.pk,
+        projet=projet
+    ).first()
+
+    if tache is None:
+        raise ValidationError(
+            "Cette tâche n'existe plus."
+        )
+
+    # Modifier uniquement les champs autorisés.
+    tache.nom_tache = nom_tache.strip()
+    tache.description = description
+    tache.heures_estimees = heures_estimees
+    tache.date_echeance = date_echeance
+
+    # Vérifier les contraintes du modèle.
+    tache.full_clean()
+
+    tache.save(update_fields=[
+        "nom_tache",
+        "description",
+        "heures_estimees",
+        "date_echeance",
+    ])
+
+    return tache
