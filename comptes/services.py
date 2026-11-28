@@ -237,6 +237,12 @@ def changer_activation(*, acteur, cible, actif):
             "Le statut d'activation doit être un booléen."
         )
 
+    # Un gestionnaire responsable de projets les transfère d'abord (même règle que changer_role, écran 22).
+    if not actif and compte.projets_geres.exists():
+        raise ValidationError(
+            "Transférez d'abord les projets gérés par ce compte."
+        )
+
     compte.is_active = actif
 
     compte.save(update_fields=["is_active"])
@@ -303,3 +309,55 @@ def supprimer_compte(*, acteur, cible):
 
     except ProtectedError as exc:
         raise ValidationError(message) from exc
+
+
+@transaction.atomic
+def preparer_reinitialisation(*, acteur, cible):
+    """
+    Réinitialisation par lien (US-57, décision D2 revue) : l'ancien mot de passe devient inutilisable
+    et les sessions du compte sont fermées. La personne choisit ensuite son nouveau mot de passe par le lien
+    que l'administrateur lui transmet. La vue crée le jeton du lien APRÈS cet appel : il dépend du hachage enregistré.
+    """
+
+    _, compte = _comptes_verrouilles(acteur, cible)
+
+    compte.set_unusable_password()
+    compte.save(update_fields=["password"])
+
+    _fermer_sessions(compte)
+
+    return compte
+
+
+def motif_refus_suppression(*, acteur, cible):
+    """
+    Raison qui interdit de supprimer ce compte (écran 22), ou « » si la suppression est permise.
+    Lecture seule : supprimer_compte revérifie tout au moment de l'envoi.
+    """
+
+    try:
+        _proteger_admin(acteur, cible)
+    except ValidationError as erreur:
+        return " ".join(erreur.messages)
+
+    if compte_a_des_donnees(cible):
+        return "Ce compte a des données : désactivez-le plutôt."
+
+    return ""
+
+
+def motif_refus_desactivation(*, acteur, cible):
+    """
+    Raison qui interdit de désactiver ce compte, ou « » si c'est permis (bouton « Désactiver » de l'écran 22).
+    Lecture seule : changer_activation revérifie tout au moment de l'envoi.
+    """
+
+    try:
+        _proteger_admin(acteur, cible)
+    except ValidationError as erreur:
+        return " ".join(erreur.messages)
+
+    if cible.projets_geres.exists():
+        return "Transférez d'abord les projets gérés par ce compte."
+
+    return ""
