@@ -33,11 +33,6 @@ def _feuille(feuille_id):
     )
 
 
-def _semaine_de(feuille):
-    """Adresse de l'écran d'approbation sur la semaine de cette feuille."""
-    return f"{reverse('approbations')}?semaine={feuille.annee}-{feuille.semaine_numero}"
-
-
 def _description(feuille):
     return f"{feuille.employe} ({feuille.projet.code_projet}, semaine {feuille.semaine_numero})"
 
@@ -280,8 +275,9 @@ def feuille_approuver(request, feuille_id):
         messages.error(request, " ".join(erreur.messages))
         return redirect("feuille_detail", feuille_id=feuille.pk)
     messages.success(request, f"Feuille de {_description(feuille)} approuvée.")
-    # Retour sur la même semaine (PNG 37) : la feuille passe dans « Traitées » et la suivante s'affiche.
-    return redirect(_semaine_de(feuille))
+    # PNG 37 : la feuille approuvée reste affichée, verrouillée et sans boutons ; la file de gauche propose la suivante.
+    # (Revenir sur la semaine affichait la feuille suivante, souvent du même développeur : on croyait que rien n'avait changé.)
+    return redirect("feuille_detail", feuille_id=feuille.pk)
 
 
 @login_required
@@ -297,4 +293,5 @@ def feuille_refuser(request, feuille_id):
         messages.error(request, " ".join(erreur.messages))
         return redirect(reverse("feuille_detail", args=[feuille.pk]) + "#refus")
     messages.success(request, f"Feuille de {_description(feuille)} refusée. Le développeur verra votre motif.")
-    return redirect(_semaine_de(feuille))
+    # Comme pour l'approbation : la feuille refusée reste affichée, avec son motif.
+    return redirect("feuille_detail", feuille_id=feuille.pk)

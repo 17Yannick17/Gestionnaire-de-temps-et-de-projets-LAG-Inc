@@ -66,12 +66,27 @@ class EcransTachesTests(TestCase):
         self.assertContains(reponse, 'name="statut" value="ACTIVE" checked')
         self.assertContains(reponse, reverse("tache_affectations", args=[self.tache.pk]))
 
+    def test_fiche_enregistrer_grise_tant_que_le_statut_ne_change_pas(self):
+        self.client.force_login(self.gestionnaire)
+        html = self.client.get(reverse("tache_detail", args=[self.tache.pk])).content.decode()
+        # Le script grise les deux boutons « Enregistrer » ; sans lui, ils restent actifs.
+        self.assertIn("js/fiche_tache.js", html)
+        self.assertIn('<span id="aide-enregistrer-fiche" hidden>Choisissez un autre statut pour enregistrer.</span>', html)
+        self.assertIn('<button class="lag-bouton-clair" type="submit" form="formulaire-fiche">Enregistrer</button>', html)
+        self.assertNotIn("disabled>Enregistrer", html)
+        # Après l'enregistrement, la fiche revient avec le nouveau statut coché et le message de confirmation.
+        reponse = self.client.post(reverse("tache_statut", args=[self.tache.pk]),
+                                   {"statut": "EN_REVISION", "next": reverse("tache_detail", args=[self.tache.pk])}, follow=True)
+        self.assertContains(reponse, 'name="statut" value="EN_REVISION" checked')
+        self.assertContains(reponse, "Statut de « Gestion des rôles » : En révision.")
+
     def test_fiche_en_lecture_seule_pour_le_developpeur_affecte(self):
         self.client.force_login(self.julien)
         reponse = self.client.get(reverse("tache_detail", args=[self.tache.pk]))
         self.assertEqual(reponse.status_code, 200)
         self.assertNotContains(reponse, reverse("tache_statut", args=[self.tache.pk]))
         self.assertContains(reponse, "Seul le gestionnaire du projet peut modifier cette fiche.")
+        self.assertNotContains(reponse, "js/fiche_tache.js")
 
     def test_affectation(self):
         self.client.force_login(self.gestionnaire)

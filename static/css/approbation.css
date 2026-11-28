@@ -795,6 +795,24 @@
   color: #1E3A8A;
 }
 
+/* Après une décision : lien vers la feuille suivante de la semaine */
+.lag-revue__suivante {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 16px 24px;
+  border-top: 1px solid var(--lag-separateur);
+  font: 600 14px/1.5 var(--lag-police-texte);
+  color: var(--lag-primaire);
+  text-decoration: none;
+}
+
+.lag-revue__suivante:hover {
+  background: var(--lag-bandeau);
+  text-decoration: underline;
+}
+
 /* Aucune feuille pour la semaine */
 .lag-revue--vide {
   padding: 48px 24px;

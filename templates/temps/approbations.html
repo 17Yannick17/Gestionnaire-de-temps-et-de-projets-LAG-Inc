@@ -256,6 +256,13 @@
       {% elif feuille.statut == "SOUMISE" and file is None %}
         <p class="lag-revue__etat lag-revue__etat--attente">Cette feuille attend la décision de {{ feuille.projet.gestionnaire.get_full_name|default:"votre gestionnaire" }}.</p>
       {% endif %}
+
+      {# Après une décision, la feuille traitée reste affichée (PNG 37) : lien direct vers la suivante de la semaine. #}
+      {% if not peut_decider and file and file.a_reviser %}
+        {% with suivante=file.a_reviser.0 %}
+          <a class="lag-revue__suivante" href="{% url 'feuille_detail' suivante.pk %}">Feuille suivante à réviser : {{ suivante.employe.get_full_name|default:suivante.employe }} · {{ suivante.projet.code_projet }} <span aria-hidden="true">→</span></a>
+        {% endwith %}
+      {% endif %}
     </section>
     {% endwith %}
   {% else %}

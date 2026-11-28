@@ -1616,3 +1616,9 @@ a.lag-bouton-saisir:hover {
     padding: 20px 16px;
   }
 }
+
+/* Fiche d'une tâche : « Enregistrer » grisé tant que le statut n'a pas changé (static/js/fiche_tache.js) */
+.lag-bandeau-titre__actions .lag-bouton-clair:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
