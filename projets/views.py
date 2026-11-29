@@ -4,7 +4,7 @@ from decimal import Decimal
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db.models import F, Prefetch, Sum
-from django.core.exceptions import PermissionDenied
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.shortcuts import redirect, render
 from django.utils import timezone
 
@@ -12,8 +12,10 @@ from comptes.decorateurs import role_requis
 from comptes.models import Role
 from temps.models import FeuilleTemps, SaisieTemps
 
-from .forms import ProjetForm
+from . import modeles as regles_modeles
+from .forms import ProjetCreerForm
 from .models import Affectation, Projet, Tache
+from .vues_taches import _reporter_erreurs
 
 
 @login_required
@@ -178,22 +180,54 @@ def projets_liste(request):
 @role_requis(Role.Code.GESTIONNAIRE, message="Seul un gestionnaire peut créer un projet.")
 def projet_creer(request):
     """
-    Création d'un projet par le gestionnaire connecté (cartes A1 et A2).
-    Variable « form » : le formulaire ProjetForm (champs : contrat C0, section 5).
+    Création d'un projet par le gestionnaire connecté (cartes A1 et A2 du Sprint 2, A3 du Sprint 5).
+    Variable « form » : ProjetCreerForm, les six champs du contrat C0 (section 5) plus la section 4 « Modèle » :
+    liste « modele » (vide : aucun modèle) et case « enregistrer_modele ». Variable « modeles » : la liste des modèles.
     Le gestionnaire du projet est toujours l'utilisateur connecté, jamais une valeur envoyée par le formulaire.
-    Après l'enregistrement : message de confirmation et retour au tableau de bord (route tableau_de_bord).
-    Gabarit : projets/projet_creer.html (écran : carte J2).
+    Après l'enregistrement : message et retour au tableau de bord ; si la case est cochée, écran « Enregistrer
+    comme modèle » pour choisir le code du modèle (un code unique : il n'est pas inventé par l'application).
+    Gabarit : projets/projet_creer.html (écran : cartes J2 et J3).
     """
     if request.method == "POST":
-        form = ProjetForm(request.POST)
+        form = ProjetCreerForm(request.POST)
         if form.is_valid():
-            projet = form.save(commit=False)
-            projet.gestionnaire = request.user
-            projet.save()
-            messages.success(request, f"Projet {projet.code_projet} créé.")
-            # Redirection après l'envoi : un rechargement ne recrée pas le projet.
-            return redirect("tableau_de_bord")
+            donnees = form.cleaned_data
+            modele = donnees["modele"]
+            projet = None
+            if modele is None:
+                projet = form.save(commit=False)
+                projet.gestionnaire = request.user
+                projet.save()
+                messages.success(request, f"Projet {projet.code_projet} créé.")
+            else:
+                try:
+                    # Règles Y3 : le projet reprend l'arbre des tâches et les estimations du modèle,
+                    # statuts « En attente », sans affectations ni heures. Le modèle n'est pas modifié.
+                    projet = regles_modeles.creer_projet_depuis_modele(
+                        acteur=request.user,
+                        modele=modele,
+                        code_projet=donnees["code_projet"],
+                        titre=donnees["titre"],
+                        # Laissée vide, la description reprend celle du modèle.
+                        description=donnees["description"] or None,
+                        heures_estimees_totales=donnees["heures_estimees_totales"],
+                        date_debut=donnees["date_debut"],
+                        date_echeance=donnees["date_echeance"],
+                    )
+                except ValidationError as erreur:
+                    _reporter_erreurs(form, erreur)
+                else:
+                    nombre = projet.taches.count()
+                    copiees = f"{nombre} tâche{'s' if nombre > 1 else ''} copiée{'s' if nombre > 1 else ''}"
+                    messages.success(request, f"Projet {projet.code_projet} créé à partir du modèle {modele.code_projet} ({copiees}).")
+            if projet is not None:
+                # Redirection après l'envoi : un rechargement ne recrée pas le projet.
+                if donnees["enregistrer_modele"]:
+                    messages.info(request, "Choisissez maintenant le code et le nom du modèle.")
+                    return redirect("projet_modele", projet_id=projet.pk)
+                return redirect("tableau_de_bord")
     else:
-        form = ProjetForm()
+        form = ProjetCreerForm()
 
-    return render(request, "projets/projet_creer.html", {"form": form})
+    modeles = Projet.objects.filter(est_template=True).select_related("gestionnaire").order_by("code_projet", "pk")
+    return render(request, "projets/projet_creer.html", {"form": form, "modeles": modeles})

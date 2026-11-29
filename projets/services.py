@@ -417,6 +417,21 @@ def projet_a_des_donnees(projet):
     )
 
 
+def motif_refus_suppression(*, projet):
+    """
+    Raison qui interdit de supprimer ce projet (écran 43), ou « » si c'est permis (écran 44). D10.
+    Lecture seule : supprimer_projet revérifie au moment de l'envoi.
+    """
+
+    if projet_a_des_donnees(projet):
+        return (
+            "Ce projet possède des feuilles de temps ou "
+            "des heures saisies : utilisez le statut Terminé."
+        )
+
+    return ""
+
+
 @transaction.atomic
 def supprimer_projet(*, acteur, projet):
     """
@@ -428,13 +443,11 @@ def supprimer_projet(*, acteur, projet):
         acteur, projet.pk
     )
 
-    message = (
-        "Ce projet possède des feuilles de temps ou "
-        "des heures saisies : utilisez le statut Terminé."
-    )
+    # Même texte que l'écran 43 (motif_refus_suppression).
+    motif = motif_refus_suppression(projet=projet)
 
-    if projet_a_des_donnees(projet):
-        raise ValidationError(message)
+    if motif:
+        raise ValidationError(motif)
 
     # Récupérer et verrouiller la hiérarchie des tâches.
     taches = dict(

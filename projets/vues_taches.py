@@ -25,7 +25,7 @@ from comptes.models import Role, Utilisateur
 
 from . import services
 from .acces import exiger, peut_consulter_projet, peut_consulter_tache, peut_modifier_projet
-from .forms_taches import TacheForm
+from .forms_taches import TacheForm, TacheModifierForm
 from .models import Affectation, Projet, Tache
 
 # Ordre des colonnes du Kanban fixé par le contrat (le gabarit de Julien peut les réordonner comme la maquette).
@@ -337,11 +337,29 @@ def projet_kanban(request, projet_id):
 
 @login_required
 def tache_modifier(request, tache_id):
-    """Nom, description, estimation et échéance d'une tâche (US-13). Carte A1 : droits ; carte A3 : formulaire."""
-    tache = get_object_or_404(Tache.objects.select_related("projet", "tache_parente"), pk=tache_id)
+    """Nom, description, estimation et échéance d'une tâche (US-13). Règles : services.modifier_tache (carte Y2)."""
+    # Une tâche de modèle n'est pas une tâche de projet : page introuvable, comme pour les adresses des projets.
+    tache = get_object_or_404(
+        Tache.objects.select_related("projet", "tache_parente"), pk=tache_id, projet__est_template=False
+    )
     exiger(peut_modifier_projet(request.user, tache.projet), "Seul le gestionnaire de ce projet peut modifier ses tâches.")
     if request.method == "POST":
-        # Provisoire (A1) : l'enregistrement arrive avec la carte A3.
-        messages.info(request, "La modification de la tâche arrive avec la carte A3.")
-        return redirect("tache_detail", tache_id=tache.pk)
-    return render(request, "projets/tache_modifier.html", {"projet": tache.projet, "tache": tache})
+        # Le formulaire travaille sur une copie : en cas d'erreur, l'en-tête garde le nom enregistré.
+        form = TacheModifierForm(request.POST, instance=Tache.objects.get(pk=tache.pk))
+        if form.is_valid():
+            try:
+                # Les champs du formulaire portent les noms des paramètres de modifier_tache (Y2).
+                services.modifier_tache(acteur=request.user, tache=tache, **form.cleaned_data)
+            except ValidationError as erreur:
+                _reporter_erreurs(form, erreur)
+            else:
+                messages.success(request, f"Tâche « {form.cleaned_data['nom_tache']} » modifiée.")
+                return redirect("tache_detail", tache_id=tache.pk)
+    else:
+        form = TacheModifierForm(instance=tache)
+
+    # Même total que la fiche de la tâche : la tâche et ses sous-tâches, chaque saisie comptée une fois (Y1).
+    racines, _ = services.arbre_du_projet(tache.projet)
+    noeud, _ = _trouver(racines, tache.pk)
+    contexte = {"projet": tache.projet, "tache": tache, "form": form, "heures_saisies": noeud.heures_saisies}
+    return render(request, "projets/tache_modifier.html", contexte)
