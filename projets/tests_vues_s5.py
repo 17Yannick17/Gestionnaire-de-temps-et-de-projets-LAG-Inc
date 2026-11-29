@@ -339,6 +339,7 @@ class ProjetCreerDepuisModeleTests(DonneesS5):
         self.assertEqual(self.modele.taches.count(), 2)   # le modèle ne change pas
 
     def test_modele_inconnu_ou_code_deja_utilise(self):
+        avant = Projet.objects.count()
         self.client.force_login(self.gina)
         # Un vrai projet n'est pas un modèle.
         reponse = self.client.post(self.url, self.donnees(modele=self.projet.pk))
@@ -347,7 +348,8 @@ class ProjetCreerDepuisModeleTests(DonneesS5):
         # les majuscules) ou par la règle Y3 (SQLite des tests), le message est sous le champ dans les deux cas.
         reponse = self.client.post(self.url, self.donnees(code_projet="p-001"))
         self.assertIn("code_projet", reponse.context["form"].errors)
-        self.assertFalse(Projet.objects.filter(code_projet__in=["P-010", "p-001"]).exists())
+        # Aucun projet créé. On compte les projets : chercher « p-001 » trouverait P-001 sous MySQL.
+        self.assertEqual(Projet.objects.count(), avant)
 
     def test_enregistrer_aussi_comme_modele(self):
         self.client.force_login(self.gina)
