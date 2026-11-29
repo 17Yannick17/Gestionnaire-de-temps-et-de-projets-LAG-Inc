@@ -131,13 +131,14 @@ class ProjetCreerVueTests(BaseProjetCreer):
         self.assertContains(reponse, "Ce code de projet est déjà utilisé.")
         self.assertEqual(Projet.objects.count(), 1)
 
-    def test_admin_et_developpeur_refuses_et_aucun_projet_cree(self):
-        for utilisateur in (self.admin, self.developpeur):
-            with self.subTest(role=utilisateur.role.code_role):
-                self.client.force_login(utilisateur)
-                reponse = self.client.post(self.url, donnees())
-                self.assertEqual(reponse.status_code, 403)
-                self.assertEqual(Projet.objects.count(), 0)
+    def test_developpeur_refuse_et_admin_sans_gestionnaire(self):
+        self.client.force_login(self.developpeur)
+        self.assertEqual(self.client.post(self.url, donnees()).status_code, 403)
+        # Depuis le Sprint 5 (US-65, carte A4) : l'administrateur doit choisir le gestionnaire du projet.
+        self.client.force_login(self.admin)
+        reponse = self.client.post(self.url, donnees())
+        self.assertEqual(reponse.context["form"].errors["gestionnaire"], ["Choisissez le gestionnaire responsable."])
+        self.assertEqual(Projet.objects.count(), 0)
 
     def test_visiteur_redirige_vers_la_connexion_sans_creer(self):
         reponse = self.client.post(self.url, donnees())

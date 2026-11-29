@@ -61,9 +61,11 @@ class EspaceGestionnaireTests(TestCase):
                 )
 
     def test_admin_et_developpeur_refuses(self):
-        for utilisateur in (self.admin, self.developpeur):
+        # Depuis le Sprint 5 (US-65, carte A4), l'administrateur crée aussi des projets : seul le tableau de bord
+        # lui est refusé. Sa page Nouveau projet est vérifiée dans tests_vues_s5.
+        for utilisateur, routes in ((self.admin, self.routes[:1]), (self.developpeur, self.routes)):
             self.client.force_login(utilisateur)
-            for url in self.routes:
+            for url in routes:
                 with self.subTest(role=utilisateur.role.code_role, url=url):
                     reponse = self.client.get(url)
                     self.assertEqual(reponse.status_code, 403)

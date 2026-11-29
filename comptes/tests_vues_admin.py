@@ -7,6 +7,7 @@ Les droits d'accès sont testés par la carte A1 (comptes/tests_acces_admin.py).
 from datetime import date
 from decimal import Decimal
 
+from django.core.exceptions import ValidationError
 from django.test import Client, TestCase
 from django.urls import reverse
 from django.utils import timezone
@@ -232,3 +233,47 @@ class AjoutsServicesComptesTests(TestCase):
                          "Transférez d'abord les projets gérés par ce compte.")
         self.gina.refresh_from_db()
         self.assertTrue(self.gina.is_active)
+
+
+class ModelesDuCreateurTests(TestCase):
+    """
+    Carte A4 : un modèle créé par un gestionnaire ne bloque ni son changement de rôle ni sa désactivation
+    (un modèle ne se transfère pas et personne n'y travaille). Il bloque toujours la suppression du compte (D5).
+    """
+
+    @classmethod
+    def setUpTestData(cls):
+        def creer(courriel, code):
+            return Utilisateur.objects.create_user(courriel, "motdepasse-test-S5-A4", first_name="Gina", last_name=code,
+                                                   role=Role.objects.get(code_role=code))
+
+        cls.admin = creer("admin@lag.example", Role.Code.ADMIN)
+        cls.gina = creer("gina@lag.example", Role.Code.GESTIONNAIRE)
+        Projet.objects.create(code_projet="MOD-WEB", titre="Site web", gestionnaire=cls.gina, est_template=True)
+
+    def test_desactiver_puis_changer_le_role(self):
+        self.assertEqual(services.motif_refus_desactivation(acteur=self.admin, cible=self.gina), "")
+        self.client.force_login(self.admin)
+        self.assertTrue(self.client.get(reverse("compte_supprimer", args=[self.gina.pk])).context["peut_desactiver"])
+        services.changer_activation(acteur=self.admin, cible=self.gina, actif=False)
+        self.gina.refresh_from_db()
+        self.assertFalse(self.gina.is_active)
+        services.changer_activation(acteur=self.admin, cible=self.gina, actif=True)
+        services.changer_role(acteur=self.admin, cible=self.gina, nouveau_role=Role.Code.DEVELOPPEUR)
+        self.gina.refresh_from_db()
+        self.assertEqual(self.gina.role.code_role, Role.Code.DEVELOPPEUR)
+
+    def test_la_suppression_reste_refusee(self):
+        self.assertEqual(services.motif_refus_suppression(acteur=self.admin, cible=self.gina),
+                         "Ce compte a des données : désactivez-le plutôt.")
+
+    def test_un_vrai_projet_bloque_toujours(self):
+        Projet.objects.create(code_projet="P-001", titre="Portail", gestionnaire=self.gina)
+        message = "Transférez d'abord les projets gérés par ce compte."
+        self.assertEqual(services.motif_refus_desactivation(acteur=self.admin, cible=self.gina), message)
+        for action in (
+            lambda: services.changer_activation(acteur=self.admin, cible=self.gina, actif=False),
+            lambda: services.changer_role(acteur=self.admin, cible=self.gina, nouveau_role=Role.Code.DEVELOPPEUR),
+        ):
+            with self.assertRaisesMessage(ValidationError, message):
+                action()

@@ -59,12 +59,37 @@ class ProjetForm(forms.ModelForm):
         return self.cleaned_data["titre"].strip()
 
 
+def champ_gestionnaire(actuel=None):
+    """
+    Liste « Gestionnaire responsable », réservée à l'administrateur (décisions D7 et D9) :
+    les gestionnaires actifs et approuvés, plus le responsable actuel d'un projet modifié (le garder ne change rien).
+    """
+    personnes = Q(
+        is_active=True,
+        statut_demande=Utilisateur.StatutDemande.APPROUVEE,
+        role__code_role=Role.Code.GESTIONNAIRE,
+    )
+    if actuel is not None:
+        personnes |= Q(pk=actuel)
+    return forms.ModelChoiceField(
+        label="Gestionnaire responsable",
+        queryset=Utilisateur.objects.filter(personnes).order_by("first_name", "last_name", "pk"),
+        initial=actuel,
+        error_messages={
+            "required": "Choisissez le gestionnaire responsable.",
+            "invalid_choice": "Choisissez un gestionnaire actif et approuvé.",
+        },
+    )
+
+
 class ProjetCreerForm(ProjetForm):
     """
     Écran 25 · Nouveau projet avec sa section 4 « Modèle (facultatif) » (carte A3 du Sprint 5, US-22, US-23).
 
     Ajoute aux six champs de ProjetForm la liste « modele » et la case « enregistrer_modele ».
     Ce ne sont pas des champs du modèle Projet : la vue projet_creer s'en sert pour choisir la règle à appliquer.
+    Pour l'administrateur seulement, la liste « gestionnaire » choisit le responsable du projet (carte A4, US-65, D7) ;
+    pour un gestionnaire, le responsable est toujours lui-même.
     """
 
     modele = forms.ModelChoiceField(
@@ -74,6 +99,11 @@ class ProjetCreerForm(ProjetForm):
         error_messages={"invalid_choice": "Ce modèle n'existe plus. Choisissez-en un autre."},
     )
     enregistrer_modele = forms.BooleanField(label="Enregistrer aussi ce projet comme modèle", required=False)
+
+    def __init__(self, *args, utilisateur=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        if utilisateur is not None and est_admin(utilisateur):
+            self.fields["gestionnaire"] = champ_gestionnaire()
 
 
 class ProjetModifierForm(forms.ModelForm):
@@ -118,24 +148,7 @@ class ProjetModifierForm(forms.ModelForm):
     def __init__(self, *args, utilisateur, **kwargs):
         super().__init__(*args, **kwargs)
         if est_admin(utilisateur):
-            actuel = self.instance.gestionnaire_id
-            # Les gestionnaires actifs et approuvés, plus le responsable actuel : le garder ne change rien.
-            self.fields["gestionnaire"] = forms.ModelChoiceField(
-                label="Gestionnaire responsable",
-                queryset=Utilisateur.objects.filter(
-                    Q(
-                        is_active=True,
-                        statut_demande=Utilisateur.StatutDemande.APPROUVEE,
-                        role__code_role=Role.Code.GESTIONNAIRE,
-                    )
-                    | Q(pk=actuel)
-                ).order_by("first_name", "last_name", "pk"),
-                initial=actuel,
-                error_messages={
-                    "required": "Choisissez le gestionnaire responsable.",
-                    "invalid_choice": "Choisissez un gestionnaire actif et approuvé.",
-                },
-            )
+            self.fields["gestionnaire"] = champ_gestionnaire(actuel=self.instance.gestionnaire_id)
 
 
 class ModeleForm(forms.Form):
