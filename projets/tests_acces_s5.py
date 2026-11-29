@@ -99,5 +99,9 @@ class AccesSprint5Tests(TestCase):
         self.assertEqual(self.statut(self.paul, self.url_supprimer_modele, "post"), 403)
         self.assertEqual(self.statut(self.marie, self.url_supprimer_modele), 403)
         self.client.force_login(self.gina)
-        self.assertRedirects(self.client.post(self.url_supprimer_modele), self.url_modeles, fetch_redirect_response=False)
-        self.assertTrue(Projet.objects.filter(pk=self.modele.pk).exists())  # rien n'est supprimé avant A3
+        # Depuis la carte A3 : sans le code du modèle, rien n'est supprimé ; avec le code, retour à la liste.
+        self.assertEqual(self.client.post(self.url_supprimer_modele).status_code, 200)
+        self.assertTrue(Projet.objects.filter(pk=self.modele.pk).exists())
+        reponse = self.client.post(self.url_supprimer_modele, {"code": "MOD-WEB"})
+        self.assertRedirects(reponse, self.url_modeles, fetch_redirect_response=False)
+        self.assertFalse(Projet.objects.filter(pk=self.modele.pk).exists())

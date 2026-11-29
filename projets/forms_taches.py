@@ -57,3 +57,26 @@ class TacheForm(forms.ModelForm):
 
     def clean_statut_tache(self):
         return self.cleaned_data.get("statut_tache") or Tache.Statut.EN_ATTENTE
+
+
+class TacheModifierForm(forms.ModelForm):
+    """
+    Modifier une tâche (carte A3 du Sprint 5, US-13) : nom, description, estimation et échéance.
+
+    Ne sont PAS des champs : le projet, la tâche parente (le code WBS ne change pas) et le statut,
+    qui se change dans la fiche ou le Kanban. Enregistrement : projets.services.modifier_tache (carte Y2).
+    """
+
+    class Meta:
+        model = Tache
+        fields = ["nom_tache", "description", "heures_estimees", "date_echeance"]
+        labels = {champ: TacheForm.Meta.labels[champ] for champ in ("nom_tache", "description", "heures_estimees", "date_echeance")}
+        error_messages = {
+            "nom_tache": TacheForm.Meta.error_messages["nom_tache"],
+            # Champ obligatoire sur l'écran Modifier (astérisque) : 0 si la tâche n'a pas d'estimation.
+            "heures_estimees": {
+                **TacheForm.Meta.error_messages["heures_estimees"],
+                "required": "Indiquez les heures estimées (0 si aucune).",
+            },
+            "date_echeance": TacheForm.Meta.error_messages["date_echeance"],
+        }
