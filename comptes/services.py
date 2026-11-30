@@ -188,7 +188,8 @@ def changer_role(*, acteur, cible, nouveau_role):
     if compte.role_id == role.pk:
         return compte
 
-    if compte.projets_geres.exists():
+    # Seuls les vrais projets se transfèrent : un modèle créé par ce compte ne bloque pas (carte A4).
+    if compte.projets_geres.filter(est_template=False).exists():
         raise ValidationError(
             "Transférez d'abord les projets gérés par ce compte."
         )
@@ -238,7 +239,7 @@ def changer_activation(*, acteur, cible, actif):
         )
 
     # Un gestionnaire responsable de projets les transfère d'abord (même règle que changer_role, écran 22).
-    if not actif and compte.projets_geres.exists():
+    if not actif and compte.projets_geres.filter(est_template=False).exists():
         raise ValidationError(
             "Transférez d'abord les projets gérés par ce compte."
         )
@@ -357,7 +358,7 @@ def motif_refus_desactivation(*, acteur, cible):
     except ValidationError as erreur:
         return " ".join(erreur.messages)
 
-    if cible.projets_geres.exists():
+    if cible.projets_geres.filter(est_template=False).exists():
         return "Transférez d'abord les projets gérés par ce compte."
 
     return ""

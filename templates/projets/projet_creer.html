@@ -1,10 +1,11 @@
 {% extends "base.html" %}
 {% load static projet_vues %}
 {% comment %}
-  Création d'un projet, réservée au gestionnaire (maquette v3, écran 25 Nouveau projet).
+  Création d'un projet par un gestionnaire ou par l'administrateur (maquette v3, écran 25 Nouveau projet).
   Vue projets.views.projet_creer, variable « form » (ProjetForm, contrat C0, section 5) :
   code_projet, titre, description, date_debut, date_echeance, heures_estimees_totales.
-  Le gestionnaire du projet est toujours l'utilisateur connecté : il est affiché, jamais envoyé.
+  Le gestionnaire du projet est l'utilisateur connecté : il est affiché, jamais envoyé. Pour l'administrateur
+  seulement, form.gestionnaire (liste des gestionnaires actifs) choisit le responsable (carte A4, US-65, D7).
   Section 4 « Modèle (facultatif) » (carte J3 du Sprint 5, US-19, US-22, US-23) : liste « modele » (identifiant d'un
   modèle, ou vide) et case « enregistrer_modele ». Contexte en plus : modeles (modèles de projets, comme l'écran 24).
   Le modèle est présélectionné par ?modele=<id> (bouton « Créer un projet » de l'écran 24) ou par la valeur envoyée.
@@ -86,12 +87,28 @@
       <legend class="lag-np__legende"><span class="lag-np__numero" aria-hidden="true">2</span>Responsable et budget</legend>
       <div class="lag-np__grille">
         <div class="lag-groupe">
+          {% if form.gestionnaire %}
+            {# Administrateur (carte A4, US-65) : même liste que l'écran 42 Modifier le projet. #}
+            {% with champ=form.gestionnaire %}
+            <label class="lag-libelle" for="{{ champ.id_for_label }}">Gestionnaire responsable <span aria-hidden="true">*</span></label>
+            <select class="lag-champ{% if champ.errors %} lag-champ--erreur{% endif %}" id="{{ champ.id_for_label }}" name="{{ champ.html_name }}" required
+                    aria-describedby="{% if champ.errors %}erreur-gestionnaire {% endif %}aide-gestionnaire"{% if champ.errors %} aria-invalid="true"{% endif %}>
+              <option value="">Choisir un gestionnaire</option>
+              {% for personne in champ.field.queryset %}
+                <option value="{{ personne.pk }}"{% if personne.pk|stringformat:'s' == champ.value|stringformat:'s' %} selected{% endif %}>{{ personne.get_full_name|default:personne.email }}</option>
+              {% endfor %}
+            </select>
+            {% for erreur in champ.errors %}<p class="lag-erreur-champ" id="erreur-gestionnaire" role="alert">{{ erreur }}</p>{% endfor %}
+            <p class="lag-np__aide" id="aide-gestionnaire">Cette personne gère le projet et approuve ses heures.</p>
+            {% endwith %}
+          {% else %}
           <span class="lag-libelle" id="libelle-gestionnaire">Gestionnaire responsable</span>
           <div class="lag-np__responsable" role="group" aria-labelledby="libelle-gestionnaire" aria-describedby="aide-gestionnaire">
             <span class="lag-avatar" aria-hidden="true">{{ user|initiales }}</span>
             {{ user.get_full_name|default:user.email }}
           </div>
           <p class="lag-np__aide" id="aide-gestionnaire">Le créateur devient le gestionnaire.</p>
+          {% endif %}
         </div>
 
         {% with champ=form.heures_estimees_totales %}

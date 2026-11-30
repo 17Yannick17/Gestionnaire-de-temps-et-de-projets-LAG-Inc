@@ -177,28 +177,42 @@ def projets_liste(request):
     })
 
 
-@role_requis(Role.Code.GESTIONNAIRE, message="Seul un gestionnaire peut créer un projet.")
+def _responsable(gestionnaire):
+    """Fin du message de création quand l'administrateur a choisi le gestionnaire du projet."""
+    if gestionnaire is None:
+        return ""
+    nom = f"{gestionnaire.first_name} {gestionnaire.last_name}".strip() or gestionnaire.email
+    return f" Gestionnaire responsable : {nom}."
+
+
+@role_requis(
+    Role.Code.GESTIONNAIRE, Role.Code.ADMIN, message="Seuls un gestionnaire et l'administrateur peuvent créer un projet."
+)
 def projet_creer(request):
     """
-    Création d'un projet par le gestionnaire connecté (cartes A1 et A2 du Sprint 2, A3 du Sprint 5).
+    Création d'un projet par un gestionnaire ou par l'administrateur (cartes A1 et A2 du Sprint 2, A3 et A4 du Sprint 5).
     Variable « form » : ProjetCreerForm, les six champs du contrat C0 (section 5) plus la section 4 « Modèle » :
     liste « modele » (vide : aucun modèle) et case « enregistrer_modele ». Variable « modeles » : la liste des modèles.
-    Le gestionnaire du projet est toujours l'utilisateur connecté, jamais une valeur envoyée par le formulaire.
-    Après l'enregistrement : message et retour au tableau de bord ; si la case est cochée, écran « Enregistrer
+    Gestionnaire du projet : l'utilisateur connecté ; pour l'administrateur, la personne choisie dans la liste
+    « gestionnaire » (US-65, D7), qui n'existe que dans son formulaire.
+    Après l'enregistrement : message et retour au tableau de bord (à la liste des projets pour l'administrateur,
+    qui n'a pas de tableau de bord) ; si la case est cochée, écran « Enregistrer
     comme modèle » pour choisir le code du modèle (un code unique : il n'est pas inventé par l'application).
     Gabarit : projets/projet_creer.html (écran : cartes J2 et J3).
     """
     if request.method == "POST":
-        form = ProjetCreerForm(request.POST)
+        form = ProjetCreerForm(request.POST, utilisateur=request.user)
         if form.is_valid():
             donnees = form.cleaned_data
             modele = donnees["modele"]
+            # Choisi par l'administrateur ; None pour un gestionnaire, qui devient lui-même responsable.
+            gestionnaire = donnees.get("gestionnaire")
             projet = None
             if modele is None:
                 projet = form.save(commit=False)
-                projet.gestionnaire = request.user
+                projet.gestionnaire = gestionnaire or request.user
                 projet.save()
-                messages.success(request, f"Projet {projet.code_projet} créé.")
+                messages.success(request, f"Projet {projet.code_projet} créé.{_responsable(gestionnaire)}")
             else:
                 try:
                     # Règles Y3 : le projet reprend l'arbre des tâches et les estimations du modèle,
@@ -213,21 +227,25 @@ def projet_creer(request):
                         heures_estimees_totales=donnees["heures_estimees_totales"],
                         date_debut=donnees["date_debut"],
                         date_echeance=donnees["date_echeance"],
+                        gestionnaire=gestionnaire,
                     )
                 except ValidationError as erreur:
                     _reporter_erreurs(form, erreur)
                 else:
                     nombre = projet.taches.count()
                     copiees = f"{nombre} tâche{'s' if nombre > 1 else ''} copiée{'s' if nombre > 1 else ''}"
-                    messages.success(request, f"Projet {projet.code_projet} créé à partir du modèle {modele.code_projet} ({copiees}).")
+                    messages.success(
+                        request,
+                        f"Projet {projet.code_projet} créé à partir du modèle {modele.code_projet} ({copiees}).{_responsable(gestionnaire)}",
+                    )
             if projet is not None:
                 # Redirection après l'envoi : un rechargement ne recrée pas le projet.
                 if donnees["enregistrer_modele"]:
                     messages.info(request, "Choisissez maintenant le code et le nom du modèle.")
                     return redirect("projet_modele", projet_id=projet.pk)
-                return redirect("tableau_de_bord")
+                return redirect("tableau_de_bord" if gestionnaire is None else "projets_liste")
     else:
-        form = ProjetCreerForm()
+        form = ProjetCreerForm(utilisateur=request.user)
 
     modeles = Projet.objects.filter(est_template=True).select_related("gestionnaire").order_by("code_projet", "pk")
     return render(request, "projets/projet_creer.html", {"form": form, "modeles": modeles})

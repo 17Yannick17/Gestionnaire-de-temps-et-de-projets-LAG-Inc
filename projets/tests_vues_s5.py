@@ -358,3 +358,61 @@ class ProjetCreerDepuisModeleTests(DonneesS5):
         self.assertRedirects(reponse, reverse("projet_modele", args=[projet.pk]), fetch_redirect_response=False)
         self.assertEqual(messages_de(reponse), ["Projet P-010 créé.", "Choisissez maintenant le code et le nom du modèle."])
         self.assertEqual(projet.taches.count(), 0)   # sans modèle choisi, le projet commence vide
+
+
+# ---- Carte A4 · Nouveau projet créé par l'administrateur (US-65, D7) ----
+
+
+class ProjetCreerParAdminTests(DonneesS5):
+    def setUp(self):
+        self.url = reverse("projet_creer")
+
+    def donnees(self, **valeurs):
+        donnees = {"code_projet": "P-020", "titre": "Intranet RH", "description": "", "date_debut": "", "date_echeance": "",
+                   "heures_estimees_totales": "60", "modele": ""}
+        donnees.update(valeurs)
+        return donnees
+
+    def test_l_admin_choisit_le_gestionnaire(self):
+        self.client.force_login(self.admin)
+        reponse = self.client.get(self.url)
+        # Gestionnaires actifs et approuvés seulement, rien de présélectionné.
+        self.assertEqual(set(reponse.context["form"]["gestionnaire"].field.queryset), {self.gina, self.paul})
+        self.assertContains(reponse, '<option value="">Choisir un gestionnaire</option>')
+        reponse = self.client.post(self.url, self.donnees(gestionnaire=self.paul.pk))
+        self.assertRedirects(reponse, reverse("projets_liste"), fetch_redirect_response=False)   # pas de tableau de bord
+        self.assertEqual(messages_de(reponse), ["Projet P-020 créé. Gestionnaire responsable : Paul Gagnon."])
+        self.assertEqual(Projet.objects.get(code_projet="P-020").gestionnaire, self.paul)
+
+    def test_l_admin_cree_depuis_un_modele(self):
+        modele = Projet.objects.create(code_projet="MOD-RH", titre="RH", gestionnaire=self.gina, est_template=True)
+        Tache.objects.create(projet=modele, nom_tache="Analyse")
+        self.client.force_login(self.admin)
+        reponse = self.client.post(self.url, self.donnees(modele=modele.pk, gestionnaire=self.paul.pk))
+        self.assertEqual(
+            messages_de(reponse),
+            ["Projet P-020 créé à partir du modèle MOD-RH (1 tâche copiée). Gestionnaire responsable : Paul Gagnon."],
+        )
+        projet = Projet.objects.get(code_projet="P-020")
+        self.assertEqual((projet.gestionnaire, projet.taches.count()), (self.paul, 1))
+
+    def test_gestionnaire_obligatoire_et_actif(self):
+        self.client.force_login(self.admin)
+        for valeur, message in (("", "Choisissez le gestionnaire responsable."),
+                                (self.ancien.pk, "Choisissez un gestionnaire actif et approuvé."),
+                                (self.marie.pk, "Choisissez un gestionnaire actif et approuvé.")):
+            with self.subTest(valeur=valeur):
+                reponse = self.client.post(self.url, self.donnees(gestionnaire=valeur))
+                self.assertEqual(reponse.context["form"].errors["gestionnaire"], [message])
+        self.assertFalse(Projet.objects.filter(code_projet="P-020").exists())
+
+    def test_un_gestionnaire_reste_responsable_de_son_projet(self):
+        self.client.force_login(self.gina)
+        self.assertNotIn("gestionnaire", self.client.get(self.url).context["form"].fields)
+        reponse = self.client.post(self.url, self.donnees(gestionnaire=self.paul.pk))   # champ truqué : ignoré
+        self.assertRedirects(reponse, reverse("tableau_de_bord"), fetch_redirect_response=False)
+        self.assertEqual(Projet.objects.get(code_projet="P-020").gestionnaire, self.gina)
+
+    def test_bouton_creer_un_projet_pour_l_admin(self):
+        self.client.force_login(self.admin)
+        self.assertContains(self.client.get(reverse("projets_liste")), f'href="{self.url}">+ Créer un projet</a>')

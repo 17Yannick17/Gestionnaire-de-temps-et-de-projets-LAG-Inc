@@ -20,7 +20,8 @@
   {# « Créer depuis un modèle » mène à l'écran 24 Modèles, où chaque modèle a son bouton « Créer un projet » (carte J3 du Sprint 5). #}
   {% url "modeles_liste" as u_modele %}
   {% if u_modele %}<a class="lag-bouton-clair" href="{{ u_modele }}">Créer depuis un modèle</a>{% else %}<span class="lag-bouton-clair" aria-disabled="true" title="Écran à venir">Créer depuis un modèle</span>{% endif %}
-  {% if not administrateur %}<a class="lag-bouton-orange" href="{% url 'projet_creer' %}">+ Créer un projet</a>{% endif %}
+  {# Gestionnaire et administrateur (carte A4 du Sprint 5, US-65). #}
+  <a class="lag-bouton-orange" href="{% url 'projet_creer' %}">+ Créer un projet</a>
 {% endblock %}
 
 {% block contenu %}
