@@ -25,7 +25,14 @@
     return valeur;
   }
 
-  var enregistre = cochee();
+  // Statut enregistré : celui que le serveur a coché (attribut checked), pas l'état que le navigateur
+  // peut restaurer après un rechargement ou un retour arrière.
+  var enregistre = "";
+  choix.forEach(function (bouton) {
+    if (bouton.defaultChecked) {
+      enregistre = bouton.value;
+    }
+  });
 
   function actualiser() {
     var inchange = cochee() === enregistre;
