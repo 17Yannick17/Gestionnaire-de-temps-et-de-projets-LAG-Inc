@@ -5,6 +5,7 @@
   Contrat : docs/sprint4/contrat_ecrans.md, section « Fiche d'une tâche » ; vue projets.vues_taches.tache_detail.
     tache, projet, peut_modifier, chemin, sous_taches, affectations, heures_saisies, statuts, developpeurs_disponibles.
   Enregistrer : envoie le statut choisi à tache_statut (champs statut et next), puis revient sur la fiche.
+  static/js/fiche_tache.js grise les deux boutons « Enregistrer » tant que le statut coché est déjà enregistré.
   Retirer et Affecter : formulaires POST vers tache_affectations (champs action, utilisateur, next).
   Le nom, la description et l'estimation se changent dans l'écran Modifier la tâche (route tache_modifier, carte J2
   du Sprint 5) : lien « Modifier » à côté du titre de la carte, pour le gestionnaire du projet.
@@ -89,7 +90,7 @@
       </div>
 
       <div class="lag-fiche__pied">
-        <p class="lag-fiche__note">Seul le gestionnaire du projet peut modifier cette fiche.</p>
+        <p class="lag-fiche__note">Seul le gestionnaire du projet peut modifier cette fiche.{% if peut_modifier %} <span id="aide-enregistrer-fiche" hidden>Choisissez un autre statut pour enregistrer.</span>{% endif %}</p>
         {% if peut_modifier %}
           <div class="lag-fiche__boutons">
             <a class="lag-bouton-secondaire" href="{% url 'projet_arborescence' projet.pk %}">Annuler</a>
@@ -171,3 +172,5 @@
 </div>
 {% endwith %}
 {% endblock %}
+
+{% block scripts %}{% if peut_modifier %}<script src="{% static 'js/fiche_tache.js' %}" defer></script>{% endif %}{% endblock %}

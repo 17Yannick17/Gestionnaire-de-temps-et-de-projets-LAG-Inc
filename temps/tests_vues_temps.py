@@ -241,11 +241,23 @@ class ApprobationsTests(BaseVuesTemps):
 
     def test_approuver(self):
         reponse = self.client.post(reverse("feuille_approuver", args=[self.portail_47.pk]), follow=True)
-        # Retour sur la semaine de la feuille (écran d'approbation, PNG 37).
-        self.assertRedirects(reponse, reverse("approbations") + f"?semaine={self.portail_47.annee}-{self.portail_47.semaine_numero}")
+        # PNG 37 : la feuille approuvée reste affichée, verrouillée, sans les boutons de décision.
+        self.assertRedirects(reponse, reverse("feuille_detail", args=[self.portail_47.pk]))
         self.portail_47.refresh_from_db()
         self.assertEqual((self.portail_47.statut, self.portail_47.approbateur), (FeuilleTemps.Statut.APPROUVEE, self.gina))
         self.assertIn("Feuille de Marie Côté (P-001, semaine 47) approuvée.", self.messages(reponse))
+        self.assertEqual(reponse.context["feuille"], self.portail_47)
+        self.assertFalse(reponse.context["peut_decider"])
+        self.assertContains(reponse, "<strong>Feuille verrouillée.</strong> Approuvée par Gina Tremblay")
+        self.assertNotContains(reponse, "Approuver et verrouiller</button>")
+        # L'autre feuille de Marie (P-002), encore à réviser, est proposée par un lien : elle ne remplace plus la feuille approuvée.
+        self.assertContains(reponse, f'href="{reverse("feuille_detail", args=[self.intranet_47.pk])}">Feuille suivante à réviser : Marie Côté · P-002')
+
+    def test_derniere_feuille_de_la_semaine_sans_lien_suivant(self):
+        self.client.post(reverse("feuille_approuver", args=[self.intranet_47.pk]))
+        reponse = self.client.post(reverse("feuille_approuver", args=[self.portail_47.pk]), follow=True)
+        self.assertContains(reponse, "<strong>Feuille verrouillée.</strong>")
+        self.assertNotContains(reponse, "Feuille suivante à réviser")
 
     def test_approuver_une_feuille_deja_traitee(self):
         url = reverse("feuille_approuver", args=[self.approuvee_46.pk])
@@ -256,7 +268,10 @@ class ApprobationsTests(BaseVuesTemps):
     def test_refuser_avec_un_motif(self):
         reponse = self.client.post(reverse("feuille_refuser", args=[self.portail_47.pk]),
                                    {"motif": "  Il manque la note du mardi.  "}, follow=True)
-        self.assertRedirects(reponse, reverse("approbations") + f"?semaine={self.portail_47.annee}-{self.portail_47.semaine_numero}")
+        # La feuille refusée reste affichée, avec son motif.
+        self.assertRedirects(reponse, reverse("feuille_detail", args=[self.portail_47.pk]))
+        self.assertContains(reponse, "Motif : « Il manque la note du mardi. »")
+        self.assertNotContains(reponse, "Envoyer le refus</button>")
         self.portail_47.refresh_from_db()
         self.assertEqual(self.portail_47.statut, FeuilleTemps.Statut.REFUSEE)
         self.assertEqual(self.portail_47.commentaire_refus, "Il manque la note du mardi.")
