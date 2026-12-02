@@ -955,15 +955,40 @@
   color: var(--lag-texte-2);
 }
 
+/* Étape en cours : pastille pleine et halo. Étape passée : pastille en teinte douce. */
+.lag-etape-feuille--courante {
+  color: var(--lag-texte);
+}
+
+.lag-etape-feuille--courante strong {
+  font-weight: 700;
+}
+
 .lag-etape-feuille--courante .lag-etape-feuille__pastille {
-  box-shadow: inset 0 0 0 2px var(--lag-primaire);
-  color: var(--lag-primaire);
+  background: var(--lag-primaire);
+  box-shadow: 0 0 0 4px var(--lag-doux);
+  color: #fff;
 }
 
 .lag-etape-feuille--faite .lag-etape-feuille__pastille {
-  background: var(--lag-primaire);
+  background: var(--lag-doux);
   box-shadow: none;
-  color: #fff;
+  color: var(--lag-primaire);
+}
+
+/* Retour à mes tâches, sous la grille */
+.lag-feuille__retour {
+  margin: 16px 0 0;
+  font: 600 14px/1.4 var(--lag-police-texte);
+}
+
+.lag-feuille__retour a {
+  color: var(--lag-primaire);
+  text-decoration: none;
+}
+
+.lag-feuille__retour a:hover {
+  text-decoration: underline;
 }
 
 /* Avant de soumettre */

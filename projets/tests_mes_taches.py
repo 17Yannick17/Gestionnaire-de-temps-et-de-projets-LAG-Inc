@@ -82,3 +82,12 @@ class MesTachesTests(TestCase):
         # Sprint 4 (carte J3) : « Continuer ma feuille » et « Saisir » ouvrent la feuille de la semaine.
         self.assertContains(self.reponse, f'href="{reverse("feuille_temps")}">Continuer ma feuille</a>')
         self.assertContains(self.reponse, f'class="lag-bouton-saisir" href="{reverse("feuille_temps")}#ligne-t', count=2)
+
+    def test_libelle_du_bouton_suit_le_statut_de_la_semaine(self):
+        # Correctif : une feuille soumise ou approuvée n'est plus modifiable, le bouton ne propose plus de continuer.
+        for statut, libelle in (("SOUMISE", "Voir ma feuille"), ("APPROUVEE", "Voir ma feuille"),
+                                ("REFUSEE", "Corriger ma feuille"), ("BROUILLON", "Continuer ma feuille")):
+            with self.subTest(statut=statut):
+                FeuilleTemps.objects.filter(employe=self.julien).update(statut=statut)
+                reponse = self.client.get(reverse("taches_liste"))
+                self.assertContains(reponse, f'href="{reverse("feuille_temps")}">{libelle}</a>')
