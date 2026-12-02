@@ -251,3 +251,22 @@ class EcransTempsTests(TestCase):
         self.assertContains(reponse, "Traitées · 1")
         self.assertContains(reponse, "Approuvée par Mickael Brassard le 23 nov. 2026 à 9 h 14.")
         self.assertNotContains(reponse, "dialogue-approuver")
+
+    def test_retour_a_mes_taches(self):
+        # Correctif : une sortie explicite vers « Mes tâches », dans le bandeau et sous la grille.
+        html = self._rendre_feuille()
+        self.assertEqual(html.count(f'href="{reverse("taches_liste")}">Retour à mes tâches</a>'), 2)
+
+    def test_etapes_suivent_le_statut_de_la_semaine(self):
+        # Brouillon en cours (feuille de l'intranet) : l'étape 1 est l'étape courante.
+        html = self._rendre_feuille()
+        self.assertIn("Saisie en cours", html)
+        self.assertRegex(html, r'lag-etape-feuille--courante" aria-current="step">\s*<span class="lag-etape-feuille__pastille" aria-hidden="true">1</span>')
+        # Les deux feuilles soumises : l'étape 2 devient courante et l'étape 1 n'annonce plus une saisie en cours.
+        FeuilleTemps.objects.filter(pk=self.feuille_intranet.pk).update(statut="SOUMISE")
+        feuilles = list(FeuilleTemps.objects.filter(employe=self.developpeur).select_related("projet"))
+        html = self._rendre_feuille(feuilles=feuilles)
+        self.assertIn("Saisie terminée", html)
+        self.assertNotIn("Saisie en cours", html)
+        self.assertIn("En attente de la décision", html)
+        self.assertRegex(html, r'lag-etape-feuille--courante" aria-current="step">\s*<span class="lag-etape-feuille__pastille" aria-hidden="true">2</span>')

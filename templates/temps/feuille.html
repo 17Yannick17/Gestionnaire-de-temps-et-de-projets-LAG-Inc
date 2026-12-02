@@ -21,6 +21,7 @@
 {% block titre %}Feuille de temps{% endblock %}
 {% block sous_titre %}Du lundi {{ jours.0|date:"j"|premier }} au dimanche {{ jours.6|date:"j N Y"|premier }}{% endblock %}
 {% block actions %}
+  <a class="lag-bouton-clair" href="{% url 'taches_liste' %}">Retour à mes tâches</a>
   <nav class="lag-semaine-nav" aria-label="Changer de semaine">
     <a class="lag-semaine-nav__fleche" href="{% url 'feuille_semaine' semaine_precedente.annee semaine_precedente.semaine %}" aria-label="Semaine {{ semaine_precedente.semaine }}">‹</a>
     <a class="lag-semaine-nav__courante" href="{% url 'feuille_temps' %}" title="Revenir à la semaine en cours">Semaine {{ semaine }}</a>
@@ -184,6 +185,9 @@
         </div>
       </form>
     {% endif %}
+
+    {# Sortie explicite une fois la grille parcourue : les onglets du bandeau restent hors de vue. #}
+    <p class="lag-feuille__retour"><a href="{% url 'taches_liste' %}">Retour à mes tâches</a></p>
   </section>
 
   <aside class="lag-feuille__cote">
@@ -197,15 +201,16 @@
       <p class="lag-resume__total"><span data-total-semaine-resume>{{ total_semaine|heures|default:"0" }}&nbsp;h</span> <span class="lag-resume__sur">sur 40 h prévues</span></p>
       <span class="lag-resume__barre" aria-hidden="true"><span style="width: {% widthratio total_semaine|default:0 40 100 %}%" data-barre-semaine></span></span>
       <ol class="lag-etapes-feuille">
-        <li class="lag-etape-feuille{% if etat.code == 'BROUILLON' or etat.code == 'REFUSEE' or etat.code == 'AUCUNE' %} lag-etape-feuille--courante{% else %} lag-etape-feuille--faite{% endif %}">
+        {# L'étape en cours porte aria-current et la pastille pleine ; les étapes passées restent en teinte douce. #}
+        <li class="lag-etape-feuille{% if etat.code == 'BROUILLON' or etat.code == 'REFUSEE' or etat.code == 'AUCUNE' %} lag-etape-feuille--courante{% else %} lag-etape-feuille--faite{% endif %}"{% if etat.code == 'BROUILLON' or etat.code == 'REFUSEE' or etat.code == 'AUCUNE' %} aria-current="step"{% endif %}>
           <span class="lag-etape-feuille__pastille" aria-hidden="true">1</span>
-          <span><strong>Brouillon</strong><span>{% if etat.code == "REFUSEE" %}Refusée : à corriger{% else %}Saisie en cours{% endif %}</span></span>
+          <span><strong>Brouillon</strong><span>{% if etat.code == "REFUSEE" %}Refusée : à corriger{% elif etat.code == "SOUMISE" or etat.code == "APPROUVEE" %}Saisie terminée{% else %}Saisie en cours{% endif %}</span></span>
         </li>
-        <li class="lag-etape-feuille{% if etat.code == 'SOUMISE' %} lag-etape-feuille--courante{% elif etat.code == 'APPROUVEE' %} lag-etape-feuille--faite{% endif %}">
+        <li class="lag-etape-feuille{% if etat.code == 'SOUMISE' %} lag-etape-feuille--courante{% elif etat.code == 'APPROUVEE' %} lag-etape-feuille--faite{% endif %}"{% if etat.code == 'SOUMISE' %} aria-current="step"{% endif %}>
           <span class="lag-etape-feuille__pastille" aria-hidden="true">2</span>
-          <span><strong>Soumise</strong><span>Après votre envoi</span></span>
+          <span><strong>Soumise</strong><span>{% if etat.code == "SOUMISE" %}En attente de la décision{% elif etat.code == "APPROUVEE" %}Envoyée{% else %}Après votre envoi{% endif %}</span></span>
         </li>
-        <li class="lag-etape-feuille{% if etat.code == 'APPROUVEE' %} lag-etape-feuille--courante{% endif %}">
+        <li class="lag-etape-feuille{% if etat.code == 'APPROUVEE' %} lag-etape-feuille--courante{% endif %}"{% if etat.code == 'APPROUVEE' %} aria-current="step"{% endif %}>
           <span class="lag-etape-feuille__pastille" aria-hidden="true">3</span>
           <span><strong>Approuvée</strong><span>Décision de votre gestionnaire</span></span>
         </li>

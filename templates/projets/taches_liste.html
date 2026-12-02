@@ -7,7 +7,8 @@
     taches_actives  : celles qui ne sont pas terminées ; taches_fermees : les terminées (consultation seulement) ;
     semaine         : carte « Ma semaine » (numéro, dates, statut des feuilles, heures saisies sur 40 h, jours vides).
   Chaque tâche porte heures_reelles (somme de ses saisies), avancement (en %) et depasse (au-delà de 100 %).
-  « Continuer ma feuille » ouvre la feuille de la semaine en cours ; « Saisir » l'ouvre sur la ligne de la tâche.
+  Le bouton de la carte « Ma semaine » ouvre la feuille de la semaine en cours. Son libellé suit semaine.statut :
+  « Commencer », « Continuer », « Corriger » ou « Voir ma feuille » ; « Saisir » ouvre la feuille sur la ligne de la tâche.
   Numéro WBS (« 2.1.2 ») : filtre code_wbs, calculé depuis l'arborescence du projet.
   Tâches fermées : dans la même carte, derrière « Afficher les tâches fermées (n) » (élément details, sans JavaScript).
 {% endcomment %}
@@ -48,7 +49,16 @@
       {% endif %}
     </div>
 
-    <a class="lag-bouton-orange" href="{% url 'feuille_temps' %}">Continuer ma feuille</a>
+    {# On ne propose pas de continuer une feuille déjà soumise ou approuvée : elle n'est plus modifiable. #}
+    {% if semaine.statut == "REFUSEE" %}
+      <a class="lag-bouton-orange" href="{% url 'feuille_temps' %}">Corriger ma feuille</a>
+    {% elif semaine.statut == "SOUMISE" or semaine.statut == "APPROUVEE" %}
+      <a class="lag-bouton-orange" href="{% url 'feuille_temps' %}">Voir ma feuille</a>
+    {% elif semaine.statut %}
+      <a class="lag-bouton-orange" href="{% url 'feuille_temps' %}">Continuer ma feuille</a>
+    {% else %}
+      <a class="lag-bouton-orange" href="{% url 'feuille_temps' %}">Commencer ma feuille</a>
+    {% endif %}
   </section>
 
   {# Tâches actives, puis tâches fermées repliées (PNG 29) #}
