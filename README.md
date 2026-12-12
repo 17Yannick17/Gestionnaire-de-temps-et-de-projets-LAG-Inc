@@ -1,10 +1,20 @@
-# Gestionnaire de temps et de projets — LAG Inc.
+# Gestionnaire de temps et de projets - LAG Inc.
 
-Projet de conception du cours **6GEI505**, UQAC — automne 2026.
+Projet de conception du cours **6GEI505 - Méthodes de gestion de projets informatiques**, UQAC, automne 2026.
+
+## Présentation
 
 Application web de gestion des projets, des tâches, des affectations et des feuilles de temps, réalisée avec **Python, Django et MySQL**.
 
-Ce guide permet à chaque membre de l'équipe de mettre en place **son propre environnement local sous Windows 11**. Le code et les migrations sont partagés sur GitHub; les bases de données et les mots de passe locaux ne le sont pas.
+L'application propose trois rôles :
+
+- **Administrateur :** gestion des comptes, des droits d'accès et de l'ensemble des projets.
+- **Gestionnaire :** gestion des projets, des tâches, des affectations, des modèles et approbation des feuilles de temps.
+- **Développeur :** consultation des tâches affectées, saisie et soumission des feuilles de temps.
+
+Ce guide présente les étapes nécessaires à l'installation et à l'utilisation de la version finale de l'application sous Windows 11.
+
+Le code source et les migrations sont partagés sur GitHub. Les bases de données et les identifiants restent propres à chaque installation.
 
 ## 1. Prérequis
 
@@ -16,7 +26,7 @@ Ce guide permet à chaque membre de l'équipe de mettre en place **son propre en
 
 **Dépendances Python :** elles sont définies dans `requirements.txt`, notamment Django 5.2, `mysqlclient` et `python-dotenv`. Il n'est pas nécessaire de les installer séparément.
 
-**Déploiement :** Nginx, Gunicorn, Docker et Railway font partie des technologies envisagées pour l'environnement de déploiement. Ils ne sont pas nécessaires pour démarrer l'application localement avec le serveur de développement Django.
+**Déploiement :** la version livrée est destinée à une utilisation locale sous Windows 11 avec le serveur de développement Django. Aucun environnement Docker ni service d'hébergement externe n'est nécessaire.
 
 ## 2. Récupérer le dépôt
 
@@ -32,8 +42,6 @@ Si le dépôt est déjà présent, récupérez les derniers changements **fusion
 ```cmd
 git pull
 ```
-
-**Important :** avant l'installation de la base, vérifier que le dépôt contient bien les modèles et migrations validés pour `comptes`, `projets` et `temps`. Ne pas appliquer une ancienne version du projet avec le modèle utilisateur Django par défaut.
 
 ## 3. Créer l'environnement virtuel et installer les dépendances
 
@@ -150,8 +158,6 @@ Le projet utilise un modèle utilisateur personnalisé :
 AUTH_USER_MODEL = 'comptes.Utilisateur'
 ```
 
-**Attention :** ce modèle doit déjà exister dans `comptes/models.py` et dans la migration initiale `comptes/migrations/0001_initial.py` **avant la première migration de la base**. Si les modifications sont encore sur une branche ou dans une pull request non fusionnée, attendre leur intégration avant de poursuivre.
-
 Vérifier les migrations reçues depuis GitHub et examiner les opérations prévues :
 
 ```cmd
@@ -172,7 +178,7 @@ python manage.py createsuperuser
 
 > Les équipiers n'ont normalement **pas besoin d'exécuter `makemigrations`** après avoir cloné le projet : ils appliquent les migrations déjà versionnées. `makemigrations` sert lorsqu'un membre modifie volontairement les modèles et prépare une nouvelle migration à faire réviser.
 
-## 7. Tester la connexion Django–MySQL
+## 7. Tester la connexion Django-MySQL
 
 Exécuter cette commande depuis le dossier du projet, avec `.venv` activé :
 
@@ -208,6 +214,77 @@ Les **sept tables métier** prévues dans la version actuelle du modèle sont :
 python manage.py runserver
 ```
 
-Ouvrir **http://127.0.0.1:8000/** dans un navigateur. Le serveur Django est destiné au **développement local**, pas à la production. La page d'accueil peut ne pas encore exister selon l'avancement du frontend ; dans ce cas, vérifier les routes disponibles dans `config/urls.py`.
+Ouvrir **http://127.0.0.1:8000/** dans Google Chrome.
+
+La page d'accueil permet de se connecter ou de demander la création d'un compte. Toute nouvelle demande doit être approuvée par un administrateur.
+
+Le serveur Django est destiné à l'utilisation locale et à la démonstration, et non à la mise en production.
 
 Arrêter le serveur avec `Ctrl + C`.
+
+## 9. Données de démonstration
+
+Le chargement des données de démonstration est facultatif.
+
+Créer au moins un compte Gestionnaire et un compte Développeur, puis approuver ces comptes avec l'administrateur.
+
+Dans un second terminal, avec l'environnement virtuel activé, exécuter :
+
+```cmd
+python manage.py peupler_demo_s4
+```
+
+## 10. Tests automatisés
+
+Pour exécuter les tests de l'application :
+
+```cmd
+python manage.py test
+```
+
+Django utilise une base de données temporaire pour les tests. Pour la configuration MySQL proposée dans ce guide, le compte `lag_app` doit également disposer des droits nécessaires sur la base `test_lag_db`.
+
+Exécuter avec le compte root dans MySQL Workbench, si nécessaire :
+
+```sql
+GRANT ALL PRIVILEGES ON test_lag_db.* TO 'lag_app'@'localhost';
+```
+
+Bilan de la validation finale :
+
+- 372 tests automatisés réussis.
+- 69 exigences fonctionnelles.
+- 21 exigences non fonctionnelles.
+
+## 11. Tests de performance
+
+Les tests de performance ont été réalisés avec Playwright et Google Chrome sur une base contenant initialement 10 000 saisies de temps.
+
+- 35 mesures effectuées.
+- 35 mesures conformes.
+- Temps maximal observé : 0,910 seconde.
+- Seuil maximal admissible : 2 secondes.
+- Six exigences de performance validées dans les conditions testées, sans charge concurrente.
+
+Les fichiers de validation sont disponibles aux emplacements suivants :
+
+- `performance_lag.py`
+- `docs/validation/bilan_performance.csv`
+- `docs/validation/resultats_performance.csv`
+
+Playwright est une dépendance facultative, nécessaire uniquement pour reproduire les essais de performance.
+
+Après son installation dans un environnement Python compatible contenant également les dépendances du projet, exécuter :
+
+```cmd
+python manage.py test performance_lag
+```
+
+## 12. Équipe de développement
+
+- Yannick Hien
+- Julien Zongo
+- Razack Zongo
+
+Université du Québec à Chicoutimi (UQAC).
+Automne 2026.

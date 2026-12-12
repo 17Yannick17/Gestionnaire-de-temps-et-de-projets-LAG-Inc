@@ -1,0 +1,8 @@
+﻿exigence;operation;n;min_s;moyenne_s;max_s;seuil_s;resultat
+ENF-PERF-01;Enregistrer saisie;5;0,461675;0,513371;0,563032;2;OK
+ENF-PERF-02;Afficher feuille courante;5;0,330953;0,381997;0,401538;2;OK
+ENF-PERF-03;Afficher Mes taches;5;0,263289;0,286654;0,307297;2;OK
+ENF-PERF-04;Afficher detail feuille;5;0,608372;0,673524;0,732165;2;OK
+ENF-PERF-04;Afficher liste a reviser;5;0,728709;0,799387;0,877114;2;OK
+ENF-PERF-05;Confirmer approbation;5;0,697798;0,796097;0,910312;2;OK
+ENF-PERF-06;Afficher tableau de bord;5;0,215061;0,264863;0,306161;2;OK

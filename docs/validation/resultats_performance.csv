@@ -1,0 +1,36 @@
+﻿exigence;operation;essai;secondes
+ENF-PERF-02;Afficher feuille courante;1;0,391563
+ENF-PERF-01;Enregistrer saisie;1;0,517584
+ENF-PERF-03;Afficher Mes taches;1;0,289648
+ENF-PERF-04;Afficher liste a reviser;1;0,793618
+ENF-PERF-04;Afficher detail feuille;1;0,732165
+ENF-PERF-05;Confirmer approbation;1;0,910312
+ENF-PERF-06;Afficher tableau de bord;1;0,271377
+ENF-PERF-02;Afficher feuille courante;2;0,401538
+ENF-PERF-01;Enregistrer saisie;2;0,499257
+ENF-PERF-03;Afficher Mes taches;2;0,297844
+ENF-PERF-04;Afficher liste a reviser;2;0,877114
+ENF-PERF-04;Afficher detail feuille;2;0,608372
+ENF-PERF-05;Confirmer approbation;2;0,697798
+ENF-PERF-06;Afficher tableau de bord;2;0,215061
+ENF-PERF-02;Afficher feuille courante;3;0,330953
+ENF-PERF-01;Enregistrer saisie;3;0,461675
+ENF-PERF-03;Afficher Mes taches;3;0,307297
+ENF-PERF-04;Afficher liste a reviser;3;0,728709
+ENF-PERF-04;Afficher detail feuille;3;0,636867
+ENF-PERF-05;Confirmer approbation;3;0,739528
+ENF-PERF-06;Afficher tableau de bord;3;0,269180
+ENF-PERF-02;Afficher feuille courante;4;0,388790
+ENF-PERF-01;Enregistrer saisie;4;0,525305
+ENF-PERF-03;Afficher Mes taches;4;0,263289
+ENF-PERF-04;Afficher liste a reviser;4;0,793354
+ENF-PERF-04;Afficher detail feuille;4;0,705121
+ENF-PERF-05;Confirmer approbation;4;0,748948
+ENF-PERF-06;Afficher tableau de bord;4;0,306161
+ENF-PERF-02;Afficher feuille courante;5;0,397141
+ENF-PERF-01;Enregistrer saisie;5;0,563032
+ENF-PERF-03;Afficher Mes taches;5;0,275195
+ENF-PERF-04;Afficher liste a reviser;5;0,804140
+ENF-PERF-04;Afficher detail feuille;5;0,685093
+ENF-PERF-05;Confirmer approbation;5;0,883899
+ENF-PERF-06;Afficher tableau de bord;5;0,262535
