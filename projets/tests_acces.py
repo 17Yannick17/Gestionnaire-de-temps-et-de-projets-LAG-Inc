@@ -60,16 +60,64 @@ class EspaceGestionnaireTests(TestCase):
                     reponse, f"{reverse('connexion')}?next={url}", fetch_redirect_response=False,
                 )
 
-    def test_admin_et_developpeur_refuses(self):
-        # Depuis le Sprint 5 (US-65, carte A4), l'administrateur crée aussi des projets : seul le tableau de bord
-        # lui est refusé. Sa page Nouveau projet est vérifiée dans tests_vues_s5.
-        for utilisateur, routes in ((self.admin, self.routes[:1]), (self.developpeur, self.routes)):
-            self.client.force_login(utilisateur)
-            for url in routes:
-                with self.subTest(role=utilisateur.role.code_role, url=url):
-                    reponse = self.client.get(url)
-                    self.assertEqual(reponse.status_code, 403)
-                    self.assertContains(reponse, "Accès refusé", status_code=403)
+    def test_developpeur_refuse(self):
+        self.client.force_login(self.developpeur)
+        for url in self.routes:
+            with self.subTest(url=url):
+                reponse = self.client.get(url)
+                self.assertEqual(reponse.status_code, 403)
+                self.assertContains(
+                    reponse, "Accès refusé", status_code=403
+                )
+
+    def test_admin_accede_aux_deux_pages(self):
+        self.client.force_login(self.admin)
+        for url in self.routes:
+            with self.subTest(url=url):
+                self.assertEqual(
+                    self.client.get(url).status_code, 200
+                )
+
+    def test_admin_consulte_tous_les_projets(self):
+        self.client.force_login(self.admin)
+        reponse = self.client.get(reverse("tableau_de_bord"))
+        self.assertEqual(reponse.status_code, 200)
+
+        codes = [
+            projet.code_projet
+            for projet in reponse.context["projets"]
+        ]
+
+        self.assertCountEqual(
+            codes, ["P-001", "P-002", "P-000", "P-900"]
+        )
+
+    def test_admin_peut_selectionner_un_projet(self):
+        self.client.force_login(self.admin)
+        projet = Projet.objects.get(code_projet="P-900")
+
+        reponse = self.client.get(
+            reverse("tableau_de_bord"),
+            {"projet": projet.pk}
+        )
+
+        self.assertEqual(reponse.status_code, 200)
+        self.assertEqual(reponse.context["projet"], projet)
+        self.assertIn("bilan", reponse.context)
+
+    def test_admin_ne_peut_pas_selectionner_un_modele(self):
+        self.client.force_login(self.admin)
+        modele = Projet.objects.get(code_projet="M-001")
+
+        reponse = self.client.get(
+            reverse("tableau_de_bord"),
+            {"projet": modele.pk}
+        )
+
+        self.assertEqual(reponse.status_code, 200)
+        self.assertIsNotNone(reponse.context["projet"])
+        self.assertNotEqual(reponse.context["projet"], modele)
+        self.assertFalse(reponse.context["projet"].est_template)
 
     def test_gestionnaire_accede_aux_deux_pages(self):
         self.client.force_login(self.gina)
