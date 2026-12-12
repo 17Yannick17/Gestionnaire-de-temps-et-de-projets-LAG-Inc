@@ -113,7 +113,11 @@ class EcransTachesTests(TestCase):
         sous = Tache.objects.create(projet=self.projet, nom_tache="Écran Demandes", tache_parente=self.tache, heures_estimees=6)
         affectation = self.tache.affectations.get()
         html = render_to_string("projets/tache_detail.html", {
-            "tache": self.tache, "projet": self.projet, "peut_modifier": True,
+            "tache": self.tache,
+            "projet": self.projet,
+            "peut_modifier": True,
+            "acces_projet": True,
+            "parent_visible": self.parent,
             "chemin": [self.parent], "sous_taches": [sous], "affectations": [affectation],
             "heures_saisies": Decimal("15.5"),
         }, request=self._requete(self.gestionnaire))
