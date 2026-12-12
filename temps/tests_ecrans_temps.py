@@ -7,6 +7,7 @@ et avec celles de A3 (plus tard), simulées ici avec les noms du contrat.
 from datetime import date, datetime, timedelta
 from decimal import Decimal
 from types import SimpleNamespace
+from unittest.mock import patch
 
 from django.template.loader import render_to_string
 from django.test import RequestFactory, SimpleTestCase, TestCase
@@ -79,11 +80,25 @@ class EcransTempsTests(TestCase):
         self.assertContains(reponse, "dialogue-soumettre")  # la feuille Intranet est encore en brouillon
 
     def test_mes_taches_mene_a_la_feuille(self):
-        Affectation.objects.create(utilisateur=self.developpeur, tache=self.roles, est_active=True)
+        Affectation.objects.create(
+            utilisateur=self.developpeur,
+            tache=self.roles,
+            est_active=True
+        )
         self.client.force_login(self.developpeur)
-        reponse = self.client.get(reverse("taches_liste"))
-        self.assertContains(reponse, f'href="{reverse("feuille_temps")}">Continuer ma feuille</a>', html=False)
-        self.assertContains(reponse, f'href="{reverse("feuille_temps")}#ligne-t{self.roles.pk}"')
+
+        with patch("projets.views.timezone.localdate", return_value=LUNDI):
+            reponse = self.client.get(reverse("taches_liste"))
+
+        self.assertContains(
+            reponse,
+            f'href="{reverse("feuille_temps")}">Continuer ma feuille</a>',
+            html=False
+        )
+        self.assertContains(
+            reponse,
+            f'href="{reverse("feuille_temps")}#ligne-t{self.roles.pk}"'
+        )
         self.assertNotContains(reponse, "disabled")
 
     def test_approbations_reliees_aux_feuilles(self):
