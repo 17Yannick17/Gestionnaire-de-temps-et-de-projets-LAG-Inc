@@ -146,6 +146,105 @@ class VuesTachesTests(TestCase):
         reponse = self.client.get(reverse("tache_detail", args=[self.roles.pk]))
         self.assertEqual([a.utilisateur for a in reponse.context["affectations"]], [self.marie])
 
+    def test_developpeur_ne_voit_pas_parent_non_affecte(self):
+        self.client.force_login(self.marie)
+
+        reponse = self.client.get(
+            reverse("tache_detail", args=[self.roles.pk])
+        )
+
+        self.assertEqual(reponse.status_code, 200)
+        self.assertIsNone(reponse.context["parent_visible"])
+        self.assertEqual(reponse.context["chemin"], [])
+        self.assertNotContains(reponse, self.dev.nom_tache)
+        self.assertNotContains(
+            reponse,
+            reverse("tache_detail", args=[self.dev.pk])
+        )
+
+    def test_developpeur_voit_sous_tache_affectee(self):
+        self.client.force_login(self.marie)
+
+        reponse = self.client.get(
+            reverse("tache_detail", args=[self.roles.pk])
+        )
+
+        self.assertEqual(reponse.status_code, 200)
+        self.assertEqual(
+            reponse.context["sous_taches"], [self.ecran]
+        )
+        self.assertEqual(
+            reponse.context["heures_saisies"], Decimal("8")
+        )
+        self.assertContains(reponse, self.ecran.nom_tache)
+
+    def test_developpeur_ne_voit_pas_sous_tache_retiree(self):
+        Affectation.objects.filter(
+            tache=self.ecran,
+            utilisateur=self.marie
+        ).update(est_active=False)
+
+        self.client.force_login(self.marie)
+
+        reponse = self.client.get(
+            reverse("tache_detail", args=[self.roles.pk])
+        )
+
+        self.assertEqual(reponse.status_code, 200)
+        self.assertEqual(reponse.context["sous_taches"], [])
+        self.assertEqual(
+            reponse.context["heures_saisies"], Decimal("5")
+        )
+        self.assertNotContains(reponse, self.ecran.nom_tache)
+        self.assertNotContains(
+            reponse,
+            reverse("tache_detail", args=[self.ecran.pk])
+        )
+
+        reponse_interdite = self.client.get(
+            reverse("tache_detail", args=[self.ecran.pk])
+        )
+        self.assertEqual(reponse_interdite.status_code, 403)
+
+    def test_developpeur_voit_parent_affecte(self):
+        Affectation.objects.create(
+            tache=self.dev,
+            utilisateur=self.marie,
+            est_active=True
+        )
+
+        self.client.force_login(self.marie)
+
+        reponse = self.client.get(
+            reverse("tache_detail", args=[self.roles.pk])
+        )
+
+        self.assertEqual(reponse.status_code, 200)
+        self.assertEqual(
+            reponse.context["parent_visible"], self.dev
+        )
+        self.assertContains(reponse, self.dev.nom_tache)
+
+    def test_gestionnaires_conservent_la_visibilite(self):
+        for utilisateur in (self.gina, self.paul):
+            with self.subTest(utilisateur=utilisateur.email):
+                self.client.force_login(utilisateur)
+
+                reponse = self.client.get(
+                    reverse("tache_detail", args=[self.roles.pk])
+                )
+
+                self.assertEqual(reponse.status_code, 200)
+                self.assertEqual(
+                    reponse.context["parent_visible"], self.dev
+                )
+                self.assertEqual(
+                    reponse.context["sous_taches"], [self.ecran]
+                )
+                self.assertEqual(
+                    reponse.context["heures_saisies"], Decimal("8")
+                )
+
     # ---- Affectation des développeurs (US-17, US-18) ----
 
     def test_developpeurs_disponibles(self):

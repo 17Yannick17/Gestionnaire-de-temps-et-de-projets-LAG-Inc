@@ -22,6 +22,7 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from comptes.models import Role, Utilisateur
+from temps.models import SaisieTemps
 
 from . import services
 from .acces import exiger, peut_consulter_projet, peut_consulter_tache, peut_modifier_projet
@@ -180,42 +181,106 @@ def _lots(projet):
 
 # ---- Fiche d'une tâche ----
 
-
 @login_required
 def tache_detail(request, tache_id):
-    """Fiche d'une tâche (US-12, US-18, US-46)."""
-    # select_related : lit la tâche, son projet et sa tâche parente en une seule requête.
-    tache = get_object_or_404(Tache.objects.select_related("projet", "tache_parente"), pk=tache_id)
-    exiger(peut_consulter_tache(request.user, tache), "Cette tâche ne vous est pas affectée.")
-    projet = tache.projet
+    tache = get_object_or_404(
+        Tache.objects.select_related("projet", "tache_parente"),
+        pk=tache_id
+    )
 
-    # Les heures viennent du nœud de l'arborescence (Y1) : la fiche affiche le même total que l'écran Arborescence,
-    # c'est-à-dire la tâche et toutes ses sous-tâches, chaque saisie comptée une fois.
+    exiger(
+        peut_consulter_tache(request.user, tache),
+        "Cette tâche ne vous est pas affectée."
+    )
+
+    projet = tache.projet
+    acces_projet = peut_consulter_projet(request.user, projet)
+
     racines, _ = services.arbre_du_projet(projet)
     noeud, chemin = _trouver(racines, tache.pk)
+
+    sous_taches = sorted(
+        (enfant.tache for enfant in noeud.enfants),
+        key=lambda t: t.pk
+    )
+
+    heures_saisies = noeud.heures_saisies
+    parent_visible = tache.tache_parente
+
+    if not acces_projet:
+        ids_autorises = set(
+            Affectation.objects.filter(
+                utilisateur=request.user,
+                est_active=True,
+                tache__projet=projet
+            ).values_list("tache_id", flat=True)
+        )
+
+        chemin = [
+            parent for parent in chemin
+            if parent.pk in ids_autorises
+        ]
+
+        sous_taches = [
+            sous for sous in sous_taches
+            if sous.pk in ids_autorises
+        ]
+
+        if tache.tache_parente_id not in ids_autorises:
+            parent_visible = None
+
+        ids_branche = set()
+        pile = [noeud]
+
+        while pile:
+            courant = pile.pop()
+            ids_branche.add(courant.tache.pk)
+            pile.extend(courant.enfants)
+
+        heures_saisies = (
+            SaisieTemps.objects.filter(
+                tache_id__in=ids_branche & ids_autorises
+            ).aggregate(
+                total=Sum("heures_travaillees")
+            )["total"] or Decimal("0")
+        )
 
     contexte = {
         "tache": tache,
         "projet": projet,
-        "peut_modifier": peut_modifier_projet(request.user, projet),
+        "acces_projet": acces_projet,
+        "peut_modifier": peut_modifier_projet(
+            request.user, projet
+        ),
+        "parent_visible": parent_visible,
         "chemin": chemin,
-        # Dans l'ordre de création, comme les numéros WBS de l'arborescence et du Kanban.
-        "sous_taches": sorted((enfant.tache for enfant in noeud.enfants), key=lambda t: t.pk),
+        "sous_taches": sous_taches,
         "affectations": _affectations_actives(tache),
-        "heures_saisies": noeud.heures_saisies,
+        "heures_saisies": heures_saisies,
         "statuts": Tache.Statut.choices,
+        "developpeurs_disponibles": [],
     }
-    # Maquette 28 : « Ajouter un développeur » directement sur la fiche.
-    deja = [a.utilisateur_id for a in contexte["affectations"]]
-    contexte["developpeurs_disponibles"] = list(
-        Utilisateur.objects.filter(is_active=True, role__code_role=Role.Code.DEVELOPPEUR)
-        .exclude(pk__in=deja).order_by("first_name", "last_name")
+
+    if contexte["peut_modifier"]:
+        deja = [
+            a.utilisateur_id
+            for a in contexte["affectations"]
+        ]
+
+        contexte["developpeurs_disponibles"] = list(
+            Utilisateur.objects.filter(
+                is_active=True,
+                role__code_role=Role.Code.DEVELOPPEUR
+            ).exclude(
+                pk__in=deja
+            ).order_by("first_name", "last_name")
+        )
+
+    return render(
+        request,
+        "projets/tache_detail.html",
+        contexte
     )
-    return render(request, "projets/tache_detail.html", contexte)
-
-
-# ---- Affectation des développeurs ----
-
 
 @login_required
 def tache_affectations(request, tache_id):
