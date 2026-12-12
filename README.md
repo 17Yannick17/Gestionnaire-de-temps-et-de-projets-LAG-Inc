@@ -22,7 +22,7 @@ Le code source et les migrations sont partagés sur GitHub. Les bases de donnée
 - **Python 3.14.x** (`py -3.14 --version`)
 - **MySQL Server 8.4 LTS**, démarré en tant que service Windows (généralement `MySQL84`)
 - **MySQL Workbench** ou un client MySQL pour exécuter les commandes SQL
-- **Git** et un accès au dépôt GitHub privé de l'équipe
+- **Git** et un accès au dépôt GitHub de l'équipe
 
 **Dépendances Python :** elles sont définies dans `requirements.txt`, notamment Django 5.2, `mysqlclient` et `python-dotenv`. Il n'est pas nécessaire de les installer séparément.
 
@@ -280,7 +280,12 @@ Après son installation dans un environnement Python compatible contenant égale
 python manage.py test performance_lag
 ```
 
-## 12. Équipe de développement
+## 12. Documentation utilisateur
+
+Le [manuel d'utilisation](docs/Manuel_utilisation_LAG_Inc.pdf) présente les fonctionnalités de l'application, les procédures propres aux trois rôles, les messages d'erreur courants et les instructions d'installation locale.
+
+
+## 13. Équipe de développement
 
 - Yannick Hien
 - Julien Zongo
