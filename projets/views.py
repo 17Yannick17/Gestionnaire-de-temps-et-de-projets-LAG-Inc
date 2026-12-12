@@ -119,7 +119,11 @@ def _ma_semaine(utilisateur):
     }
 
 
-@role_requis(Role.Code.GESTIONNAIRE, message="Le tableau de bord est réservé aux gestionnaires de projet.")
+@role_requis(
+    Role.Code.ADMIN,
+    Role.Code.GESTIONNAIRE,
+    message="Le tableau de bord est réservé aux administrateurs et aux gestionnaires de projet."
+)
 def tableau_de_bord(request):
     """
     Tableau de bord du gestionnaire (carte A1 ; écran 40 de la maquette v3).
@@ -131,10 +135,16 @@ def tableau_de_bord(request):
     """
     from .bilan import bilan_projet
 
+    projets = Projet.objects.filter(est_template=False)
+
+    if request.user.role.code_role != Role.Code.ADMIN:
+        projets = projets.filter(gestionnaire=request.user)
+
     projets = list(
-        Projet.objects
-        .filter(gestionnaire=request.user, est_template=False)
-        .order_by(F("date_echeance").asc(nulls_last=True), "code_projet")
+        projets.order_by(
+            F("date_echeance").asc(nulls_last=True),
+            "code_projet"
+        )
     )
     demande = request.GET.get("projet", "")
     projet = next((p for p in projets if str(p.pk) == demande), projets[0] if projets else None)
