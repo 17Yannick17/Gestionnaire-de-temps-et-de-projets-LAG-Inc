@@ -5,3 +5,4 @@ __pycache__/
 *.pyc
 staticfiles/
 .idea/
+/Cahier des charges/
